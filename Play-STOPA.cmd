@@ -1,0 +1,36 @@
+@echo off
+setlocal
+set "STOPA_VERSION=v0.1.0"
+set "STOPA_SHA256=45AF3E832A1A359EBFFB88D7F783DB2BEB7EB25D195AA8C698B13633D71D4983"
+set "STOPA_URL=https://github.com/Witchery/stopa/releases/download/%STOPA_VERSION%/STOPA-Windows.zip"
+set "STOPA_ROOT=%LOCALAPPDATA%\STOPA"
+set "STOPA_INSTALL=%STOPA_ROOT%\%STOPA_VERSION%"
+
+if exist "%STOPA_INSTALL%\STOPA.exe" goto play
+
+set "STOPA_STAGE=%STOPA_ROOT%\download-%RANDOM%-%RANDOM%"
+mkdir "%STOPA_STAGE%" || goto failed
+set "STOPA_ZIP=%STOPA_STAGE%\STOPA-Windows.zip"
+
+echo Stahujem hru STOPA %STOPA_VERSION%...
+curl.exe --fail --location --retry 2 --output "%STOPA_ZIP%" "%STOPA_URL%" || goto cleanup
+powershell.exe -NoProfile -NonInteractive -Command "if ((Get-FileHash -LiteralPath $env:STOPA_ZIP -Algorithm SHA256).Hash -ne $env:STOPA_SHA256) { exit 1 }" || goto cleanup
+tar.exe -xf "%STOPA_ZIP%" -C "%STOPA_STAGE%" || goto cleanup
+del "%STOPA_ZIP%"
+if not exist "%STOPA_STAGE%\STOPA.exe" goto cleanup
+if not exist "%STOPA_STAGE%\STOPA_Data\globalgamemanagers" goto cleanup
+powershell.exe -NoProfile -NonInteractive -Command "try { [System.IO.Directory]::Move($env:STOPA_STAGE, $env:STOPA_INSTALL) } catch { exit 1 }" || goto cleanup
+
+:play
+start "" /D "%STOPA_INSTALL%" "%STOPA_INSTALL%\STOPA.exe"
+exit /b %ERRORLEVEL%
+
+:cleanup
+rmdir /S /Q "%STOPA_STAGE%"
+if exist "%STOPA_INSTALL%\STOPA.exe" goto play
+
+:failed
+echo Hru sa nepodarilo nainstalovat. Skus to znova alebo stiahni ZIP priamo:
+echo %STOPA_URL%
+pause
+exit /b 1

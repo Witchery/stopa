@@ -351,7 +351,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &619394801
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -436,7 +436,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &702838985
 RectTransform:
   m_ObjectHideFlags: 0
@@ -569,6 +569,8 @@ GameObject:
   - component: {fileID: 1769433602}
   - component: {fileID: 1769433601}
   - component: {fileID: 1769433600}
+  - component: {fileID: 1769433604}
+  - component: {fileID: 1769433605}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -659,6 +661,45 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1769433604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1769433599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cee8b65089454c57bc411a7d854ca219, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  slovak: {fileID: 4900000, guid: 44b11107a6fb4d34b830f0a2eff78e9e, type: 3}
+  english: {fileID: 4900000, guid: 31de85589b8db5848b18b5c323008dc2, type: 3}
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  frame: {fileID: 21300000, guid: 2805873bdc2b4491889813972172839b, type: 3}
+  wallpaper: {fileID: 21300000, guid: 553455791ee34c7aaf85069a74ee66c9, type: 3}
+  chatIcon: {fileID: 21300000, guid: f5eb9b6069464b3f84dadbb827ad4073, type: 3}
+  smsIcon: {fileID: 21300000, guid: 0eb534b0eebc4a45b3b9e95a52a0a4d2, type: 3}
+  settingsIcon: {fileID: 21300000, guid: ff269b70d39f44868c76a3988063ad10, type: 3}
+  incomingBubble: {fileID: 21300000, guid: 643330dc66f641f1bfb1676abece75c7, type: 3}
+  outgoingBubble: {fileID: 21300000, guid: 88bb8f4345b7440782063c5a4c6955fe, type: 3}
+  verifiedBadge: {fileID: 21300000, guid: 7b63c04f4e84409f94e32035093c652a, type: 3}
+  protectedBadge: {fileID: 21300000, guid: db1025e7f8b54395b9119320bb7e4574, type: 3}
+  compromisedBadge: {fileID: 21300000, guid: 7fae12ee717e4623980960b85b75ac7f, type: 3}
+--- !u!114 &1769433605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1769433599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ed049c0253c4766a50dfae98535d782, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  surface: {fileID: 2100000, guid: 05e684f8b1234aae854e44b32a6a8436, type: 2}
+  displaySurface: {fileID: 2100000, guid: 6828d61b9d0e4ac7a730dfd629139df7, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

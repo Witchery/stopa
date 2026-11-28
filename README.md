@@ -3,13 +3,19 @@
 Edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymnázia (inovovaný ŠVP).
 Semestrálny tímový projekt z predmetu **Multimediálne systémy**.
 
+## Hrať na Windows
+
+Po naklonovaní dvojklikni na **`Play-STOPA.cmd`** v koreňovom priečinku. Pri prvom spustení stiahne a rozbalí pripravenú hru z GitHubu. Ďalšie spustenia fungujú aj bez internetu. Na hranie nepotrebuješ Unity.
+
+Hru si môžeš stiahnuť aj priamo z [vydania pre Windows](https://github.com/Witchery/stopa/releases/tag/v0.1.0). Rozbaľ celý ZIP a spusti `STOPA.exe`.
+
 | | |
 |---|---|
 | **Kanban (Trello)** | _doplniť odkaz na Trello tabuľu_ |
 | **Hrať (WebGL)** | _doplniť odkaz na GitHub Pages_ |
-| **Buildy (WebGL, APK)** | [Releases](../../releases) |
-| **Unity verzia** | _doplniť, napr. 6000.0.xxf1 — všetci MUSIA mať rovnakú_ |
-| **Platformy** | WebGL, Android (APK) |
+| **Buildy** | [Releases](../../releases) |
+| **Unity verzia** | 6000.3.29f1 |
+| **Platformy** | Windows. WebGL a Android sú cieľové platformy. |
 | **Jazyky** | slovenčina, angličtina |
 
 ## Tím
