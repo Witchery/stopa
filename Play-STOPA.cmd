@@ -14,7 +14,8 @@ set "STOPA_ZIP=%STOPA_STAGE%\STOPA-Windows.zip"
 
 echo Stahujem hru STOPA %STOPA_VERSION%...
 curl.exe --fail --location --retry 2 --output "%STOPA_ZIP%" "%STOPA_URL%" || goto cleanup
-powershell.exe -NoProfile -NonInteractive -Command "if ((Get-FileHash -LiteralPath $env:STOPA_ZIP -Algorithm SHA256).Hash -ne $env:STOPA_SHA256) { exit 1 }" || goto cleanup
+powershell.exe -NoProfile -NonInteractive -Command ^
+  "$stream = [System.IO.File]::OpenRead($env:STOPA_ZIP); $sha = [System.Security.Cryptography.SHA256]::Create(); try { $hash = [System.BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', ''); if ($hash -ne $env:STOPA_SHA256) { exit 1 } } finally { $sha.Dispose(); $stream.Dispose() }" || goto cleanup
 tar.exe -xf "%STOPA_ZIP%" -C "%STOPA_STAGE%" || goto cleanup
 del "%STOPA_ZIP%"
 if not exist "%STOPA_STAGE%\STOPA.exe" goto cleanup
