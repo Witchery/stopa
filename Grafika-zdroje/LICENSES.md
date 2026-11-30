@@ -22,22 +22,36 @@
 | Project: Books | 3D modely | [Luciano (Luciano_M), Sketchfab](https://sketchfab.com/3d-models/project-books-73d9661d924a42099f0f0efeba4c0172) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Knihy na stole a na poličke. Prevod na glTF, zmenšené textúry, upravená orientácia a materiály. |
 | Cyberpunk character | 3D model | [4d_Bob (3d_Bob), Sketchfab](https://sketchfab.com/3d-models/cyberpunk-character-019f4b3fd3c74ed0bc6c8dbe9cd50d51) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Postava v cutscéne hesla. Prevod FBX na GLB, zmenšené textúry, upravený materiál okuliarov, posadenie a nová animácia rúk. |
 
+## Modely 3D Warehouse v hernom balíku
+
+Tieto modely sú súčasťou Windows hry podľa [General Model License 3D Warehouse](https://3dwarehouse.sketchup.com/tos/#license). Zdrojové súbory modelov zostávajú mimo verejného repozitára.
+
+| Asset | Zdroj | Použitie |
+|---|---|---|
+| bed.skp | 3D Warehouse, súbor dodaný Alexom | Posteľ s pôvodnými materiálmi. Export obsahuje rám a posteľnú bielizeň |
+| LIVROS+2.skp | 3D Warehouse, súbor dodaný Alexom | Knihy a opierky na stole |
+| wardrobe.skp | 3D Warehouse, súbor dodaný Alexom | Skriňa pri pravej stene. Tri dvere majú samostatné pánty |
+| Fil+(1).skp | 3D Warehouse, súbor dodaný Alexom | Stolička Fil Noir pri stole |
+
 ## Lokálna ukážka
 
-Modely s licenciou na osobné použitie sa načítavajú z lokálneho priečinka Unity. Verejná verzia používa notebook, posteľ a stoličku s licenciou CC0.
+Modely s licenciou na osobné použitie pre lokálnu ukážku sa načítavajú z lokálneho priečinka Unity.
 
 | Asset | Zdroj | Použitie |
 |---|---|---|
 | Modern Bed | [thephotoshopper, Free3D](https://free3d.com/3d-model/modern-bed-783821.html), Personal Use License | Posteľ s doplnenými materiálmi |
 | Modern Chair 11 | [hosseindonyavi, Free3D](https://free3d.com/3d-model/modern-chair-11-82258.html), Personal Use License | Stolička s doplneným čalúnením |
-| ASUS Laptop | [chrissen, Free3D](https://free3d.com/3d-model/laptop-asus-802480.html), Personal Use License | Notebook vrátane pôvodnej klávesnice a obrazovky |
-| iPhone X | [egosimx, Free3D](https://free3d.com/3d-model/iphonex-113534.html), Personal Use License | Telefón na stole. Geometria upravená pre hru |
-| bed.skp | [SketchUp 3D Warehouse](https://help.sketchup.com/en/3d-warehouse/understanding-terms-use), súbor dodaný Alexom | Posteľ s pôvodnými materiálmi. Export obsahuje rám a posteľnú bielizeň |
-| LIVROS+2.skp | [SketchUp 3D Warehouse](https://help.sketchup.com/en/3d-warehouse/understanding-terms-use), súbor dodaný Alexom | Knihy a opierky na stole |
-| wardrobe.skp | [SketchUp 3D Warehouse](https://help.sketchup.com/en/3d-warehouse/understanding-terms-use), súbor dodaný Alexom | Skriňa pri pravej stene. Tri dvere majú samostatné pánty |
-| Fil+(1).skp | Súbor dodaný Alexom | Stolička Fil Noir pri stole. Prevod do GLB |
 
-Lokálne exporty sú v priečinku `Unity/Assets/_Stopa/Art/Resources/StopaPrivate/` mimo gitu. Pri verejnom builde použiť čistý checkout s verejnými assetmi.
+## Modely zariadení vo Windows vydaní
+
+Autori dali samostatné povolenie na použitie a úpravu týchto modelov v hre vrátane komerčného použitia. Modely sa šíria ako súčasť hry.
+
+| Asset | Pôvodný autor | Použitie |
+|---|---|---|
+| ASUS Laptop | [chrissen, Free3D](https://free3d.com/3d-model/laptop-asus-802480.html) | Notebook vrátane pôvodnej klávesnice a obrazovky, export do formátu GLB |
+| iPhone X | [egosimx, Free3D](https://free3d.com/3d-model/iphonex-113534.html) | Telefón na stole, geometria upravená pre hru |
+
+Zdrojové modely a lokálne exporty sú v priečinku `Unity/Assets/_Stopa/Art/Resources/StopaPrivate/` mimo gitu.
 
 ## Generovaná grafika
 
