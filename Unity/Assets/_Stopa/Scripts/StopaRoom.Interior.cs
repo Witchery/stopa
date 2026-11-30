@@ -27,16 +27,25 @@ namespace Stopa
             if (renderers.Length == 0)
             {
                 Debug.LogError("Room model contains no meshes: " + filename);
-                return model;
+                Destroy(model);
+                return null;
             }
 
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            Bounds bounds = ModelBounds(renderers);
             float scale = Mathf.Min(width / Mathf.Max(0.01f, bounds.size.x), depth / Mathf.Max(0.01f, bounds.size.z));
             model.transform.localScale *= scale;
             Vector3 anchor = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             model.transform.position = basePosition - scale * anchor;
             return model;
+        }
+
+        private static Bounds ModelBounds(Transform model) => ModelBounds(model.GetComponentsInChildren<Renderer>());
+
+        private static Bounds ModelBounds(Renderer[] renderers)
+        {
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
         }
 
         private Material InteriorFinish(string textureName, int tint, Vector2 tiling, float smoothness)
@@ -217,6 +226,8 @@ namespace Stopa
             AddMarker(Target.WalkDesk, V(-2.23f, 0.58f, 0.14f));
             AddMarker(Target.WalkWindow, V(0.40f, 0.72f, 1.62f));
             AddMarker(Target.WalkBed, V(1.43f, 0.54f, -0.75f));
+            if (wardrobeDoors.Count > 0)
+                AddMarker(Target.WalkWardrobe, V(2.17f, 0.62f, -1.77f));
         }
 
         private void AddMarker(Target target, Vector3 position)

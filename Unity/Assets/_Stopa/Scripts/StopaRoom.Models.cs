@@ -89,6 +89,7 @@ namespace Stopa
             BuildWindow();
             BuildDesk();
             BuildBed();
+            BuildWardrobe();
             BuildDetails();
             BuildNavigationMarkers();
 
@@ -142,31 +143,72 @@ namespace Stopa
         private void BuildDesk()
         {
             AddImportedModel("metal_office_desk", "Metal Office Desk", V(-2.20f, 0.05f, 2.22f), 180, 2.85f, 1.4f);
-            var handset = AddImportedModel("smartphone", "Smartphone", V(-1.89f, 1.174f, 1.72f), 80, 0.23f, 0.44f);
-            if (handset != null)
+            var phonePosition = V(-1.89f, 1.174f, 1.90f);
+            var iphone = AddImportedModel("iphone-x", "iPhone X", phonePosition, 170, 0.24f, 0.44f, personal: true);
+            phoneProp = iphone;
+            if (iphone != null)
+                ClickModel(Target.Phone, iphone, V(0.10f, 0.10f, 0.10f));
+            else
             {
-                float top = 1.19f;
-                foreach (var renderer in handset.GetComponentsInChildren<Renderer>())
-                    top = Mathf.Max(top, renderer.bounds.max.y);
-                var screen = Box3("Phone Lock Screen", -1.89f, top + 0.002f, 1.72f, 0.165f, 0.002f, 0.341f, 0x83334E, unlit: true);
-                screen.localRotation = Quaternion.Euler(0, -10, 0);
-                Clickable(Target.Phone, V(-1.89f, top + 0.035f, 1.72f), V(0.39f, 0.13f, 0.59f));
+                var handset = AddImportedModel("smartphone", "Smartphone", phonePosition, 80, 0.23f, 0.44f);
+                phoneProp = handset;
+                if (handset != null)
+                {
+                    float top = Mathf.Max(1.19f, ModelBounds(handset.transform).max.y);
+                    var screen = Box3("Phone Lock Screen", phonePosition.x, top + 0.002f, phonePosition.z, 0.165f, 0.002f, 0.341f, 0x83334E, unlit: true);
+                    screen.localRotation = Quaternion.Euler(0, -10, 0);
+                    screen.SetParent(handset.transform, true);
+                    ClickModel(Target.Phone, handset, V(0.10f, 0.10f, 0.10f));
+                }
             }
-            if (AddImportedModel("asus-laptop", "ASUS Laptop", V(-1.20f, 1.17f, 2.16f), 180, 0.92f, 0.73f, personal: true) == null)
-                AddImportedModel("classic_laptop", "Classic Laptop", V(-1.20f, 1.17f, 2.16f), 180, 0.92f, 0.73f);
-            Clickable(Target.Laptop, V(-1.20f, 1.46f, 2.16f), V(0.97f, 0.68f, 0.78f));
-            AddImportedModel("project-book-leather", "Leather book on desk", V(-2.65f, 1.175f, 1.89f), 10, 0.32f, 0.39f);
+            var laptopPosition = V(-1.20f, 1.17f, 2.16f);
+            var laptop = AddImportedModel("asus-laptop", "ASUS Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
+            if (laptop == null)
+                laptop = AddImportedModel("classic_laptop", "Classic Laptop", laptopPosition, 180, 0.92f, 0.73f);
+            if (laptop != null) ClickModel(Target.Laptop, laptop, V(0.05f, 0.06f, 0.05f));
+            if (AddImportedModel("livros-books", "Books and bookends", V(-2.64f, 1.175f, 2.10f), 180, 0.54f, 0.30f, personal: true) == null)
+                AddImportedModel("project-book-leather", "Leather book on desk", V(-2.65f, 1.175f, 1.89f), 10, 0.32f, 0.39f);
             AddImportedModel("desk_lamp_arm_01", "Articulated Desk Lamp", V(-3.22f, 1.12f, 2.32f), -15, 0.53f, 0.61f);
             Clickable(Target.Lamp, V(-3.22f, 1.68f, 2.31f), V(0.57f, 0.99f, 0.58f));
-            if (AddImportedModel("modern-chair", "Modern fabric chair", V(-2.05f, 0.045f, 0.88f), 0, 0.84f, 0.79f, personal: true) == null)
+            if (AddImportedModel("fil-chair", "Fil Noir Chair", V(-2.05f, 0.045f, 0.88f), 0, 0.80f, 0.76f, personal: true) == null &&
+                AddImportedModel("modern-chair", "Modern fabric chair", V(-2.05f, 0.045f, 0.88f), 0, 0.84f, 0.79f, personal: true) == null)
                 AddImportedModel("gallinera_chair", "Gallinera Chair", V(-2.05f, 0.045f, 0.92f), 180, 0.82f, 0.76f);
         }
 
         private void BuildBed()
         {
-            if (AddImportedModel("modern-bed", "Modern bed", V(2.48f, 0.05f, 1.30f), 270, 2.22f, 2.97f, personal: true) == null)
-                AddImportedModel("vintage_day_bed", "Vintage Day Bed", V(2.46f, 0.05f, 1.37f), 270, 1.85f, 2.94f);
-            Clickable(Target.Bed, V(2.46f, 0.76f, 1.37f), V(2.10f, 0.90f, 2.95f));
+            var bed = AddImportedModel("bed-sketchup", "SketchUp Bed", V(2.52f, 0.05f, 1.37f), 180, 2.28f, 2.96f, personal: true);
+            if (bed == null)
+                bed = AddImportedModel("modern-bed", "Modern bed", V(2.48f, 0.05f, 1.30f), 270, 2.22f, 2.97f, personal: true);
+            if (bed == null)
+                bed = AddImportedModel("vintage_day_bed", "Vintage Day Bed", V(2.46f, 0.05f, 1.37f), 270, 1.85f, 2.94f);
+            if (bed != null) ClickModel(Target.Bed, bed, V(0.10f, 0.10f, 0.10f));
+        }
+
+        private void ClickModel(Target target, GameObject model, Vector3 padding)
+        {
+            Bounds bounds = ModelBounds(model.transform);
+            Clickable(target, bounds.center, bounds.size + padding);
+        }
+
+        private void BuildWardrobe()
+        {
+            var wardrobe = AddImportedModel("wardrobe", "Wardrobe", V(3.69f, 0.045f, -1.56f),
+                -90, 0.85f, 1.63f, personal: true);
+            if (wardrobe == null) return;
+
+            foreach (Transform hinge in wardrobe.GetComponentsInChildren<Transform>())
+            {
+                if (!hinge.name.StartsWith("Wardrobe hinge ", System.StringComparison.Ordinal)) continue;
+                var leaf = hinge.GetComponentsInChildren<Renderer>();
+                if (leaf.Length == 0) continue;
+                Bounds bounds = ModelBounds(leaf);
+                Vector3 center = hinge.InverseTransformPoint(bounds.center);
+                Vector3 size = hinge.InverseTransformVector(bounds.size);
+                float angle = center.x > 0 ? -78f : 78f;
+                wardrobeDoors.Add((hinge, hinge.localRotation, angle));
+                Clickable(Target.Wardrobe, center, V(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) + V(0.04f, 0.04f, 0.07f), hinge);
+            }
         }
 
         private void BuildDetails()

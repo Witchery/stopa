@@ -20,6 +20,7 @@
 | Interior Door | 3D model | [Grab3D](https://grab3d.com/models/furniture/door/) | CC0 1.0 | Dvere |
 | Wallpaper | textúry | [CR!STALLL, Sketchfab](https://sketchfab.com/3d-models/wallpaper-4ba02f56c5a648f08f5c16bdb50b966d) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Kvetinová tapeta. Zmenšené mapy farby a normál, drsnosť prevedená na mapu hladkosti. |
 | Project: Books | 3D modely | [Luciano (Luciano_M), Sketchfab](https://sketchfab.com/3d-models/project-books-73d9661d924a42099f0f0efeba4c0172) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Knihy na stole a na poličke. Prevod na glTF, zmenšené textúry, upravená orientácia a materiály. |
+| Cyberpunk character | 3D model | [4d_Bob (3d_Bob), Sketchfab](https://sketchfab.com/3d-models/cyberpunk-character-019f4b3fd3c74ed0bc6c8dbe9cd50d51) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Postava v cutscéne hesla. Prevod FBX na GLB, zmenšené textúry, upravený materiál okuliarov, posadenie a nová animácia rúk. |
 
 ## Lokálna ukážka
 
@@ -30,3 +31,18 @@ Modely s licenciou na osobné použitie sa načítavajú z lokálneho priečinka
 | Modern Bed | [thephotoshopper, Free3D](https://free3d.com/3d-model/modern-bed-783821.html), Personal Use License | Posteľ s doplnenými materiálmi |
 | Modern Chair 11 | [hosseindonyavi, Free3D](https://free3d.com/3d-model/modern-chair-11-82258.html), Personal Use License | Stolička s doplneným čalúnením |
 | ASUS Laptop | [chrissen, Free3D](https://free3d.com/3d-model/laptop-asus-802480.html), Personal Use License | Notebook vrátane pôvodnej klávesnice a obrazovky |
+| iPhone X | [egosimx, Free3D](https://free3d.com/3d-model/iphonex-113534.html), Personal Use License | Telefón na stole. Geometria upravená pre hru |
+| bed.skp | [SketchUp 3D Warehouse](https://help.sketchup.com/en/3d-warehouse/understanding-terms-use), súbor dodaný Alexom | Posteľ s pôvodnými materiálmi. Export obsahuje rám a posteľnú bielizeň |
+| LIVROS+2.skp | [SketchUp 3D Warehouse](https://help.sketchup.com/en/3d-warehouse/understanding-terms-use), súbor dodaný Alexom | Knihy a opierky na stole |
+| wardrobe.skp | [SketchUp 3D Warehouse](https://help.sketchup.com/en/3d-warehouse/understanding-terms-use), súbor dodaný Alexom | Skriňa pri pravej stene. Tri dvere majú samostatné pánty |
+| Fil+(1).skp | Súbor dodaný Alexom | Stolička Fil Noir pri stole. Prevod do GLB |
+
+Lokálne exporty sú v priečinku `Unity/Assets/_Stopa/Art/Resources/StopaPrivate/` mimo gitu. Pri verejnom builde použiť čistý checkout s verejnými assetmi.
+
+## Generovaná grafika
+
+Tapeta Tatry pri súmraku (`ui_tatra_twilight.jpg`) bola vytvorená cez OpenAI ImageGen pre STOPU. Záznam AI-007 v [evidencii AI](../Docs/AI-Development-Log.md) obsahuje zadanie a použitie.
+
+Komiksové nálepky pre animované dôsledky M08 a karty ochrany sú vytvorené cez OpenAI ImageGen. Atlas `comic-stickers.png` obsahuje šesť ilustrácií na priehľadnom pozadí.
+
+Výhľad na nočnú búrku v tréningu hesiel `password-storm.jpg` je vytvorený cez OpenAI ImageGen. Interiér, postava a dážď vznikajú v Unity. Zvuk dažďa, hromu a klávesnice vytvára hra lokálne.

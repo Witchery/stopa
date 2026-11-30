@@ -15,10 +15,18 @@ namespace Stopa
         [SerializeField] private Material surface;
         [SerializeField] private Material displaySurface;
 
-        private enum Target { Phone, Laptop, Window, Curtains, Lamp, Bed, WalkEntrance, WalkDesk, WalkWindow, WalkBed, Door }
+        private enum Target
+        {
+            Phone, Laptop, Window, Curtains, Lamp, Bed, WalkEntrance, WalkDesk, WalkWindow, WalkBed, Door,
+            Wardrobe, WalkWardrobe
+        }
         private enum Mode { Room, Approaching, Device, Returning, Sleeping, Walking }
         private readonly Dictionary<Collider, Target> interactive = new();
         private readonly Dictionary<(int rgb, bool unlit), Material> colors = new();
+
+        internal PasswordCutscene CreatePasswordCutscene(Texture2D stormPlate) =>
+            new PasswordCutscene(surface, displaySurface, stormPlate,
+                Resources.Load<GameObject>("StopaRoom/cyberpunk-hacker"));
 
         private StopaPhone phone;
         private Camera view;
@@ -28,6 +36,8 @@ namespace Stopa
         private Transform doorHinge;
         private Quaternion doorAtRest;
         private bool doorOpen;
+        private readonly List<(Transform hinge, Quaternion closedRotation, float swing)> wardrobeDoors = new();
+        private bool wardrobeOpen;
         private Transform curtainLeft;
         private Transform curtainRight;
         private Target station = Target.WalkEntrance;
@@ -44,7 +54,7 @@ namespace Stopa
         private TextMeshProUGUI title;
         private TextMeshProUGUI instructions;
         private TextMeshProUGUI menuLabel;
-        private TextMeshProUGUI[] shortcuts;
+        private (Target target, TextMeshProUGUI caption)[] shortcuts;
         private TextMeshProUGUI backLabel;
         private TextMeshProUGUI stepBackLabel;
         private UnityEngine.UI.Button stepBackButton;
@@ -99,6 +109,7 @@ namespace Stopa
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Rgb(0x88717C);
             BuildRoom();
+            BuildPhoneInspection();
             BuildHud(parent);
             Apply(RoomPose());
             SyncHud();
@@ -122,6 +133,10 @@ namespace Stopa
                     position = V(1.34f, 1.64f, -0.90f);
                     lookAt = V(2.30f, 1.09f, 1.48f);
                     break;
+                case Target.WalkWardrobe:
+                    position = V(1.30f, 1.55f, -1.72f);
+                    lookAt = V(3.45f, 1.29f, -1.56f);
+                    break;
                 default:
                     position = V(0.1f, 1.66f, -2.83f);
                     lookAt = V(-0.45f, 1.33f, 1.65f);
@@ -138,7 +153,7 @@ namespace Stopa
         private CameraPose DevicePose(Target target)
         {
             return target == Target.Phone
-                ? new CameraPose(new Vector3(-1.92f, 2.62f, 0.69f), new Vector3(-1.89f, 1.20f, 1.72f), 36)
+                ? new CameraPose(new Vector3(-1.92f, 2.62f, 0.87f), new Vector3(-1.89f, 1.20f, 1.90f), 36)
                 : new CameraPose(new Vector3(-1.96f, 2.46f, 0.90f), new Vector3(-1.22f, 1.52f, 2.12f), 38);
         }
 
@@ -162,10 +177,11 @@ namespace Stopa
             if (view == null) return;
             ResizeHud();
             if (Keyboard.current?.f11Key.wasPressedThisFrame == true) ToggleFullScreen();
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) phone.ToggleMenu();
+            if (phone.MenuOpen)
             {
-                if (mode == Mode.Device) ReturnToRoom();
-                else if (mode == Mode.Sleeping) Wake();
+                transitionStart += Time.unscaledDeltaTime;
+                return;
             }
 
             AnimateRoom();
@@ -183,6 +199,9 @@ namespace Stopa
                 case Mode.Walking:
                     UpdateTravel();
                     break;
+                case Mode.Device:
+                    if (focused == Target.Phone) UpdatePhoneInspection();
+                    break;
             }
         }
 
@@ -196,6 +215,7 @@ namespace Stopa
                 else if (input.digit2Key.wasPressedThisFrame) WalkTo(Target.WalkDesk);
                 else if (input.digit3Key.wasPressedThisFrame) WalkTo(Target.WalkWindow);
                 else if (input.digit4Key.wasPressedThisFrame) WalkTo(Target.WalkBed);
+                else if (input.digit5Key.wasPressedThisFrame && wardrobeDoors.Count > 0) WalkTo(Target.WalkWardrobe);
             }
 
             if (Mouse.current?.rightButton.isPressed != true) return;
@@ -231,7 +251,11 @@ namespace Stopa
             if (t < 1f) return;
 
             mode = mode == Mode.Approaching ? Mode.Device : Mode.Room;
-            if (mode == Mode.Device) phone.OpenDevice(focused == Target.Laptop);
+            if (mode == Mode.Device)
+            {
+                if (focused == Target.Phone && phoneProp != null) phoneProp.SetActive(false);
+                phone.OpenDevice(focused == Target.Laptop);
+            }
             SyncHud();
         }
 
@@ -288,10 +312,15 @@ namespace Stopa
                     doorOpen = !doorOpen;
                     Status(doorOpen ? "room.door.open" : "room.door.closed");
                     break;
+                case Target.Wardrobe:
+                    wardrobeOpen = !wardrobeOpen;
+                    Status(wardrobeOpen ? "room.wardrobe.open" : "room.wardrobe.closed");
+                    break;
                 case Target.WalkEntrance:
                 case Target.WalkDesk:
                 case Target.WalkWindow:
                 case Target.WalkBed:
+                case Target.WalkWardrobe:
                     WalkTo(target);
                     break;
             }
@@ -300,6 +329,7 @@ namespace Stopa
         private void ReturnToRoom()
         {
             if (mode != Mode.Device) return;
+            ClosePhoneInspection();
             phone.CloseDevice();
             Begin(Mode.Returning, RoomPose());
         }
@@ -321,6 +351,7 @@ namespace Stopa
             if (doorHinge != null)
                 doorHinge.localRotation = Quaternion.Slerp(doorHinge.localRotation,
                     doorAtRest * Quaternion.Euler(0, doorOpen ? -75 : 0, 0), frame);
+            AnimateWardrobe(frame);
             curtainLeft.localScale = Vector3.Lerp(curtainLeft.localScale,
                 new Vector3(curtainsClosed ? 1.13f : 0.43f, 1, 1), frame);
             curtainRight.localScale = Vector3.Lerp(curtainRight.localScale,
@@ -328,6 +359,15 @@ namespace Stopa
             deskLight.intensity = Mathf.Lerp(deskLight.intensity, lampOn ? 3.25f : 0, frame);
             windowFill.intensity = Mathf.Lerp(windowFill.intensity, curtainsClosed ? 0.16f : 3.5f, frame);
             keyLight.intensity = Mathf.Lerp(keyLight.intensity, curtainsClosed ? 0.65f : 1.12f, frame);
+        }
+
+        private void AnimateWardrobe(float frame)
+        {
+            foreach (var door in wardrobeDoors)
+            {
+                var rotation = door.closedRotation * Quaternion.Euler(0, wardrobeOpen ? door.swing : 0, 0);
+                door.hinge.localRotation = Quaternion.Slerp(door.hinge.localRotation, rotation, frame);
+            }
         }
 
         internal static void ToggleFullScreen()

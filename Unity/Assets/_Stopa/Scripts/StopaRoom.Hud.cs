@@ -28,23 +28,23 @@ namespace Stopa
             dock.pivot = new Vector2(0.5f, 0);
             hoverText = phone.Label(dock, "Interaction Label", "", 0, 3, 960, 61, 44, Rgb(0xFFE5D9), true,
                 TextAlignmentOptions.Center);
-            shortcuts = new TextMeshProUGUI[6];
+            shortcuts = new (Target, TextMeshProUGUI)[wardrobeDoors.Count > 0 ? 7 : 6];
+            float slot = 960f / shortcuts.Length;
             for (int i = 0; i < shortcuts.Length; i++)
             {
-                Target target = (Target)i;
-                shortcuts[i] = RoomButton(dock, Key(target), 5 + i * 160, 62,
-                    149, 55, () => Act(target), i < 2);
+                Target target = i == 6 ? Target.WalkWardrobe : (Target)i;
+                shortcuts[i] = (target, RoomButton(dock, Key(target), 5 + i * slot, 62,
+                    slot - 11, 55, () => Act(target), i < 2));
             }
 
-#if UNITY_STANDALONE && !UNITY_EDITOR
-            var modeTools = StopaPhone.Box(toolbar, "Display Mode", 0, 0, 342, 67);
+            var modeTools = StopaPhone.Box(hud, "Game menu control", 0, 0, 215, 67);
             modeTools.anchorMin = modeTools.anchorMax = new Vector2(1, 1);
             modeTools.pivot = new Vector2(1, 1);
             modeTools.anchoredPosition = new Vector2(-40, -35);
-            menuLabel = RoomButton(modeTools, "room.menu", 0, 0, 342, 67, ToggleFullScreen);
-#endif
+            menuLabel = RoomButton(modeTools, "menu.open", 0, 0, 215, 67, phone.ToggleMenu);
             backLabel = RoomButton(hud, "room.return", 45, 24, 390, 72, ReturnToRoom, true);
             returnButton = backLabel.transform.parent.gameObject;
+            flipLabel = RoomButton(hud, "room.phone.flip", 45, 111, 390, 67, FlipPhone);
 
             var night = StopaPhone.Child(hud, "Night");
             StopaPhone.Stretch(night);
@@ -55,6 +55,7 @@ namespace Stopa
                 TextAlignmentOptions.Center);
             wakeLabel = RoomButton(overlay, "room.wake", 90, 208, 540, 112, Wake, true);
             sleepOverlay = night.gameObject;
+            modeTools.SetAsLastSibling();
             ResizeHud();
         }
 
@@ -72,11 +73,12 @@ namespace Stopa
             palette.pressedColor = Rgb(0x6C233B);
             button.colors = palette;
             button.onClick.AddListener(() => action());
-            var label = phone.Label(background.rectTransform, "Caption", "", 14, 0, width - 28, height, 35,
+            var label = phone.Label(background.rectTransform, "Caption", "", 10, 0, width - 20, height, 35,
                 Rgb(0xFFECE4), true, TextAlignmentOptions.Center);
             label.enableAutoSizing = true;
             label.fontSizeMin = 24;
             label.fontSizeMax = 35;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             return label;
         }
 
@@ -96,14 +98,17 @@ namespace Stopa
             sleepOverlay.SetActive(mode == Mode.Sleeping);
             title.text = phone.TextForRoom("room.title");
             instructions.text = phone.TextForRoom("room.hint");
-            if (menuLabel != null) menuLabel.text = phone.TextForRoom("room.menu");
+            menuLabel.text = phone.TextForRoom("menu.open");
             backLabel.text = phone.TextForRoom("room.return");
+            SyncFlipButton();
             stepBackLabel.text = phone.TextForRoom("room.stepback");
             stepBackButton.gameObject.SetActive(stationHistory.Count > 0);
             sleepLabel.text = phone.TextForRoom("room.sleep");
             wakeLabel.text = phone.TextForRoom("room.wake");
-            for (int i = 0; i < shortcuts.Length; i++)
-                shortcuts[i].text = phone.TextForRoom(Key((Target)i));
+            foreach (var shortcut in shortcuts)
+                shortcut.caption.text = phone.TextForRoom(Key(shortcut.target));
         }
+
+        internal void RefreshLabels() => SyncHud();
     }
 }

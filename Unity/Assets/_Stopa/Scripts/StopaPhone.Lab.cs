@@ -1,13 +1,15 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Stopa
 {
     public sealed partial class StopaPhone
     {
         private const string ExpectedDomain = "portal.example";
+        private const string TrainingSaveKey = "Stopa.TrainingCompleted";
+        [Flags]
+        private enum TrainingTask { Links = 1, Password = 2, Cards = 4 }
         private static readonly string[] PracticeLinks =
         {
             "https://portal.example/ucet",
@@ -20,36 +22,75 @@ namespace Stopa
             "lab.links.lesson.official", "lab.links.lesson.subdomain",
             "lab.links.lesson.userinfo", "lab.links.lesson.official"
         };
-        private static readonly string[] PasswordSamples =
-        {
-            "12345678", "kompas-jar", "jazero motyl atlas 57"
-        };
-
         private int linkIndex;
         private int linkCorrect;
         private bool linkInspected;
         private bool linkAnswered;
         private bool lastLinkCorrect;
-        private bool linksCompleted;
-        private bool passwordCompleted;
-        private bool storyCompleted;
+        private TrainingTask trainingCompleted;
+
+        private bool IsComplete(TrainingTask task) => (trainingCompleted & task) != 0;
+
+        private void CompleteTraining(TrainingTask task)
+        {
+            if (IsComplete(task)) return;
+            trainingCompleted |= task;
+            PlayerPrefs.SetInt(TrainingSaveKey, (int)trainingCompleted);
+            PlayerPrefs.Save();
+        }
+
+        private string TrainingProgress()
+        {
+            int completed = (IsComplete(TrainingTask.Links) ? 1 : 0) + (IsComplete(TrainingTask.Password) ? 1 : 0)
+                + (IsComplete(TrainingTask.Cards) ? 1 : 0);
+            return string.Format(T("lab.progress"), completed);
+        }
 
         private void ShowLab()
         {
-            Header("lab.title", "lab.subtitle", () => Show(Page.Home), null, Accent);
-            Label(pageRoot, "LabIntro", T("lab.intro"), 60, 365, 872, 230, 53, Ink);
-            LabCard(635, "lab.links.title", "lab.links.summary", () => Show(Page.Links));
-            LabCard(975, "lab.password.title", "lab.password.summary", () => Show(Page.Password));
-            LabCard(1315, "lab.guide.title", "lab.guide.summary", () => Show(Page.Guide));
+            if (laptopMode)
+                LaptopHeader("lab.title", "lab.subtitle");
+            else
+                Header("lab.title", "lab.subtitle", () => Show(Page.Home), null, Accent);
+
+            float x = laptopMode ? MainX : 60;
+            float width = laptopMode ? 1496 : 872;
+            float first = laptopMode ? 313 : 462;
+            float gap = laptopMode ? 172 : 250;
+            var score = Panel(pageRoot, "Training progress", x, laptopMode ? 217 : 343, width, 86,
+                ColorFrom(0x322441)).rectTransform;
+            Label(score, "Completed", TrainingProgress(), 34, 0, width - 240, 86, 39, Color.white, true);
+            int dot = 0;
+            foreach (var task in new[] { TrainingTask.Links, TrainingTask.Password, TrainingTask.Cards })
+                Panel(score, "Progress dot", width - 191 + 53 * dot++, 34, 37, 18,
+                    ColorFrom(IsComplete(task) ? 0x88E5CAu : 0x685578u));
+
+            LabCard(first, width, "lab.links.title", "lab.links.summary", ComicIcon.Search, TrainingTask.Links, () => Show(Page.Links));
+            LabCard(first + gap, width, "lab.password.title", "lab.password.summary", ComicIcon.Key, TrainingTask.Password, () => Show(Page.Password));
+            LabCard(first + gap * 2, width, "lab.guide.title", "lab.guide.summary", ComicIcon.Shield, TrainingTask.Cards, () => OpenSafetyCards(true));
         }
 
-        private void LabCard(float y, string title, string summary, Action action)
+        private void LabCard(float y, float width, string title, string summary, ComicIcon icon, TrainingTask task, Action action)
         {
-            var card = Panel(pageRoot, title, 60, y, 872, 300, Color.white);
+            float height = laptopMode ? 152 : 222;
+            bool complete = IsComplete(task);
+            var card = Panel(pageRoot, title, laptopMode ? MainX : 60, y, width, height,
+                complete ? ColorFrom(0xE3F6ED) : Color.white);
             AddButton(card, action, false);
-            Label(card.rectTransform, "Title", T(title), 40, 36, 720, 76, 57, Ink, true);
-            Label(card.rectTransform, "Description", T(summary), 40, 131, 760, 136, 42, Muted);
-            Label(card.rectTransform, "Arrow", "›", 780, 37, 58, 76, 62, Accent, true, TextAlignmentOptions.Center);
+            float middle = height * 0.5f;
+            Panel(card.rectTransform, "Tile", 27, middle - 55, 118, 110, ColorFrom(0x332647));
+            Sticker(card.rectTransform, icon, "Task illustration", 31, middle - 54, 108);
+            Label(card.rectTransform, "Title", T(title), 165, middle - 67, width - 327, 68, 50, Ink, true);
+            Label(card.rectTransform, "Description", T(summary), 167, middle + 4, width - 322, 62, 34, Muted);
+            if (complete)
+            {
+                var badge = Panel(card.rectTransform, "Task checkmark", width - 117, middle - 40, 80, 80,
+                    ColorFrom(0x168368)).rectTransform;
+                Panel(badge, "Tick short", 24, 39, 25, 8, Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, -42);
+                Panel(badge, "Tick long", 37, 54, 33, 8, Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, 47);
+            }
+            else
+                Label(card.rectTransform, "Arrow", "›", width - 108, middle - 39, 60, 78, 59, Accent, true, TextAlignmentOptions.Center);
         }
 
         private void ShowLinks()
@@ -62,8 +103,8 @@ namespace Stopa
                 var total = Row(report, 156);
                 Label(total, "Score", $"{linkCorrect} / {PracticeLinks.Length}", 0, 0, 872, 145, 112, Accent, true);
                 Paragraph(report, "lab.links.takeaway", 50, Muted);
-                ButtonAt(pageRoot, "lab.retry", 60, 1414, 872, 136, ResetLinks, true);
-                ButtonAt(pageRoot, "lab.guide.title", 60, 1570, 872, 136, () => Show(Page.Guide));
+                ButtonAt(pageRoot, "lab.back", 60, 1414, 872, 136, () => Show(Page.Lab), true);
+                ButtonAt(pageRoot, "lab.retry", 60, 1570, 872, 136, ResetLinks);
                 return;
             }
 
@@ -85,6 +126,7 @@ namespace Stopa
             var hostCard = Panel(pageRoot, "Destination", 60, 870, 872, 200, Color.white);
             Label(hostCard.rectTransform, "HostLabel", T("lab.links.host"), 42, 23, 790, 55, 37, Muted, true);
             Label(hostCard.rectTransform, "Host", uri.Host, 42, 84, 790, 92, 46, Ink, true);
+            if (!linkAnswered) AnimateScanTrace(hostCard.rectTransform, 181);
             if (!linkAnswered)
             {
                 Label(pageRoot, "Decision", T("lab.links.question"), 60, 1100, 872, 155, 46, Ink);
@@ -118,7 +160,7 @@ namespace Stopa
         {
             linkIndex++;
             linkInspected = linkAnswered = false;
-            if (linkIndex == PracticeLinks.Length) linksCompleted = true;
+            if (linkIndex == PracticeLinks.Length) CompleteTraining(TrainingTask.Links);
             Show(Page.Links);
         }
 
@@ -129,70 +171,5 @@ namespace Stopa
             Show(Page.Links);
         }
 
-        private void ShowPassword()
-        {
-            Header("lab.password.title", "lab.subtitle", () => Show(Page.Lab), null, Accent);
-            Label(pageRoot, "Privacy", T("lab.password.privacy"), 60, 365, 872, 210, 47, Ink);
-            var panel = Panel(pageRoot, "PasswordInput", 60, 602, 872, 150, Color.white);
-            panel.raycastTarget = true;
-            var input = panel.gameObject.AddComponent<TMP_InputField>();
-            var viewport = Box(panel.rectTransform, "Viewport", 32, 18, 808, 113);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var characters = Label(viewport, "InputText", "", 0, 0, 808, 113, 54, Ink);
-            var placeholder = Label(viewport, "Placeholder", T("lab.password.placeholder"), 0, 0, 808, 113, 43, Muted);
-            characters.textWrappingMode = TextWrappingModes.NoWrap;
-            input.targetGraphic = panel;
-            input.textViewport = viewport;
-            input.textComponent = characters;
-            input.placeholder = placeholder;
-            input.contentType = TMP_InputField.ContentType.Password;
-            input.characterLimit = 96;
-            input.customCaretColor = true;
-            input.caretColor = Accent;
-            input.selectionColor = ColorFrom(0xEAC4CD);
-
-            var levelLabel = Label(pageRoot, "Strength", "", 60, 794, 872, 103, 65, Ink, true);
-            var advice = Label(pageRoot, "Advice", "", 60, 938, 872, 240, 45, Muted);
-            var meter = new UnityEngine.UI.Image[3];
-            for (int i = 0; i < meter.Length; i++)
-                meter[i] = Panel(pageRoot, "MeterSegment", 60 + i * 295, 910, 280, 16, Paper);
-
-            void Refresh(string sample)
-            {
-                PasswordLevel strength = SafetyLab.AssessPassword(sample);
-                string levelKey = strength.ToString().ToLowerInvariant();
-                levelLabel.text = T("lab.password.level." + levelKey);
-                advice.text = T("lab.password.tip." + levelKey);
-                Color tint = strength == PasswordLevel.Strong ? Teal : strength == PasswordLevel.Fair
-                    ? ColorFrom(0x946100) : Warning;
-                levelLabel.color = strength == PasswordLevel.Empty ? Muted : tint;
-                for (int i = 0; i < meter.Length; i++)
-                    meter[i].color = i < (int)strength ? tint : Paper;
-                if (strength == PasswordLevel.Strong) passwordCompleted = true;
-            }
-
-            input.onValueChanged.AddListener(Refresh);
-            Refresh("");
-            Section(pageRoot, T("lab.password.samples"), 1200);
-            ButtonAt(pageRoot, "lab.password.sample1", 60, 1280, 274, 130, () => input.text = PasswordSamples[0], fontSize: 36);
-            ButtonAt(pageRoot, "lab.password.sample2", 359, 1280, 274, 130, () => input.text = PasswordSamples[1], fontSize: 36);
-            ButtonAt(pageRoot, "lab.password.sample3", 658, 1280, 274, 130, () => input.text = PasswordSamples[2], fontSize: 36);
-            ButtonAt(pageRoot, "lab.password.clear", 60, 1470, 872, 145, () => input.text = "");
-        }
-
-        private void ShowGuide()
-        {
-            Header("lab.guide.title", "lab.subtitle", () => Show(Page.Lab), null, Accent);
-            var guide = Scroll(pageRoot, 60, 360, 872, 1120);
-            Paragraph(guide, "m08.title", 54, Accent, true);
-            Bubble(guide, "card.m08.do.1");
-            Bubble(guide, "card.m08.do.2");
-            Paragraph(guide, "lab.links.title", 54, Accent, true);
-            Bubble(guide, "lab.links.takeaway");
-            Paragraph(guide, "lab.password.title", 54, Accent, true);
-            Bubble(guide, "lab.password.tip.strong");
-            Bubble(guide, "lab.guide.manager");
-            ButtonAt(pageRoot, "lab.back", 60, 1540, 872, 145, () => Show(Page.Lab), true);
-        }
     }
 }

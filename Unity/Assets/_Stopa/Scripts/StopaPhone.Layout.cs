@@ -14,6 +14,7 @@ namespace Stopa
         private static readonly Color Teal = ColorFrom(0x12685D);
         private static readonly Color Warning = ColorFrom(0x8D351C);
         private static readonly Color WarningPaper = ColorFrom(0xFFEEE3);
+        private static readonly Color ScreenInk = ColorFrom(0x151322);
 
         private RectTransform designSurface;
         private RectTransform fittedSurface;
@@ -121,23 +122,92 @@ namespace Stopa
 
         private void Header(string title, string subtitle, Action back, Sprite icon, Color accent)
         {
-            ButtonAt(pageRoot, "ui.back", 60, 130, 202, 105, back, fontSize: 38);
+            Panel(pageRoot, "App bar", 44, 123, 904, 178, Color.white);
+            ButtonAt(pageRoot, "ui.back", 54, 150, 171, 112, back, fontSize: 34);
             if (icon != null)
-                Picture(pageRoot, "ChannelIcon", icon, 812, 130, 120, 120);
-            Label(pageRoot, "Heading", T(title), 60, 244, 872, 82, 61, Ink, true, TextAlignmentOptions.TopLeft);
-            Label(pageRoot, "Channel", T(subtitle), 287, 135, icon == null ? 645 : 495, 95, 34, accent, true);
+                Picture(pageRoot, "ChannelIcon", icon, 807, 153, 108, 108);
+            float titleWidth = icon == null ? 650f : 540f;
+            var heading = Label(pageRoot, "Heading", T(title), 245, 149, titleWidth, 72, 57, Ink, true);
+            heading.enableAutoSizing = true;
+            heading.fontSizeMin = 39;
+            heading.fontSizeMax = 57;
+            heading.textWrappingMode = TextWrappingModes.NoWrap;
+            Label(pageRoot, "Channel", T(subtitle), 247, 221, titleWidth, 42, 30, accent, true);
         }
 
         private void AppTile(Sprite icon, string label, float x, Action action)
         {
-            var tile = Box(pageRoot, label, x, 367, 224, 282);
-            var hitArea = Image(tile, new Color(1, 1, 1, 0.01f));
-            AddButton(hitArea, action, false);
-            Picture(tile, "Icon", icon, 18, 0, 188, 188);
-            Label(tile, "AppName", T(label), -36, 206, 296, 68, 38, ColorFrom(0xFFE8E9), true, TextAlignmentOptions.Center);
+            var tile = Panel(pageRoot, label, x, 1474, 203, 222, Color.white);
+            DarkButton(tile, action);
+            Panel(tile.rectTransform, "Tile surface", 26, 5, 151, 151, ColorFrom(0x30283D));
+            Picture(tile.rectTransform, "Icon", icon, 30, 9, 143, 143);
+            var caption = Label(tile.rectTransform, "AppName", T(label), 3, 158, 197, 61, 33,
+                Color.white, true, TextAlignmentOptions.Center);
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 24;
+            caption.fontSizeMax = 33;
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
-        private void ButtonAt(RectTransform parent, string key, float x, float y, float width, float height,
+        private void BuildPhoneStatus(bool home)
+        {
+            Color ink = home ? Color.white : Ink;
+            if (!home)
+                Label(pageRoot, "Status clock", "08:42", 70, 28, 215, 64, 36, ink, true);
+            Panel(pageRoot, "Camera island", 379, 31, 234, 57, ScreenInk);
+            Panel(pageRoot, "Lens", 558, 49, 21, 21, ColorFrom(0x474365));
+            for (int i = 0; i < 4; i++)
+                Panel(pageRoot, "Signal bar", 778 + 16 * i, 68 - 7 * i, 10, 13 + 7 * i, ink);
+            Panel(pageRoot, "Battery body", 861, 48, 59, 31, ink);
+            Panel(pageRoot, "Battery inset", 866, 53, 49, 21, home ? ScreenInk : Paper);
+            Panel(pageRoot, "Battery charge", 870, 57, 35, 13, ink);
+            Panel(pageRoot, "Battery terminal", 920, 56, 8, 15, ink);
+        }
+
+        private void BuildPhoneNotification()
+        {
+            var notice = Panel(pageRoot, "New message", 68, 431, 856, 216, Color.white);
+            DarkButton(notice, OpenChat);
+            Picture(notice.rectTransform, "App icon", chatIcon, 27, 28, 68, 68);
+            Label(notice.rectTransform, "App name", T("app.chat.name"), 115, 20, 520, 69, 37, ColorFrom(0xF8B2C7), true);
+            Label(notice.rectTransform, "Badge", T("ui.notice"), 616, 20, 211, 69, 29, Color.white,
+                alignment: TextAlignmentOptions.MidlineRight);
+            Label(notice.rectTransform, "Sender", T("contact.dominik.chat"), 29, 101, 798, 96, 58, Color.white, true);
+        }
+
+        private void DarkButton(UnityEngine.UI.Image image, Action action)
+        {
+            AddButton(image, action, false);
+            var button = image.GetComponent<UnityEngine.UI.Button>();
+            button.colors = new ColorBlock
+            {
+                normalColor = ColorFrom(0x31283D),
+                highlightedColor = ColorFrom(0x4C3554),
+                pressedColor = ColorFrom(0x63384F),
+                selectedColor = ColorFrom(0x574361),
+                disabledColor = ColorFrom(0x211C2A),
+                colorMultiplier = 1,
+                fadeDuration = 0.1f
+            };
+        }
+
+        private void CoverArt(RectTransform parent, float brightness)
+        {
+            if (landscape == null) return;
+            var viewport = Child(parent, "Wallpaper viewport");
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var art = Child(viewport, "Tatra wallpaper");
+            var aspect = art.gameObject.AddComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            aspect.aspectRatio = (float)landscape.width / landscape.height;
+            var image = art.gameObject.AddComponent<RawImage>();
+            image.texture = landscape;
+            image.color = new Color(brightness, brightness, brightness);
+            image.raycastTarget = false;
+        }
+
+        private UnityEngine.UI.Button ButtonAt(RectTransform parent, string key, float x, float y, float width, float height,
             Action action, bool primary = false, bool literal = false, float fontSize = 45)
         {
             var image = Panel(parent, key, x, y, width, height, Color.white);
@@ -145,8 +215,9 @@ namespace Stopa
             var caption = Label(image.rectTransform, "Caption", literal ? key : T(key),
                 35, 8, width - 70, height - 16, fontSize, primary ? Color.white : Ink, true, TextAlignmentOptions.Center);
             caption.enableAutoSizing = true;
-            caption.fontSizeMin = 33;
+            caption.fontSizeMin = Mathf.Min(33, fontSize);
             caption.fontSizeMax = fontSize;
+            return image.GetComponent<UnityEngine.UI.Button>();
         }
 
         private void AddButton(UnityEngine.UI.Image image, Action action, bool primary)
@@ -236,21 +307,20 @@ namespace Stopa
         private void Bubble(RectTransform parent, string key, bool outgoing = false)
         {
             var row = Row(parent, 1);
-            const int width = 722;
-            var bg = Box(row, "Message", outgoing ? 150 : 0, 0, width, 1);
-            Image(bg, Color.white, outgoing ? outgoingBubble : incomingBubble).type = UnityEngine.UI.Image.Type.Sliced;
-            var text = Label(bg, key, T(key), 38, 27, width - 76, 1, 49, Ink, false, TextAlignmentOptions.TopLeft);
+            const int maxWidth = 722;
+            bool conversation = !laptopMode && (currentPage is Page.Chat or Page.Verification);
+            var bg = Box(row, "Message", 0, 0, maxWidth, 1);
+            Color tint = conversation && outgoing && currentPage == Page.Verification ? ColorFrom(0xE1FFED) : Color.white;
+            Image(bg, tint, outgoing ? outgoingBubble : incomingBubble).type = UnityEngine.UI.Image.Type.Sliced;
+            var text = Label(bg, key, T(key), 38, 27, maxWidth - 76, 1, 49, Ink, false, TextAlignmentOptions.TopLeft);
+            float width = conversation
+                ? Mathf.Clamp(Mathf.Ceil(text.GetPreferredValues(text.text, 10000, 10000).x) + 80, 162, maxWidth)
+                : maxWidth;
+            bg.anchoredPosition = new Vector2(outgoing ? 872 - width : 0, 0);
             float height = Mathf.Ceil(text.GetPreferredValues(text.text, width - 78, 10000).y) + 8;
             text.rectTransform.sizeDelta = new Vector2(width - 76, height);
             bg.sizeDelta = new Vector2(width, height + 55);
             row.GetComponent<LayoutElement>().preferredHeight = height + 55;
-        }
-
-        private void Stat(RectTransform parent, float x, string key, string value, Color color)
-        {
-            Panel(parent, key, x, 0, 420, 137, Color.white);
-            Label(parent, "Measure", T(key), x + 25, 14, 370, 47, 34, Muted);
-            Label(parent, "Value", T(value), x + 25, 64, 370, 56, 43, color, true);
         }
 
         private static AudioClip Tone(string name, float start, float end, float duration)

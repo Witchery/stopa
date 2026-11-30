@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="314" viewBox="0 0 512 314">
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#fff4c6"/>
+      <stop offset="1" stop-color="#f2d78b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H512V314H0Z"/>
+  <path fill="#fff9df" opacity=".8" d="M0 0H512V10H0Z"/>
+  <path fill="#dcb86c" opacity=".45" d="M12 303l500-6v17H0Z"/>
+  <path fill="#e5d1a1" opacity=".56" d="M180 0h151l-8 49-135 2Z"/>
+  <path d="M34 254Q250 248 485 257M34 90Q261 93 485 89" fill="none" stroke="#c9a567" stroke-opacity=".45" stroke-width="2"/>
+  <g fill="none" stroke="#22345a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M91 115Q73 147 53 178Q79 184 135 180" stroke-width="12"/>
+    <path d="M115 122Q107 163 96 225" stroke-width="14"/>
+    <path d="M164 135C184 101 233 96 244 126C260 157 203 187 173 219Q204 210 249 217" stroke-width="13"/>
+    <path d="M269 145Q285 132 307 113Q304 153 292 223" stroke-width="12"/>
+    <path d="M274 224l44-3" stroke-width="9"/>
+    <path d="M436 157C432 183 397 186 376 171C357 156 368 127 391 115C414 103 440 121 441 148C446 183 426 221 398 239" stroke-width="13"/>
+  </g>
+</svg>

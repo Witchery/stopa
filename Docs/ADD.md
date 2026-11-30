@@ -44,6 +44,12 @@ Hodnoty sú jednotky návrhu pri 1080 × 1920. Pri zobrazení v šírke 360 px v
 
 ## 6. Prostredie a grafické prvky
 
+### Úvod, telefón a notebook · 30. 11. 2026
+
+Zimné Tatry pri súmraku tvoria tapetu hlavného menu, telefónu a notebooku. Kompozícia má vľavo tmavú plochu pre menu a vpravo nasvietené vrcholy. Unity vypĺňa dostupný priestor orezom podľa pomeru strán. Finálny export je `Unity/Assets/_Stopa/Art/ui_tatra_twilight.jpg` (1672 × 941).
+
+Telefón má kovový rám so zaoblenými rohmi, výrez kamery, stavový riadok, upozornenie na Dominikovu správu a štyri appky v spodnej lište. Chat sa v angličtine volá **DotLoop**. Notebook používa vlastnú tmavú pracovnú plochu STOPA s panelom úloh, ponukou Štart a oknami. Na titulnú aj pauzovú obrazovku sa lokalizované texty dosadzujú v Unity.
+
 ### STOPA-05 – exporty do Unity
 
 Editovateľné SVG sú v [`Grafika-zdroje/ui/`](../Grafika-zdroje/ui/). Každý asset má vlastný SVG s rovnakým názvom ako príslušné PNG. SVG možno otvoriť v Inkscape alebo importovať do Figmy. PNG a ich Unity `.meta` sú v [`Unity/Assets/_Stopa/Art/`](../Unity/Assets/_Stopa/Art/).
@@ -67,7 +73,7 @@ Editovateľné SVG sú v [`Grafika-zdroje/ui/`](../Grafika-zdroje/ui/). Každý 
 
 ### STOPA-04 – názov chatovej appky
 
-**Bodkruh**. Vymyslené meno z „bod“ a „kruh“ odkazuje na spojenie s vlastným okruhom ľudí. Rovnaký názov v SK aj EN. Vyhľadanie presného názvu 24. 11. 2026 nenašlo zhodnú chatovaciu appku. Po dohode tímu zmeniť `app.chat.name` aj výskyty v správach, oznámeniach a dialógoch. V SK použiť napr. „v Bodkruhu“ a „do Bodkruhu“.
+**Bodkruh / DotLoop**. Vymyslené meno z „bod“ a „kruh“ odkazuje na spojenie s vlastným okruhom ľudí. Slovenské texty používajú Bodkruh, anglické DotLoop. Názov sa používa v appke, správach, oznámeniach aj dialógoch.
 
 ### STOPA-04 – wireframe telefónu a chatu
 

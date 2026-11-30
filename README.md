@@ -7,7 +7,7 @@ Semestrálny tímový projekt z predmetu **Multimediálne systémy**.
 
 Po naklonovaní dvojklikni na **`Play-STOPA.cmd`** v koreňovom priečinku. Pri prvom spustení stiahne a rozbalí pripravenú hru z GitHubu. Ďalšie spustenia fungujú aj bez internetu. Na hranie nepotrebuješ Unity.
 
-Hru si môžeš stiahnuť aj priamo z [vydania pre Windows](https://github.com/Witchery/stopa/releases/tag/v0.1.0). Rozbaľ celý ZIP a spusti `STOPA.exe`.
+Hru si môžeš stiahnuť aj priamo z [najnovšieho vydania pre Windows](https://github.com/Witchery/stopa/releases/latest). Rozbaľ celý ZIP a spusti `STOPA.exe`.
 
 | | |
 |---|---|

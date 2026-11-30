@@ -16,6 +16,7 @@ namespace Stopa
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private Sprite frame;
         [SerializeField] private Sprite wallpaper;
+        [SerializeField] private Texture2D landscape;
         [SerializeField] private Sprite chatIcon;
         [SerializeField] private Sprite smsIcon;
         [SerializeField] private Sprite settingsIcon;
@@ -25,7 +26,7 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide }
+        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin }
 
         private Dictionary<string, string> sk;
         private Dictionary<string, string> en;
@@ -35,8 +36,10 @@ namespace Stopa
 
         private RectTransform display;
         private RectTransform deviceMargin;
+        private RectTransform deviceBackdrop;
         private RectTransform safeRoot;
         private RectTransform pageRoot;
+        private Page currentPage;
         private Rect lastSafeArea;
         private Vector2Int lastSize;
         private AudioSource speaker;
@@ -50,9 +53,12 @@ namespace Stopa
         {
             sk = JsonConvert.DeserializeObject<Dictionary<string, string>>(slovak.text);
             en = JsonConvert.DeserializeObject<Dictionary<string, string>>(english.text);
+            trainingCompleted = (TrainingTask)PlayerPrefs.GetInt(TrainingSaveKey);
             inEnglish = PlayerPrefs.GetInt("Stopa.English") != 0;
             soundEnabled = PlayerPrefs.GetInt("Stopa.Sound", 1) != 0;
             run = new M08Run();
+            pin = new PhonePin(PlayerPrefs.GetInt(PinSaveKey) != 0);
+            comicAtlas = Resources.Load<Texture2D>(ComicAtlasResource);
 
             speaker = gameObject.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
@@ -61,7 +67,14 @@ namespace Stopa
 
             var canvasRoot = (RectTransform)transform;
             safeRoot = Child(canvasRoot, "SafeArea");
-            var margin = Child(safeRoot, "Margin");
+            var game = Child(safeRoot, "Game");
+            Stretch(game);
+            gameInput = game.gameObject.AddComponent<CanvasGroup>();
+            deviceBackdrop = Child(game, "Device backdrop");
+            Stretch(deviceBackdrop);
+            Image(deviceBackdrop, new Color(0.04f, 0.025f, 0.07f, 0.32f));
+            deviceBackdrop.gameObject.SetActive(false);
+            var margin = Child(game, "Margin");
             deviceMargin = margin;
             Stretch(margin);
             margin.anchorMin = new Vector2(0.02f, 0.018f);
@@ -83,7 +96,9 @@ namespace Stopa
             CreateLaptop(margin);
             ResizePhone();
             deviceMargin.gameObject.SetActive(false);
-            GetComponent<StopaRoom>().Initialize(this, safeRoot);
+            room = GetComponent<StopaRoom>();
+            room.Initialize(this, game);
+            ShowMenu(MenuPage.Title);
         }
 
         internal void OpenDevice(bool laptop)
@@ -92,14 +107,20 @@ namespace Stopa
             fittedSurface.gameObject.SetActive(!laptop);
             laptopFit.gameObject.SetActive(laptop);
             display = laptop ? laptopDisplay : phoneDisplay;
+            deviceBackdrop.gameObject.SetActive(true);
             deviceMargin.gameObject.SetActive(true);
             Show(Page.Home);
         }
 
         internal void CloseDevice()
         {
+            ResetPasswordChallenge();
+            activityAnimation = null;
+            pinDigits = "";
+            pinFeedbackKey = null;
             if (pageRoot != null) pageRoot.gameObject.SetActive(false);
             deviceMargin.gameObject.SetActive(false);
+            deviceBackdrop.gameObject.SetActive(false);
         }
 
         internal string TextForRoom(string key) => T(key);
@@ -114,18 +135,35 @@ namespace Stopa
         private void Update()
         {
             ResizePhone();
+            ResizeMenu();
+            UpdateActivityAnimation();
+            UpdatePasswordCutscene();
+            if (!MenuOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
+                ReadPinKeyboard();
             if (fade != null)
                 fade.alpha = Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.14f);
         }
 
         private void OnDestroy()
         {
+            EndPasswordCutscene();
+            if (cutsceneSound != null) Destroy(cutsceneSound);
             if (tap != null) Destroy(tap);
             if (notification != null) Destroy(notification);
         }
 
         private void Show(Page page)
         {
+            EndPasswordCutscene();
+            if (currentPage == Page.Password && page != Page.Password) ResetPasswordChallenge();
+            else ClearPasswordView();
+            if (page != Page.Pin)
+            {
+                pinDigits = "";
+                pinFeedbackKey = null;
+            }
+            currentPage = page;
+            activityAnimation = null;
             activeScroll = null;
             if (pageRoot != null)
             {
@@ -151,19 +189,22 @@ namespace Stopa
                 activeScroll.verticalNormalizedPosition = showRecentMessages ? 0 : 1;
             }
 
-            if (firstButton != null && EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(firstButton.gameObject);
+            if (!MenuOpen && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(firstButton != null ? firstButton.gameObject : null);
         }
 
         private void ShowPhonePage(Page page)
         {
-            Fill(pageRoot, "Paper", page == Page.Home ? Paper : Color.white);
+            Fill(pageRoot, "Paper", page == Page.Home ? ScreenInk : Paper);
             if (page == Page.Home)
-                Picture(pageRoot, "Wallpaper", wallpaper, 0, 0, 992, 1800);
+            {
+                if (landscape != null)
+                    CoverArt(pageRoot, 0.72f);
+                else
+                    Picture(pageRoot, "Wallpaper", wallpaper, 0, 0, 992, 1800);
+            }
 
-            Color topText = page == Page.Home ? ColorFrom(0xFFE8E9) : Ink;
-            Label(pageRoot, "Brand", "STOPA", 60, 48, 350, 56, 44, topText, true);
-            Label(pageRoot, "Clock", "08:42", 700, 48, 232, 56, 35, topText, false, TextAlignmentOptions.MidlineRight);
+            BuildPhoneStatus(page == Page.Home);
 
             switch (page)
             {
@@ -172,17 +213,26 @@ namespace Stopa
                 case Page.Messages: ShowMessages(); break;
                 case Page.Verification: ShowVerification(); break;
                 case Page.Settings: ShowSettings(); break;
-                case Page.Result: ShowResult(); break;
-                case Page.Card: ShowCard(); break;
+                case Page.Result: DrawOutcome(); break;
+                case Page.Card: DrawSafetyCards(false); break;
                 case Page.Lab: ShowLab(); break;
                 case Page.Links: ShowLinks(); break;
-                case Page.Password: ShowPassword(); break;
-                case Page.Guide: ShowGuide(); break;
+                case Page.Password: DrawPasswordChallenge(); break;
+                case Page.Guide: DrawSafetyCards(true); break;
+                case Page.Pin: ShowPin(); break;
             }
+
+            Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
+                page == Page.Home ? Color.white : ColorFrom(0x484055));
         }
 
         private void OpenChat()
         {
+            if (!pin.Unlocked)
+            {
+                Show(Page.Pin);
+                return;
+            }
             switch (run.Step)
             {
                 case M08Step.Verification: Show(Page.Verification); break;
@@ -194,13 +244,20 @@ namespace Stopa
         private void Restart()
         {
             run = new M08Run();
+            outcomeBeatIndex = 0;
             Show(Page.Home);
         }
 
         private void Act(M08Choice choice)
         {
+            if (!pin.Unlocked)
+            {
+                OpenChat();
+                return;
+            }
             if (!run.Choose(choice)) return;
-            if (run.Step == M08Step.Result) storyCompleted = true;
+            if (run.Step == M08Step.Result)
+                outcomeBeatIndex = 0;
             if (soundEnabled && (choice == M08Choice.Verify || run.Step == M08Step.Result))
                 speaker.PlayOneShot(notification);
             OpenChat();
@@ -208,30 +265,23 @@ namespace Stopa
 
         private void ShowHome()
         {
-            var homeAccent = ColorFrom(0xFF9AB2);
-            var homeText = ColorFrom(0xFFE8E9);
-            Label(pageRoot, "HomeSubtitle", T("ui.home.subtitle"), 60, 140, 872, 55, 37, homeAccent, true);
-            Label(pageRoot, "HomeTitle", T("ui.home.title"), 60, 195, 872, 111, 88, homeText, true);
-            AppTile(chatIcon, "app.chat.name", 68, OpenChat);
-            AppTile(smsIcon, "app.sms.name", 384, () => Show(Page.Messages));
-            AppTile(settingsIcon, "ui.settings", 700, () => Show(Page.Settings));
+            Label(pageRoot, "Home clock", "08:42", 60, 168, 872, 208, 175, Color.white, true,
+                TextAlignmentOptions.Center);
+            if (run.Step is M08Step.Request or M08Step.Pressure)
+                BuildPhoneNotification();
 
-            Panel(pageRoot, "Mission", 60, 707, 872, 590, ColorFrom(0x361C2B));
-            Label(pageRoot, "MissionLabel", T("ui.home.mission"), 108, 748, 776, 56, 35, homeAccent, true);
-            Label(pageRoot, "MissionTitle", T("m08.title"), 108, 823, 776, 143, 71, homeText, true);
-            Label(pageRoot, "MissionPrompt", T("ui.home.prompt"), 108, 957, 776, 173, 44, ColorFrom(0xF0C9D3));
-            ButtonAt(pageRoot, run.Step == M08Step.Request ? "ui.start" : "ui.resume", 108, 1144, 776, 112, OpenChat, true);
-
-            ButtonAt(pageRoot, "lab.home", 60, 1342, 872, 138, () => Show(Page.Lab), true);
-            int completed = (storyCompleted ? 1 : 0) + (linksCompleted ? 1 : 0) + (passwordCompleted ? 1 : 0);
-            Label(pageRoot, "Completed", string.Format(T("lab.progress"), completed), 60, 1522, 872, 78, 43, homeText,
-                true, TextAlignmentOptions.Center);
+            Panel(pageRoot, "Dock", 46, 1446, 900, 274, ColorFrom(0x252131));
+            AppTile(chatIcon, "app.chat.name", 66, OpenChat);
+            AppTile(smsIcon, "app.sms.name", 285, () => Show(Page.Messages));
+            AppTile(verifiedBadge, "lab.nav", 504, () => Show(Page.Lab));
+            AppTile(settingsIcon, "ui.settings", 723, () => Show(Page.Settings));
         }
 
         private void ShowChat()
         {
-            Header("contact.dominik.chat", "app.chat.name", () => Show(Page.Home), chatIcon, Accent);
-            var conversation = Scroll(pageRoot, 60, 345, 872, 735);
+            ConversationHeader("contact.dominik.chat", "app.chat.name", 0xA2284B);
+            bool confirm = run.Step == M08Step.ConfirmSend;
+            var conversation = Scroll(pageRoot, 60, 365, 872, confirm ? 755 : 895);
             Bubble(conversation, "m08.n1.msg1");
             Bubble(conversation, "m08.n1.msg2");
             if (run.RefusedOnce)
@@ -241,30 +291,54 @@ namespace Stopa
                 Bubble(conversation, "m08.n2.msg2");
             }
 
-            if (run.Step == M08Step.ConfirmSend)
+            if (confirm)
             {
-                Panel(pageRoot, "Warning", 60, 1110, 872, 190, WarningPaper);
-                Label(pageRoot, "WarningText", T("tools.blind_warning"), 96, 1130, 800, 150, 48, Warning, true);
-                ButtonAt(pageRoot, "tools.blind_warning.check", 60, 1330, 872, 122, () => Act(M08Choice.Verify));
-                ButtonAt(pageRoot, "tools.blind_warning.continue", 60, 1474, 872, 122, () => Act(M08Choice.Confirm));
-                ButtonAt(pageRoot, "ui.back", 60, 1618, 872, 112, () => Act(M08Choice.Cancel));
+                Panel(pageRoot, "Warning", 60, 1150, 872, 143, WarningPaper);
+                Label(pageRoot, "WarningText", T("tools.blind_warning"), 96, 1166, 800, 112, 48, Warning, true);
+                ReplyTray("chat.reply", 1315);
+                ButtonAt(pageRoot, "tools.blind_warning.check", 85, 1427, 822, 122, () => Act(M08Choice.Verify));
+                ButtonAt(pageRoot, "ui.back", 85, 1566, 391, 124, () => Act(M08Choice.Cancel));
+                ButtonAt(pageRoot, "tools.blind_warning.continue", 492, 1566, 415, 124, () => Act(M08Choice.Confirm));
             }
             else
             {
-                Label(pageRoot, "SafetyHint", T("ui.chat.hint"), 60, 1100, 872, 112, 37, Muted);
-                ButtonAt(pageRoot, "tools.other_channel.name", 60, 1240, 872, 144, () => Act(M08Choice.Verify));
-                ButtonAt(pageRoot, run.RefusedOnce ? "m08.n2.send" : "m08.n1.send", 60, 1408, 872, 144, () => Act(M08Choice.Send));
-                ButtonAt(pageRoot, run.RefusedOnce ? "m08.n2.refuse" : "m08.n1.refuse", 60, 1576, 872, 144, () => Act(M08Choice.Refuse));
+                ReplyTray("chat.reply", 1315);
+                ButtonAt(pageRoot, "tools.other_channel.name", 85, 1427, 822, 122, () => Act(M08Choice.Verify));
+                ButtonAt(pageRoot, run.RefusedOnce ? "m08.n2.refuse" : "m08.n1.refuse", 85, 1566, 391, 124, () => Act(M08Choice.Refuse));
+                ButtonAt(pageRoot, run.RefusedOnce ? "m08.n2.send" : "m08.n1.send", 492, 1566, 415, 124, () => Act(M08Choice.Send));
             }
+        }
+
+        private void ConversationHeader(string contact, string channel, uint tint)
+        {
+            Panel(pageRoot, "Conversation header", 43, 122, 906, 166, Color.white);
+            ButtonAt(pageRoot, "‹", 50, 147, 132, 110, () => Show(Page.Home), literal: true, fontSize: 61);
+            var avatar = Panel(pageRoot, "Contact avatar", 190, 147, 109, 109, ColorFrom(tint));
+            Label(avatar.rectTransform, "Initial", "D", 0, 0, 109, 109, 51, Color.white, true, TextAlignmentOptions.Center);
+            Label(pageRoot, "Contact", T(contact), 325, 143, 572, 72, 56, Ink, true);
+            Label(pageRoot, "Channel", T(channel), 327, 218, 565, 47, 32, ColorFrom(tint));
+            Label(pageRoot, "Timestamp", "08:42", 60, 301, 872, 53, 32, Muted, false, TextAlignmentOptions.Center);
+        }
+
+        private void ReplyTray(string key, int y)
+        {
+            Panel(pageRoot, "Reply tray", 58, y, 876, 1730 - y, ColorFrom(0xEAE4F1));
+            Panel(pageRoot, "Tray handle", 452, y + 20, 88, 9, ColorFrom(0xB6ADC3));
+            Label(pageRoot, "Reply label", T(key), 90, y + 39, 807, 62, 38, Muted, true);
         }
 
         private void ShowMessages()
         {
             Header("app.sms.name", "ui.sms.origin", () => Show(Page.Home), smsIcon, Teal);
-            var messages = Scroll(pageRoot, 60, 345, 872, 1040);
-            Bubble(messages, "m08.sms.code");
-            Paragraph(messages, "ui.sms.hint", 44, Muted);
-            if (run.Step == M08Step.Request || run.Step == M08Step.Pressure)
+            Panel(pageRoot, "SMS notification", 62, 377, 868, 320, Color.white);
+            Picture(pageRoot, "Sender icon", smsIcon, 95, 405, 108, 108);
+            Label(pageRoot, "Sender", T("app.chat.name"), 227, 397, 491, 64, 53, Ink, true);
+            Label(pageRoot, "SMS time", "08:42", 745, 397, 148, 62, 33, Muted, false, TextAlignmentOptions.MidlineRight);
+            Label(pageRoot, "Verification code", T("m08.msg.code_sent"), 96, 520, 806, 81, 66, Ink, true);
+            Label(pageRoot, "SMS advice", T("sms.keep_code"), 96, 609, 806, 63, 40, Muted);
+            if (!pin.Unlocked)
+                ButtonAt(pageRoot, "app.chat.name", 60, 1550, 872, 155, OpenChat, true);
+            else if (run.Step == M08Step.Request || run.Step == M08Step.Pressure)
                 ButtonAt(pageRoot, "ui.sms.verify", 60, 1550, 872, 155, () => Act(M08Choice.Verify), true);
             else
                 ButtonAt(pageRoot, "ui.resume", 60, 1550, 872, 155, OpenChat, true);
@@ -272,14 +346,14 @@ namespace Stopa
 
         private void ShowVerification()
         {
-            Header("contact.dominik.phone", "ui.sms.known", () => Show(Page.Home), smsIcon, Teal);
-            var conversation = Scroll(pageRoot, 60, 345, 872, 900);
-            Paragraph(conversation, "tools.other_channel.hint", 42, Muted);
+            ConversationHeader("contact.dominik.phone", "ui.sms.known", 0x12685D);
+            var conversation = Scroll(pageRoot, 60, 365, 872, 895);
             Bubble(conversation, "m08.v.ask", true);
             Bubble(conversation, "m08.v.reply1");
             Bubble(conversation, "m08.v.reply2");
-            ButtonAt(pageRoot, "m08.v.warn", 60, 1370, 872, 155, () => Act(M08Choice.WarnClass));
-            ButtonAt(pageRoot, "m08.v.block", 60, 1550, 872, 155, () => Act(M08Choice.Report));
+            ReplyTray("chat.next", 1315);
+            ButtonAt(pageRoot, "m08.v.warn", 85, 1427, 822, 122, () => Act(M08Choice.WarnClass));
+            ButtonAt(pageRoot, "m08.v.block", 85, 1566, 822, 124, () => Act(M08Choice.Report));
         }
 
         private void ShowSettings()
@@ -290,75 +364,33 @@ namespace Stopa
             ButtonAt(pageRoot, "English", 518, 480, 414, 140, () => SetLanguage(true), inEnglish, literal: true);
             Section(pageRoot, T("ui.sound"), 740);
             ButtonAt(pageRoot, soundEnabled ? "ui.sound.on" : "ui.sound.off", 60, 830, 872, 140, ToggleSound);
-#if UNITY_STANDALONE && !UNITY_EDITOR
-            ButtonAt(pageRoot, "ui.quit", 60, 1382, 872, 140, Application.Quit);
-#endif
-            ButtonAt(pageRoot, "ui.home", 60, 1550, 872, 155, () => Show(Page.Home), true);
         }
 
         private void SetLanguage(bool englishSelected)
         {
+            SaveLanguage(englishSelected);
+            room.RefreshLabels();
+            Show(Page.Settings);
+        }
+
+        private void SaveLanguage(bool englishSelected)
+        {
             inEnglish = englishSelected;
             PlayerPrefs.SetInt("Stopa.English", inEnglish ? 1 : 0);
             PlayerPrefs.Save();
-            Show(Page.Settings);
         }
 
         private void ToggleSound()
         {
-            soundEnabled = !soundEnabled;
-            PlayerPrefs.SetInt("Stopa.Sound", soundEnabled ? 1 : 0);
-            PlayerPrefs.Save();
+            SaveSound();
             Show(Page.Settings);
         }
 
-        private void ShowResult()
+        private void SaveSound()
         {
-            bool lost = run.Ending == M08Ending.Compromised;
-            bool verified = run.Ending == M08Ending.Warned || run.Ending == M08Ending.Reported;
-            string outcome = lost ? "m08.hacked" : verified ? "m08.verified" : "m08.refuse";
-            Sprite badge = lost ? compromisedBadge : verified ? verifiedBadge : protectedBadge;
-
-            Header("ui.result", "ui.result.indicator", () => Show(Page.Home), null, Accent);
-            var report = Scroll(pageRoot, 60, 335, 872, 1050);
-            var hero = Row(report, 220);
-            Picture(hero, "ResultEmblem", badge, 0, 30, 150, 150);
-            Label(hero, "Ending", T(outcome + ".title"), 180, 15, 692, 190, 73, Ink, true);
-            var stats = Row(report, 150);
-            Stat(stats, 0, "ui.result.account", lost ? "ui.result.lost" : "ui.result.safe", lost ? Warning : Teal);
-            Stat(stats, 452, "ui.result.verified", verified ? "ui.result.yes" : "ui.result.no", verified ? Teal : Muted);
-            Paragraph(report, "ui.result.feedback", 36, Accent, true);
-            if (lost)
-            {
-                Bubble(report, "m08.hacked.notif1");
-                Bubble(report, "m08.hacked.notif2");
-                Bubble(report, "m08.hacked.msg");
-            }
-            else
-            {
-                string followup = !verified ? "m08.refuse.next" : run.Ending == M08Ending.Warned
-                    ? "m08.verified.next_warn" : "m08.verified.next_block";
-                Bubble(report, followup);
-            }
-            Paragraph(report, outcome + ".explain", 48, Ink);
-            string evidence = lost ? "send" : verified ? "refuse_verified" : "refuse";
-            Paragraph(report, "index.evidence.2_1." + evidence, 40, Muted);
-
-            ButtonAt(pageRoot, "ui.result.card", 60, 1414, 872, 144, () => Show(Page.Card), true);
-            ButtonAt(pageRoot, "ui.restart", 60, 1582, 872, 144, Restart);
-        }
-
-        private void ShowCard()
-        {
-            Header("ui.card.title", "m08.title", () => Show(Page.Result), verifiedBadge, Accent);
-            var advice = Scroll(pageRoot, 60, 340, 872, 1175);
-            Paragraph(advice, "ui.card.prevention", 38, Accent, true);
-            foreach (string key in new[] { "card.m08.do.1", "card.m08.do.2", "card.m08.do.3", "card.m08.set.1" })
-                Bubble(advice, key);
-            Paragraph(advice, "ui.card.recovery", 38, Accent, true);
-            Bubble(advice, "card.m08.if.1");
-            Bubble(advice, "card.m08.if.2");
-            ButtonAt(pageRoot, "ui.result.return", 60, 1582, 872, 144, () => Show(Page.Result), true);
+            soundEnabled = !soundEnabled;
+            PlayerPrefs.SetInt("Stopa.Sound", soundEnabled ? 1 : 0);
+            PlayerPrefs.Save();
         }
     }
 }

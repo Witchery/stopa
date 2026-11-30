@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Stopa
@@ -12,10 +13,12 @@ namespace Stopa
         private RectTransform laptopDisplay;
         private RectTransform laptopFit;
         private RectTransform laptopSurface;
+        private RectTransform laptopWindow;
+        private RectTransform desktopLauncher;
 
-        private const int MainX = 330;
-        private const int ToolsX = 1242;
-        private const int ToolsWidth = 382;
+        private const int MainX = 69;
+        private const int ToolsX = 1030;
+        private const int ToolsWidth = 535;
 
         private void CreateLaptop(RectTransform margin)
         {
@@ -32,44 +35,177 @@ namespace Stopa
 
         private void ShowLaptop(Page page)
         {
-            Fill(pageRoot, "Desktop workspace", ColorFrom(0xFAF6F4));
-            var edge = Box(pageRoot, "Notebook navigation", 0, 0, 282, 1000);
-            Fill(edge, "Sidebar", ColorFrom(0x321B28));
-            Label(edge, "Brand", "STOPA", 29, 48, 231, 68, 51, ColorFrom(0xFFE5DE), true)
-                .textWrappingMode = TextWrappingModes.NoWrap;
-            Label(edge, "Device", T("room.laptop"), 30, 116, 222, 40, 30, ColorFrom(0xDAB3BA));
-            LaptopNav(edge, "ui.home", 198, () => Show(Page.Home), page == Page.Home);
-            LaptopNav(edge, "app.chat.name", 300, OpenChat, page == Page.Chat);
-            LaptopNav(edge, "app.sms.name", 402, () => Show(Page.Messages), page == Page.Messages || page == Page.Verification);
-            LaptopNav(edge, "lab.nav", 504, () => Show(Page.Lab), page is Page.Lab or Page.Links or Page.Password or Page.Guide);
-            LaptopNav(edge, "ui.settings", 729, () => Show(Page.Settings), page == Page.Settings);
+            laptopWindow = null;
+            desktopLauncher = null;
+            Fill(pageRoot, "Desktop", ScreenInk);
+            CoverArt(pageRoot, 0.92f);
 
+            LaptopShortcut("app.chat.name", chatIcon, 52, Page.Chat);
+            LaptopShortcut("app.sms.name", smsIcon, 206, Page.Messages);
+            LaptopShortcut("lab.nav", verifiedBadge, 360, Page.Lab);
+            LaptopShortcut("ui.settings", settingsIcon, 514, Page.Settings);
+
+            if (page != Page.Home)
+                BuildLaptopWindow(page);
+            BuildTaskbar();
+        }
+
+        private void BuildLaptopWindow(Page page)
+        {
+            var desktop = pageRoot;
+            laptopWindow = Box(desktop, "App window", 147, 53, 1484, 850);
+            Panel(laptopWindow, "Window shadow", 8, 15, 1484, 850, new Color(0.025f, 0.016f, 0.04f, 0.66f));
+            var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, Paper);
+            surface.raycastTarget = true;
+            Panel(laptopWindow, "Title bar", 0, 0, 1484, 63, ColorFrom(0x262033));
+            Page app = LaptopApp(page);
+            string key = LaptopAppName(app);
+            Picture(laptopWindow, "Window icon", LaptopIcon(app), 19, 12, 39, 39);
+            Label(laptopWindow, "Window title", T(key), 73, 3, 1120, 57, 34, Color.white, true);
+            DesktopButton(laptopWindow, "Minimize laptop app", "−", 1316, 5, 76, 53, MinimizeLaptopWindow);
+            DesktopButton(laptopWindow, "Close laptop app", "×", 1398, 5, 76, 53, () => Show(Page.Home));
+
+            pageRoot = Box(laptopWindow, "App content", 38, 65, 1680, 942);
+            pageRoot.localScale = Vector3.one * 0.82f;
             switch (page)
             {
-                case Page.Home: LaptopHome(); break;
                 case Page.Chat: LaptopChat(); break;
                 case Page.Messages: LaptopMessages(); break;
                 case Page.Verification: LaptopVerification(); break;
                 case Page.Settings: LaptopSettings(); break;
-                case Page.Result: LaptopResult(); break;
-                case Page.Card: LaptopAdvice(false); break;
-                case Page.Lab: LaptopLab(); break;
+                case Page.Result: DrawOutcome(); break;
+                case Page.Card: DrawSafetyCards(false); break;
+                case Page.Lab: ShowLab(); break;
                 case Page.Links: LaptopLinks(); break;
-                case Page.Password: LaptopPassword(); break;
-                case Page.Guide: LaptopAdvice(true); break;
+                case Page.Password: DrawPasswordChallenge(); break;
+                case Page.Guide: DrawSafetyCards(true); break;
+                case Page.Pin: LaptopPin(); break;
             }
+            pageRoot = desktop;
         }
 
-        private void LaptopNav(RectTransform sidebar, string key, int y, Action action, bool active)
+        private void LaptopShortcut(string key, Sprite icon, int y, Page app)
         {
-            var background = Panel(sidebar, key, 22, y, 238, 81, Color.white);
-            AddButton(background, action, active);
-            var caption = Label(background.rectTransform, "Caption", T(key), 9, 5, 220, 71, 31,
-                active ? Color.white : Ink, true, TextAlignmentOptions.Center);
-            caption.enableAutoSizing = true;
-            caption.fontSizeMin = 21;
-            caption.fontSizeMax = 31;
-            caption.textWrappingMode = TextWrappingModes.NoWrap;
+            var shortcut = Panel(pageRoot, key, 14, y, 123, 131, Color.white);
+            DarkButton(shortcut, () => OpenLaptopApp(app));
+            Picture(shortcut.rectTransform, "Shortcut icon", icon, 24, 8, 75, 75);
+            CompactCaption(shortcut.rectTransform, T(key), 123, 39, 86, 23);
+        }
+
+        private void BuildTaskbar()
+        {
+            var taskbar = Panel(pageRoot, "Taskbar", 0, 923, 1680, 77, ColorFrom(0x1D192A)).rectTransform;
+            DesktopButton(taskbar, "Desktop Start", T("desktop.start"), 16, 8, 146, 61, ToggleDesktopLauncher);
+            AddTaskbarApp(taskbar, Page.Chat, 178);
+            AddTaskbarApp(taskbar, Page.Messages, 339);
+            AddTaskbarApp(taskbar, Page.Lab, 500);
+            AddTaskbarApp(taskbar, Page.Settings, 661);
+            Label(taskbar, "Clock", "08:42", 1506, 3, 140, 71, 32, Color.white, true, TextAlignmentOptions.MidlineRight);
+        }
+
+        private void AddTaskbarApp(RectTransform taskbar, Page app, int x)
+        {
+            string key = LaptopAppName(app);
+            var pin = DesktopButton(taskbar, key + " pin", "", x, 8, 149, 61, () => OpenLaptopApp(app));
+            Picture(pin, "Icon", LaptopIcon(app), 8, 11, 39, 39);
+            var label = Label(pin, "App label", T(key), 49, 3, 93, 55, 21, Color.white, true);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 14;
+            label.fontSizeMax = 21;
+            if (currentPage != Page.Home && LaptopApp(currentPage) == app)
+                Panel(pin, "Running", 58, 56, 33, 4, ColorFrom(0xFA729D));
+        }
+
+        private void ToggleDesktopLauncher()
+        {
+            if (desktopLauncher != null)
+            {
+                bool open = !desktopLauncher.gameObject.activeSelf;
+                desktopLauncher.gameObject.SetActive(open);
+                if (open) SelectLauncher();
+                return;
+            }
+            desktopLauncher = Panel(pageRoot, "Start launcher", 16, 513, 448, 397, ColorFrom(0x252032)).rectTransform;
+            Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 67, 35, Color.white, true);
+            int y = 86;
+            foreach (Page app in new[] { Page.Chat, Page.Messages, Page.Lab, Page.Settings })
+            {
+                string key = LaptopAppName(app);
+                var launcherApp = DesktopButton(desktopLauncher, key + " launcher", "", 23, y, 402, 62, () => OpenLaptopApp(app));
+                Picture(launcherApp, "Icon", LaptopIcon(app), 10, 10, 42, 42);
+                Label(launcherApp, "App label", T(key), 71, 3, 313, 56, 30, Color.white, true);
+                y += 72;
+            }
+            SelectLauncher();
+        }
+
+        private void SelectLauncher()
+        {
+            var button = desktopLauncher.GetComponentInChildren<UnityEngine.UI.Button>();
+            EventSystem.current?.SetSelectedGameObject(button.gameObject);
+        }
+
+        private void MinimizeLaptopWindow()
+        {
+            laptopWindow.gameObject.SetActive(false);
+            var pin = pageRoot.Find("Taskbar").Find(LaptopAppName(LaptopApp(currentPage)) + " pin");
+            EventSystem.current?.SetSelectedGameObject(pin.gameObject);
+        }
+
+        private void OpenLaptopApp(Page app)
+        {
+            if (desktopLauncher != null)
+                desktopLauncher.gameObject.SetActive(false);
+            if (laptopWindow != null && LaptopApp(currentPage) == app)
+            {
+                laptopWindow.gameObject.SetActive(true);
+                return;
+            }
+            if (app == Page.Chat) OpenChat();
+            else Show(app);
+        }
+
+        private static Page LaptopApp(Page page) => page switch
+        {
+            Page.Chat or Page.Result or Page.Card or Page.Pin => Page.Chat,
+            Page.Messages or Page.Verification => Page.Messages,
+            Page.Lab or Page.Links or Page.Password or Page.Guide => Page.Lab,
+            _ => Page.Settings
+        };
+
+        private static string LaptopAppName(Page app) => app switch
+        {
+            Page.Chat => "app.chat.name",
+            Page.Messages => "app.sms.name",
+            Page.Lab => "lab.nav",
+            _ => "ui.settings"
+        };
+
+        private Sprite LaptopIcon(Page app) => app switch
+        {
+            Page.Chat => chatIcon,
+            Page.Messages => smsIcon,
+            Page.Lab => verifiedBadge,
+            _ => settingsIcon
+        };
+
+        private RectTransform DesktopButton(RectTransform parent, string name, string caption, int x, int y,
+            int width, int height, Action action)
+        {
+            var panel = Panel(parent, name, x, y, width, height, Color.white);
+            DarkButton(panel, action);
+            if (caption.Length > 0) CompactCaption(panel.rectTransform, caption, width, height, 0, 32);
+            return panel.rectTransform;
+        }
+
+        private void CompactCaption(RectTransform parent, string caption, int width, int height, int y, int fontSize)
+        {
+            var label = Label(parent, "Caption", caption, 5, y, width - 10, height, fontSize,
+                Color.white, true, TextAlignmentOptions.Center);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = fontSize * 0.66f;
+            label.fontSizeMax = fontSize;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         private void LaptopHeader(string titleKey, string captionKey)
@@ -88,18 +224,6 @@ namespace Stopa
         private void LaptopAction(string title, float y, Action action, bool primary = false)
         {
             ButtonAt(pageRoot, title, ToolsX, y, ToolsWidth, 116, action, primary, fontSize: 36);
-        }
-
-        private void LaptopHome()
-        {
-            LaptopHeader("m08.title", "ui.home.mission");
-            Label(pageRoot, "Scenario introduction", T("ui.home.prompt"), MainX, 245, 850, 185, 53, Ink);
-            Label(pageRoot, "Simulation help", T("ui.chat.hint"), MainX, 458, 870, 160, 38, Muted);
-            int completed = (storyCompleted ? 1 : 0) + (linksCompleted ? 1 : 0) + (passwordCompleted ? 1 : 0);
-            Label(pageRoot, "Completed", string.Format(T("lab.progress"), completed), MainX, 752, 870, 85, 44, Accent, true);
-            LaptopAction(run.Step == M08Step.Request ? "ui.start" : "ui.resume", 230, OpenChat, true);
-            LaptopAction("app.sms.name", 370, () => Show(Page.Messages));
-            LaptopAction("lab.home", 510, () => Show(Page.Lab));
         }
 
         private void LaptopChat()
@@ -126,7 +250,6 @@ namespace Stopa
             LaptopAction("tools.other_channel.name", 236, () => Act(M08Choice.Verify));
             LaptopAction(run.RefusedOnce ? "m08.n2.send" : "m08.n1.send", 380, () => Act(M08Choice.Send));
             LaptopAction(run.RefusedOnce ? "m08.n2.refuse" : "m08.n1.refuse", 524, () => Act(M08Choice.Refuse));
-            Label(pageRoot, "Simulation help", T("ui.chat.hint"), ToolsX, 680, ToolsWidth, 170, 31, Muted);
         }
 
         private void LaptopMessages()
@@ -135,10 +258,18 @@ namespace Stopa
             var messages = LaptopContent();
             Bubble(messages, "m08.sms.code");
             Paragraph(messages, "ui.sms.hint", 44, Muted);
-            if (run.Step == M08Step.Request || run.Step == M08Step.Pressure)
+            if (!pin.Unlocked)
+                LaptopAction("app.chat.name", 230, OpenChat, true);
+            else if (run.Step == M08Step.Request || run.Step == M08Step.Pressure)
                 LaptopAction("ui.sms.verify", 230, () => Act(M08Choice.Verify), true);
             else
                 LaptopAction("ui.resume", 230, OpenChat, true);
+        }
+
+        private void LaptopPin()
+        {
+            LaptopHeader("app.chat.name", "pin.title");
+            Paragraph(LaptopContent(), "pin.on_phone", 56, Ink, true);
         }
 
         private void LaptopVerification()
@@ -153,74 +284,6 @@ namespace Stopa
             LaptopAction("m08.v.block", 380, () => Act(M08Choice.Report));
         }
 
-        private void LaptopResult()
-        {
-            bool lost = run.Ending == M08Ending.Compromised;
-            bool verified = run.Ending == M08Ending.Warned || run.Ending == M08Ending.Reported;
-            string outcome = lost ? "m08.hacked" : verified ? "m08.verified" : "m08.refuse";
-            LaptopHeader(outcome + ".title", "ui.result.indicator");
-            var report = LaptopContent();
-            var stats = Row(report, 150);
-            Stat(stats, 0, "ui.result.account", lost ? "ui.result.lost" : "ui.result.safe", lost ? Warning : Teal);
-            Stat(stats, 452, "ui.result.verified", verified ? "ui.result.yes" : "ui.result.no", verified ? Teal : Muted);
-            Paragraph(report, "ui.result.feedback", 38, Accent, true);
-            if (lost)
-            {
-                Bubble(report, "m08.hacked.notif1");
-                Bubble(report, "m08.hacked.notif2");
-                Bubble(report, "m08.hacked.msg");
-            }
-            else
-            {
-                Bubble(report, !verified ? "m08.refuse.next" : run.Ending == M08Ending.Warned
-                    ? "m08.verified.next_warn" : "m08.verified.next_block");
-            }
-            Paragraph(report, outcome + ".explain", 44, Ink);
-            Paragraph(report, "index.evidence.2_1." + (lost ? "send" : verified ? "refuse_verified" : "refuse"), 38, Muted);
-            Picture(pageRoot, "Result badge", lost ? compromisedBadge : verified ? verifiedBadge : protectedBadge, ToolsX, 236, 145, 145);
-            LaptopAction("ui.result.card", 423, () => Show(Page.Card), true);
-            LaptopAction("ui.restart", 568, Restart);
-        }
-
-        private void LaptopAdvice(bool allTopics)
-        {
-            LaptopHeader(allTopics ? "lab.guide.title" : "ui.card.title", allTopics ? "lab.subtitle" : "m08.title");
-            var advice = LaptopContent();
-            Paragraph(advice, allTopics ? "m08.title" : "ui.card.prevention", 46, Accent, true);
-            Bubble(advice, "card.m08.do.1");
-            Bubble(advice, "card.m08.do.2");
-            Bubble(advice, "card.m08.do.3");
-            if (allTopics)
-            {
-                Paragraph(advice, "lab.links.title", 46, Accent, true);
-                Bubble(advice, "lab.links.takeaway");
-                Paragraph(advice, "lab.password.title", 46, Accent, true);
-                Bubble(advice, "lab.password.tip.strong");
-                Bubble(advice, "lab.guide.manager");
-                LaptopAction("lab.back", 238, () => Show(Page.Lab), true);
-            }
-            else
-            {
-                Bubble(advice, "card.m08.set.1");
-                Paragraph(advice, "ui.card.recovery", 46, Accent, true);
-                Bubble(advice, "card.m08.if.1");
-                Bubble(advice, "card.m08.if.2");
-                LaptopAction("ui.result.return", 238, () => Show(Page.Result), true);
-            }
-        }
-
-        private void LaptopLab()
-        {
-            LaptopHeader("lab.title", "lab.subtitle");
-            var lessons = LaptopContent();
-            Paragraph(lessons, "lab.intro", 50, Ink);
-            Paragraph(lessons, "lab.links.summary", 42, Muted);
-            Paragraph(lessons, "lab.password.summary", 42, Muted);
-            Paragraph(lessons, "lab.guide.summary", 42, Muted);
-            LaptopAction("lab.links.title", 235, () => Show(Page.Links), true);
-            LaptopAction("lab.password.title", 375, () => Show(Page.Password));
-            LaptopAction("lab.guide.title", 515, () => Show(Page.Guide));
-        }
 
         private void LaptopLinks()
         {
@@ -232,8 +295,8 @@ namespace Stopa
                 var score = Row(main, 120);
                 Label(score, "Score", $"{linkCorrect} / {PracticeLinks.Length}", 0, 0, 860, 110, 99, Accent, true);
                 Paragraph(main, "lab.links.takeaway", 45, Muted);
-                LaptopAction("lab.retry", 234, ResetLinks, true);
-                LaptopAction("lab.guide.title", 378, () => Show(Page.Guide));
+                LaptopAction("lab.back", 234, () => Show(Page.Lab), true);
+                LaptopAction("lab.retry", 378, ResetLinks);
                 return;
             }
 
@@ -251,11 +314,12 @@ namespace Stopa
                 return;
             }
 
-            Paragraph(main, "lab.links.host", 35, Muted, true);
-            var host = Row(main, 75);
+            Paragraph(main, "lab.links.host", 35, Teal, true);
+            var host = Row(main, 96);
             Label(host, "Domain", new Uri(link).Host, 0, 0, 870, 72, 48, Ink, true);
             if (!linkAnswered)
             {
+                AnimateScanTrace(host, 82);
                 Paragraph(main, "lab.links.question", 44, Ink);
                 LaptopAction("lab.links.trusted", 232, () => AnswerLink(true));
                 LaptopAction("lab.links.suspicious", 376, () => AnswerLink(false));
@@ -267,50 +331,15 @@ namespace Stopa
             LaptopAction("lab.next", 232, AdvanceLink, true);
         }
 
-        private void LaptopPassword()
-        {
-            LaptopHeader("lab.password.title", "lab.subtitle");
-            Label(pageRoot, "Privacy", T("lab.password.privacy"), MainX, 225, 870, 143, 43, Ink);
-            var bg = Panel(pageRoot, "Password input", MainX, 398, 870, 116, Color.white);
-            bg.raycastTarget = true;
-            var input = bg.gameObject.AddComponent<TMP_InputField>();
-            var viewport = Box(bg.rectTransform, "Input viewport", 26, 10, 816, 96);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            input.targetGraphic = bg;
-            input.textViewport = viewport;
-            input.textComponent = Label(viewport, "Characters", "", 0, 0, 816, 96, 48, Ink);
-            input.placeholder = Label(viewport, "Prompt", T("lab.password.placeholder"), 0, 0, 816, 96, 39, Muted);
-            input.contentType = TMP_InputField.ContentType.Password;
-            input.characterLimit = 96;
-            var feedback = Label(pageRoot, "Strength", "", MainX, 566, 870, 68, 59, Accent, true);
-            var guidance = Label(pageRoot, "Advice", "", MainX, 655, 870, 195, 43, Muted);
-            void UpdateSample(string sample)
-            {
-                PasswordLevel level = SafetyLab.AssessPassword(sample);
-                string key = level.ToString().ToLowerInvariant();
-                feedback.text = T("lab.password.level." + key);
-                guidance.text = T("lab.password.tip." + key);
-                if (level == PasswordLevel.Strong) passwordCompleted = true;
-            }
-            input.onValueChanged.AddListener(UpdateSample);
-            UpdateSample("");
-            LaptopAction("lab.password.sample1", 234, () => input.text = PasswordSamples[0]);
-            LaptopAction("lab.password.sample2", 370, () => input.text = PasswordSamples[1]);
-            LaptopAction("lab.password.sample3", 506, () => input.text = PasswordSamples[2]);
-            LaptopAction("lab.password.clear", 694, () => input.text = "");
-        }
 
         private void LaptopSettings()
         {
             LaptopHeader("ui.settings", "lab.subtitle");
             Label(pageRoot, "Language", T("ui.language"), MainX, 227, 870, 78, 47, Ink, true);
             ButtonAt(pageRoot, "Slovenčina", MainX, 344, 412, 113, () => SetLanguage(false), !inEnglish, literal: true);
-            ButtonAt(pageRoot, "English", 785, 344, 412, 113, () => SetLanguage(true), inEnglish, literal: true);
+            ButtonAt(pageRoot, "English", MainX + 455, 344, 412, 113, () => SetLanguage(true), inEnglish, literal: true);
             Label(pageRoot, "Sound", T("ui.sound"), MainX, 516, 870, 78, 47, Ink, true);
             ButtonAt(pageRoot, soundEnabled ? "ui.sound.on" : "ui.sound.off", MainX, 625, 420, 116, ToggleSound);
-#if UNITY_STANDALONE && !UNITY_EDITOR
-            LaptopAction("ui.quit", 741, Application.Quit);
-#endif
         }
     }
 }
