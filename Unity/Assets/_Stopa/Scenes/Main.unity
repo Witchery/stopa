@@ -682,9 +682,6 @@ MonoBehaviour:
   chatIcon: {fileID: 21300000, guid: f5eb9b6069464b3f84dadbb827ad4073, type: 3}
   smsIcon: {fileID: 21300000, guid: 0eb534b0eebc4a45b3b9e95a52a0a4d2, type: 3}
   settingsIcon: {fileID: 21300000, guid: ff269b70d39f44868c76a3988063ad10, type: 3}
-  incomingBubble: {fileID: 21300000, guid: 643330dc66f641f1bfb1676abece75c7, type: 3}
-  outgoingBubble: {fileID: 21300000, guid: 88bb8f4345b7440782063c5a4c6955fe, type: 3}
-  verifiedBadge: {fileID: 21300000, guid: 7b63c04f4e84409f94e32035093c652a, type: 3}
   protectedBadge: {fileID: 21300000, guid: db1025e7f8b54395b9119320bb7e4574, type: 3}
   compromisedBadge: {fileID: 21300000, guid: 7fae12ee717e4623980960b85b75ac7f, type: 3}
 --- !u!114 &1769433605

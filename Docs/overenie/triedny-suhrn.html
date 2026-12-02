@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STOPA · Súhrn triedy</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 100% system-ui, sans-serif;
+      background: #0b181f;
+      color: #f5f1e5;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: radial-gradient(ellipse at 70% 0, #254751, transparent 70%) }
+    main { max-width: 62rem; margin: auto; padding: 3rem clamp(1.25rem, 5vw, 4rem) }
+    header {
+      display: grid;
+      gap: .75rem;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      border: 1px solid #36575c;
+      border-radius: 2rem;
+      background: linear-gradient(140deg, #233e45, #142932 75%);
+    }
+    h1 { font-size: clamp(2.6rem, 8vw, 5.2rem); letter-spacing: -.075em; line-height: .96; margin: 0 }
+    h2 { font-size: clamp(1.25rem, 3vw, 1.8rem); margin: 0 0 .45rem }
+    p { margin: 0; line-height: 1.55; color: #c1d0cc }
+    .brand { color: #f1cb8e; font-weight: 700; letter-spacing: .16em }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem }
+    #files { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+    .pick, button {
+      border: 0;
+      border-radius: .75rem;
+      background: #f1cb8e;
+      color: #0b181f;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 750;
+      min-height: 2.8rem;
+      padding: .6rem 1rem;
+    }
+    .pick { display: inline-flex; align-items: center }
+    button { background: #2a454c; color: #fff }
+    button:disabled { opacity: .46; cursor: default }
+    :focus-visible, #files:focus-visible + .pick { outline: 3px solid #f1cb8e; outline-offset: 3px }
+    #status { margin: 1.5rem 0 1rem }
+    #categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: .75rem }
+    article { padding: 1.2rem; background: #142932; border: 1px solid #36575c; border-radius: 1rem }
+    .metric { font-size: 2.8rem; font-weight: 750; line-height: 1; color: var(--tint) }
+    .track { height: .42rem; background: #29434a; border-radius: 1rem; margin: .9rem 0; overflow: hidden }
+    .track > span { display: block; height: 100%; background: var(--tint); transition: width 350ms ease-out }
+    footer { margin-top: 1.1rem }
+    @media (prefers-reduced-motion: reduce) { .track > span { transition: none } }
+    @media print {
+      :root { color-scheme: light; background: #fff; color: #251b36 }
+      body, header, article { background: #fff }
+      p, .metric, .brand { color: #251b36 }
+      .controls { display: none }
+      article { break-inside: avoid }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">STOPA</p>
+      <h1>Súhrn triedy</h1>
+      <p>Vyber anonymné JSON súbory exportované z hry. Výsledky sa spracujú v tomto okne.</p>
+      <div class="controls">
+        <input type="file" id="files" aria-label="Anonymné výsledky STOPA" accept=".json,application/json" multiple>
+        <label class="pick" for="files">Vybrať výsledky</label>
+        <button id="print" type="button" disabled>Vytlačiť súhrn</button>
+      </div>
+    </header>
+    <p id="status" role="status">Čakám na súbory.</p>
+    <section id="categories" aria-label="Priemery kategórií"></section>
+    <footer><p>Priemer kategórie zahŕňa súbory s nameraným skóre. Každý žiak odovzdá jeden súbor.</p></footer>
+  </main>
+  <script>
+    'use strict';
+    const categories = [
+      [['2.1', '2.2', '2.3'], 'Účty a heslá', '#f9afc7'],
+      [['3.1'], 'Súkromie', '#cdbdff'],
+      [['4.1', '4.2'], 'Overovanie', '#ffe2a3'],
+      [['5.1', '5.2'], 'AI', '#9fe5c1']
+    ];
+    const picker = document.querySelector('#files');
+    const summary = document.querySelector('#categories');
+    const status = document.querySelector('#status');
+    const print = document.querySelector('#print');
+    const format = new Intl.NumberFormat('sk', { maximumFractionDigits: 1 });
+    const indicatorIds = new Set(categories.flatMap(([ids]) => ids));
+    let selection = 0;
+
+    function parseReport(text) {
+      const report = JSON.parse(text);
+      if (report?.schema !== 'stopa-class-v1' || Object.keys(report).length !== 2 ||
+          !report.indicators || Object.getPrototypeOf(report.indicators) !== Object.prototype) {
+        throw new Error('Unsupported report');
+      }
+      const entries = Object.entries(report.indicators);
+      if (!entries.length || entries.some(([id, n]) => !indicatorIds.has(id) || !Number.isInteger(n) || n < 0 || n > 100)) {
+        throw new Error('Invalid scores');
+      }
+      return categories.map(([ids]) => {
+        const values = ids.filter(id => Object.hasOwn(report.indicators, id)).map(id => report.indicators[id]);
+        return values.length ? values.reduce((total, val) => total + val, 0) / values.length : null;
+      });
+    }
+
+    function render(reports) {
+      summary.replaceChildren();
+      categories.forEach(([, title, color], index) => {
+        const values = reports.map(scores => scores[index]).filter(score => score !== null);
+        const average = values.length ? values.reduce((total, score) => total + score, 0) / values.length : null;
+        const card = document.createElement('article');
+        card.style.setProperty('--tint', color);
+        const heading = document.createElement('h2');
+        heading.textContent = title;
+        const metric = document.createElement('p');
+        metric.className = 'metric';
+        metric.textContent = average === null ? '—' : format.format(average);
+        const track = document.createElement('div');
+        track.className = 'track';
+        track.setAttribute('aria-hidden', 'true');
+        const fill = document.createElement('span');
+        fill.style.width = (average ?? 0) + '%';
+        track.append(fill);
+        const count = document.createElement('p');
+        count.textContent = 'Vyhodnotené výsledky · ' + values.length + ' / ' + reports.length;
+        card.append(heading, metric, track, count);
+        summary.append(card);
+      });
+    }
+
+    picker.addEventListener('change', async () => {
+      const files = Array.from(picker.files);
+      const current = ++selection;
+      print.disabled = true;
+      summary.replaceChildren();
+      status.textContent = files.length ? 'Načítavam výsledky…' : 'Čakám na súbory.';
+      if (files.length === 0) return;
+      const reports = [];
+      let rejected = 0;
+      for (const file of files) {
+        try {
+          if (file.size > 8192) throw new Error('File too large');
+          const text = await file.text();
+          if (current !== selection) return;
+          reports.push(parseReport(text));
+        } catch {
+          rejected++;
+        }
+      }
+      if (current !== selection) return;
+      status.textContent = 'Načítané · ' + reports.length + (rejected ? '    Vynechané · ' + rejected : '');
+      if (reports.length) render(reports);
+      print.disabled = reports.length === 0;
+    });
+
+    print.addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>

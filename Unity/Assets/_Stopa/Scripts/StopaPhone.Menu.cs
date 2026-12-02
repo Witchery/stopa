@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -15,6 +16,9 @@ namespace Stopa
         private CanvasGroup gameInput;
         private RectTransform menuRoot;
         private RectTransform menuLayout;
+        private RectTransform menuBackdropArt;
+        private CanvasGroup menuAppearance;
+        private float menuOpenedAt;
         private MenuPage menuPage;
         private MenuPage menuReturn;
         private GameObject selectedBeforeMenu;
@@ -47,15 +51,31 @@ namespace Stopa
             bool titleScreen = page == MenuPage.Title || (page == MenuPage.Settings && menuReturn == MenuPage.Title);
             menuRoot = Child(safeRoot, "Game menu");
             Stretch(menuRoot);
-            var backdrop = Image(menuRoot, titleScreen ? ScreenInk : new Color(0.045f, 0.035f, 0.075f, 0.88f));
+            var backdrop = Image(menuRoot, titleScreen ? Night : new Color(.022f, .046f, .062f, .89f));
             backdrop.raycastTarget = true;
-            if (titleScreen) CoverArt(menuRoot, 0.94f);
+            if (titleScreen)
+            {
+                if (keyArt == null) keyArt = Resources.Load<Texture2D>("StopaUI/stopa-title-art");
+                menuBackdropArt = CoverArt(menuRoot, 1, keyArt);
+                if (menuBackdropArt != null)
+                {
+                    var rain = Child(menuRoot, "Rain on the window");
+                    rain.anchorMin = new Vector2(.51f, .28f);
+                    rain.anchorMax = Vector2.one;
+                    rain.offsetMin = rain.offsetMax = Vector2.zero;
+                    rain.gameObject.AddComponent<StopaTitleRain>().raycastTarget = false;
+                }
+                Wash(menuRoot, "Title exposure", new Color(.016f, .04f, .06f, .91f), new Color(.016f, .04f, .06f, .13f), true);
+                Wash(menuRoot, "Lower shadow", Color.clear, new Color(.017f, .034f, .049f, .68f));
+            }
 
-            menuLayout = Box(menuRoot, "Menu layout", 0, 0, 760, 780);
+            menuLayout = Box(menuRoot, "Menu layout", 0, 0, 700, 802);
             menuLayout.anchorMin = menuLayout.anchorMax = new Vector2(0, 0.5f);
             menuLayout.pivot = new Vector2(0, 0.5f);
-            Panel(menuLayout, "Menu surface", 0, 0, 760, 780, new Color(0.065f, 0.055f, 0.105f, 0.94f));
-            Panel(menuLayout, "Accent rule", 50, 53, 71, 6, ColorFrom(0xF65884));
+            menuAppearance = menuLayout.gameObject.AddComponent<CanvasGroup>();
+            menuOpenedAt = Time.unscaledTime;
+            if (!titleScreen)
+                FramedSurface(menuLayout, "Menu surface", 0, 0, 700, 802, Night, Seam);
             var priorFirstButton = firstButton;
             firstButton = null;
             if (page == MenuPage.Settings)
@@ -70,52 +90,78 @@ namespace Stopa
 
         private void BuildMenuActions(bool titleScreen)
         {
-            string heading = titleScreen ? "STOPA" : T("menu.pause");
-            Label(menuLayout, "Title", heading, 47, 89, 666, 131, titleScreen ? 119 : 78, Color.white, true);
             if (titleScreen)
-                Label(menuLayout, "Subtitle", T("menu.subtitle"), 56, 226, 648, 116, 38, ColorFrom(0xDFD4EA));
+            {
+                TitleMark(13, 69, 73);
+                var name = Label(menuLayout, "Title", "STOPA", 0, 137, 696, 189, 154, Cream, true);
+                name.characterSpacing = 11;
+                Label(menuLayout, "Subtitle", T("menu.subtitle"), 13, 319, 603, 68, 42, Mist);
+            }
+            else
+            {
+                TitleMark(52, 65, 57);
+                Label(menuLayout, "Title", T("menu.pause"), 52, 135, 596, 126, 91, Cream, true);
+                Rule(menuLayout, "Pause divider", 52, 280, 596, 2, Seam);
+            }
 
-            MenuAction(started || pin.Unlocked ? "ui.resume" : "menu.play", 54, 346, 652, BeginOrResume, true);
-            MenuAction("ui.settings", 54, 446, 652, () =>
+            int x = titleScreen ? 12 : 52;
+            int y = titleScreen ? 423 : 326;
+            int width = titleScreen ? 555 : 596;
+            MenuAction(started || pin.Unlocked ? "ui.resume" : "menu.play", x, y, width, Mark.Play, BeginOrResume, true);
+            MenuAction("ui.settings", x, y + 100, width, Mark.Tune, () =>
             {
                 menuReturn = menuPage;
                 ShowMenu(MenuPage.Settings);
             });
             bool offerNewGame = started || pin.Unlocked || trainingCompleted != 0;
             if (offerNewGame)
-                MenuAction("menu.new_game", 54, 546, 652, StartNewGame);
-            int quitY = offerNewGame ? 646 : 546;
+                MenuAction("menu.new_game", x, y + 195, width, Mark.Replay, StartNewGame);
+            int quitY = y + (offerNewGame ? 290 : 195);
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (!titleScreen)
-                MenuAction("menu.title", 54, quitY, 652, () => ShowMenu(MenuPage.Title));
+                MenuAction("menu.title", x, quitY, width, Mark.Back, () => ShowMenu(MenuPage.Title));
 #else
-            MenuAction("ui.quit", 54, quitY, 652, QuitGame);
+            MenuAction("ui.quit", x, quitY, width, Mark.Power, QuitGame);
 #endif
         }
 
         private void BuildMenuSettings()
         {
-            Label(menuLayout, "Title", T("ui.settings"), 54, 94, 652, 97, 69, Color.white, true);
-            Label(menuLayout, "Language", T("ui.language"), 54, 211, 652, 55, 32, ColorFrom(0xDFD4EA));
-            MenuAction("Slovenčina", 54, 273, 312, () => SelectMenuLanguage(false), !inEnglish, true);
-            MenuAction("English", 394, 273, 312, () => SelectMenuLanguage(true), inEnglish, true);
-            MenuAction(soundEnabled ? "menu.sound.on" : "menu.sound.off", 54, 390, 652, () =>
+            TitleMark(52, 58, 57);
+            Label(menuLayout, "Title", T("ui.settings"), 52, 124, 596, 114, 76, Cream, true);
+            Rule(menuLayout, "Settings divider", 52, 253, 596, 2, Seam);
+            Label(menuLayout, "Language", T("ui.language"), 52, 270, 596, 48, 30, Mist);
+            MenuAction("Slovenčina", 52, 332, 290, null, () => SelectMenuLanguage(false), !inEnglish, true);
+            MenuAction("English", 359, 332, 289, null, () => SelectMenuLanguage(true), inEnglish, true);
+            MenuAction(soundEnabled ? "menu.sound.on" : "menu.sound.off", 52, 437, 596,
+                soundEnabled ? Mark.Sound : Mark.Mute, () =>
             {
                 SaveSound();
                 ShowMenu(MenuPage.Settings);
             });
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            MenuAction("room.menu", 54, 499, 652, StopaRoom.ToggleFullScreen);
+            MenuAction("room.menu", 52, 532, 596, Mark.Window, StopaRoom.ToggleFullScreen);
 #endif
-            MenuAction("ui.back", 54, 608, 652, () => ShowMenu(menuReturn));
+            MenuAction("ui.back", 52, 641, 596, Mark.Back, () => ShowMenu(menuReturn));
         }
 
-        private void MenuAction(string key, int x, int y, int width, Action action, bool primary = false, bool literal = false)
+        private void TitleMark(int x, int y, int size)
         {
-            var background = Panel(menuLayout, key, x, y, width, 88, Color.white);
-            if (primary) AddButton(background, action, true);
-            else DarkButton(background, action);
-            Label(background.rectTransform, "Caption", literal ? key : T(key), 28, 0, width - 56, 88, 36, Color.white, true);
+            Glyph(menuLayout, Mark.Search, x, y, size, Amber);
+            Rule(menuLayout, "Brand rule", x + size + 22, y + size / 2f, 132, 2, new Color(Mint.r, Mint.g, Mint.b, .58f));
+        }
+
+        private void MenuAction(string key, int x, int y, int width, Mark? symbol, Action action, bool primary = false, bool literal = false)
+        {
+            var background = Panel(menuLayout, key, x, y, width, 80, Color.white);
+            AddButton(background, action, false);
+            ChromeButton(background.GetComponent<Button>(), primary);
+            Color text = primary ? Night : Cream;
+            if (symbol.HasValue) Glyph(background.rectTransform, symbol.Value, 24, 21, 38, primary ? Night : Mint);
+            int left = symbol.HasValue ? 84 : 30;
+            Label(background.rectTransform, "Caption", literal ? key : T(key), left, 1, width - left - 62, 78, 35, text, true);
+            if (symbol.HasValue && symbol.Value != Mark.Back)
+                Glyph(background.rectTransform, Mark.Arrow, width - 65, 25, 30, primary ? Night : Mist);
         }
 
         private void SelectMenuLanguage(bool englishSelected)
@@ -171,16 +217,32 @@ namespace Stopa
             Destroy(menuRoot.gameObject);
             menuRoot = null;
             menuLayout = null;
+            menuBackdropArt = null;
+            menuAppearance = null;
         }
 
         private void ResizeMenu()
         {
             if (menuLayout == null) return;
             Vector2 bounds = safeRoot.rect.size;
-            float scale = Mathf.Min(bounds.x / 900f, bounds.y / 910f);
+            float scale = Mathf.Min(bounds.x / 780f, bounds.y / 925f);
             if (scale <= 0) return;
-            menuLayout.anchoredPosition = new Vector2(bounds.x * 0.075f, 0);
+            bool title = menuPage == MenuPage.Title || (menuPage == MenuPage.Settings && menuReturn == MenuPage.Title);
+            float entry = Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - menuOpenedAt) / .42f));
+            menuAppearance.alpha = Mathf.Lerp(.28f, 1, entry);
+            float offset = title && bounds.x > bounds.y ? bounds.x * .09f : (bounds.x - 700 * scale) * .5f;
+            menuLayout.anchoredPosition = new Vector2(offset, (entry - 1) * 22 * scale);
             menuLayout.localScale = Vector3.one * scale;
+            if (menuBackdropArt != null)
+            {
+                var mouse = Mouse.current;
+                Vector2 target = mouse != null && Application.isFocused
+                    ? (mouse.position.ReadValue() - new Vector2(Screen.width * .5f, Screen.height * .5f)) * -.013f
+                    : Vector2.zero;
+                menuBackdropArt.localScale = Vector3.one * 1.035f;
+                menuBackdropArt.anchoredPosition = Vector2.Lerp(menuBackdropArt.anchoredPosition, target,
+                    1 - Mathf.Exp(-4 * Time.unscaledDeltaTime));
+            }
         }
 
         private static void QuitGame()

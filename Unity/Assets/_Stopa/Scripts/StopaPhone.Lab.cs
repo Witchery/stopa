@@ -58,12 +58,12 @@ namespace Stopa
             float first = laptopMode ? 313 : 462;
             float gap = laptopMode ? 172 : 250;
             var score = Panel(pageRoot, "Training progress", x, laptopMode ? 217 : 343, width, 86,
-                ColorFrom(0x322441)).rectTransform;
+                Glass).rectTransform;
             Label(score, "Completed", TrainingProgress(), 34, 0, width - 240, 86, 39, Color.white, true);
             int dot = 0;
             foreach (var task in new[] { TrainingTask.Links, TrainingTask.Password, TrainingTask.Cards })
                 Panel(score, "Progress dot", width - 191 + 53 * dot++, 34, 37, 18,
-                    ColorFrom(IsComplete(task) ? 0x88E5CAu : 0x685578u));
+                    IsComplete(task) ? Mint : Seam);
 
             LabCard(first, width, "lab.links.title", "lab.links.summary", ComicIcon.Search, TrainingTask.Links, () => Show(Page.Links));
             LabCard(first + gap, width, "lab.password.title", "lab.password.summary", ComicIcon.Key, TrainingTask.Password, () => Show(Page.Password));
@@ -78,7 +78,7 @@ namespace Stopa
                 complete ? ColorFrom(0xE3F6ED) : Color.white);
             AddButton(card, action, false);
             float middle = height * 0.5f;
-            Panel(card.rectTransform, "Tile", 27, middle - 55, 118, 110, ColorFrom(0x332647));
+            FramedSurface(card.rectTransform, "Tile", 27, middle - 55, 118, 110, Glass, Seam);
             Sticker(card.rectTransform, icon, "Task illustration", 31, middle - 54, 108);
             Label(card.rectTransform, "Title", T(title), 165, middle - 67, width - 327, 68, 50, Ink, true);
             Label(card.rectTransform, "Description", T(summary), 167, middle + 4, width - 322, 62, 34, Muted);
@@ -160,7 +160,11 @@ namespace Stopa
         {
             linkIndex++;
             linkInspected = linkAnswered = false;
-            if (linkIndex == PracticeLinks.Length) CompleteTraining(TrainingTask.Links);
+            if (linkIndex == PracticeLinks.Length)
+            {
+                RecordScore("4.2", Mathf.RoundToInt(100f * linkCorrect / PracticeLinks.Length));
+                CompleteTraining(TrainingTask.Links);
+            }
             Show(Page.Links);
         }
 

@@ -1,21 +1,20 @@
 # GDD – Game Design Document: STOPA
 
-**Verzia:** 0.1 · **Dátum:** · **Autori:**
+**Pracovná verzia** · **2. 12. 2026** · **Tím STOPA**
 
 ## 1. Zmysel a filozofia hry
-<!-- Čo má žiak po hre vedieť / urobiť inak. Prečo hra, nie kvíz. -->
+Žiak skúša rozhodnutia v simulovanom telefóne a notebooku. Pri podozrivej správe sa učí spomaliť, preveriť zdroj a chrániť účet aj súkromné údaje. Dôsledok vidí priamo v príbehu a môže skúsiť inú voľbu.
 
 ## 2. Cieľová skupina a väzba na ŠVP
 - Ročník: 8. ročník ZŠ, gymnázium
 - Predmet: informatika
-- Obsahový a výkonový štandard: <!-- doplniť konkrétne body z inovovaného ŠVP -->
-- Použitie: vyučovacia hodina, dĺžka hrania: <!-- min -->
+- Použitie: vyučovacia hodina. Na pilot vyhradiť 20 minút hrania a päť minút na dotazník.
 
 ## 3. Platformy a jazyky
-WebGL, Android (APK) · SK, EN
+Windows prototyp · SK, EN. Cieľové platformy WebGL a Android (APK).
 
 ## 4. Ako hra funguje (prehľad)
-<!-- Priebeh jednej hry od spustenia po výsledok. -->
+Hráč vstúpi do izby, otvorí zariadenie a vyberie správu, prípad alebo tréning. Prípady dávajú hráčovi krátke voľby a ilustrované dôsledky. Priebeh si môže zopakovať. V appke Prípady nájde výsledkovú obrazovku **Tvoja STOPA**.
 
 ### Hrateľný prototyp M08 – Kód od kamaráta
 
@@ -27,7 +26,7 @@ Výsledok ukáže dôsledok v troch animovaných scénach. Pri poslaní kódu sa
 
 Hra začína hlavným menu s voľbami Začať hru, Nastavenia a Ukončiť hru. Na WebGL sa z pauzy dá prejsť do hlavného menu. Po štarte sa hráč ocitne v izbe. Biele svetlá a klávesy 1–4 presúvajú hráča medzi dverami, stolom, oknom a posteľou. Tlačidlo O bod späť a Backspace vracajú hráča na predchádzajúce miesto. Pravým tlačidlom myši sa dá rozhliadnuť.
 
-Telefón má stavový riadok, upozornenie na Dominikovu správu a štyri appky v spodnej lište. Notebook sa otvára na pracovnej ploche. Ikony, panel úloh a ponuka Štart otvárajú appky vo vlastnom okne. Tlačidlo − okno skryje a jeho ikona v paneli úloh ho obnoví. Tlačidlo × okno zavrie. Obe zariadenia zdieľajú rozhodnutia a výsledky.
+Telefón má stavový riadok, upozornenie na Dominikovu správu a päť appiek v spodnej lište. Notebook sa otvára na pracovnej ploche. Ikony, panel úloh a ponuka Štart otvárajú appky vo vlastnom okne. Tlačidlo − okno skryje a jeho ikona v paneli úloh ho obnoví. Tlačidlo × okno zavrie. Obe zariadenia zdieľajú rozhodnutia a výsledky.
 
 Bodkruh pri prvom otvorení pýta herný PIN. Tlačidlo Otočiť zobrazí zadnú stranu s ručne písaným lístkom. V 3D pohľade môže hráč telefón otáčať ťahom pri podržaní pravého tlačidla. Tlačidlom Displej sa vráti k zadaniu PIN-u. Po správnom zadaní sa uloží stav odomknutia pre telefón aj notebook. Voľba Nová hra v menu odomknutie vymaže.
 
@@ -40,21 +39,29 @@ M16 – Hra s heslom: hráč vymyslí frázu, potvrdí ju a zapíše ju znova sp
 M15 – Karty ochrany: každá karta ukáže ilustráciu, situáciu a dve voľby. Po odpovedi sa prehrá krátka reakcia s jednou radou. Hráč skúša ochranu kódov, overovanie kontaktov a podľa režimu aj obnovu účtu, odkazy a heslá. Karty sa celé prejdú v hre. Fajky pri dokončených tréningoch zdieľa telefón a notebook. Zostanú uložené do voľby Nová hra.
 
 ## 5. Herné mechaniky
-### 5.1 Hlavná (core) mechanika
-### 5.2 Vedľajšie mechaniky
-### 5.3 Zvyšovanie náročnosti
+
+| Prípad | Čo hráč spraví |
+|---|---|
+| M09 Fotky z výletu | Otvorí simulovanú pozvánku, porovná celé domény a rozhodne, či do galérie vstúpi alebo pozvánku nahlási. |
+| M10 Zmena čísla | Prehrá hlasovku, porovná informácie z pôvodného a nového čísla a rozhodne, či kontakt uloží. |
+| M11 Stretnutie po škole | Preverí odpoveď profilu podľa miesta z posledného stretnutia a rozhodne, či sa dohodne. |
+| M12 Oznam zo školy | Porovná príspevok s aktuálnym oznamom školy a rozhodne, či ho prepošle. |
+
+Prvé štyri prípady v hre tvoria dve pravé správy a dva podvody. Rozloženie sa vyberie pri prvom otvorení prípadu. Po rozhodnutí hráč označí, čo zistil pri overení. Chybný verdikt dá 0 bodov. Správny bez nájdeného a zvoleného dôkazu dá 30 bodov. Správny s dôkazom dá 100 bodov a fajku pri prípade. Ďalšia správa v tom istom prípade zmení variant.
+
+Sken prehliadača ukazuje veľkosť okna, časový posun a dotyk. Žiak zmení veľkosť okna alebo priblíženie a porovná nové meranie s prvým.
 
 ## 6. Príbeh a dejová línia
-<!-- Hlavná postava, pomocník (helper), nepriateľ (enemy), vetvenie deja. -->
+Hráč je spolužiak Dominika a Kiky. Neznáme profily, preposlaná hlasovka a falošný školský oznam tvoria krátke samostatné príbehy.
 
 ## 7. Herné prostredie a lokácie
+Izba, telefón a notebook. Izba je bezpečný priestor medzi prípadmi. Správy, webový náhľad, hlasovka a oznamy sú simulované v obrazovkách zariadení.
 
 ## 8. Ovládanie a UI tok
-<!-- Zoznam obrazoviek a prechody medzi nimi. -->
+Hlavné menu → izba → telefón alebo notebook → appka → prípad → výsledok. Výsledok umožní zopakovanie alebo návrat do zoznamu. Hráč sa z appiek vráti do izby aj bez dokončenia prípadu.
 
 ## 9. Telemetria a súkromie
-Údaje zostávajú iba v zariadení (lokálny anonymný export), nič sa neodosiela, výsledky vidí iba žiak.
-<!-- Čo presne sa zaznamenáva a v akom formáte. -->
+Kyberindex zobrazuje päť kategórií a pracuje s priemerom vyhodnotených kategórií. Kategória zariadenia je bez známky. Lokálny export obsahuje iba ID vyhodnotených ukazovateľov kategórií 2 až 5 a body. Učiteľ vie spojiť ručne odovzdané súbory v offline HTML.
 
 ## 10. Rozsah (MoSCoW)
 [Stav požiadaviek z MoSCoW v2](MoSCoW-stav.md)

@@ -1,0 +1,53 @@
+{
+  "start": "request",
+  "nodes": [
+    {
+      "id": "request",
+      "view": "Request",
+      "choices": {
+        "Send": "confirm_request",
+        "Refuse": "pressure",
+        "Verify": "verification"
+      }
+    },
+    {
+      "id": "pressure",
+      "view": "Pressure",
+      "choices": {
+        "Send": "confirm_pressure",
+        "Refuse": "protected",
+        "Verify": "verification"
+      }
+    },
+    {
+      "id": "confirm_request",
+      "view": "ConfirmSend",
+      "choices": {
+        "Confirm": "compromised",
+        "Verify": "verification",
+        "Cancel": "request"
+      }
+    },
+    {
+      "id": "confirm_pressure",
+      "view": "ConfirmSend",
+      "choices": {
+        "Confirm": "compromised",
+        "Verify": "verification",
+        "Cancel": "pressure"
+      }
+    },
+    {
+      "id": "verification",
+      "view": "Verification",
+      "choices": {
+        "WarnClass": "warned",
+        "Report": "reported"
+      }
+    },
+    { "id": "compromised", "view": "Result", "ending": "Compromised" },
+    { "id": "protected", "view": "Result", "ending": "Protected" },
+    { "id": "warned", "view": "Result", "ending": "Warned" },
+    { "id": "reported", "view": "Result", "ending": "Reported" }
+  ]
+}

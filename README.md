@@ -9,14 +9,17 @@ Po naklonovaní dvojklikni na **`Play-STOPA.cmd`** v koreňovom priečinku. Pri 
 
 Hru si môžeš stiahnuť aj priamo z [najnovšieho vydania pre Windows](https://github.com/Witchery/stopa/releases/latest). Rozbaľ celý ZIP a spusti `STOPA.exe`.
 
+V pracovnej verzii sa štyri nové scenáre otvárajú cez appku **Prípady** na telefóne alebo notebooku. Tam je aj **Tvoja STOPA** s lokálnym exportom. Na spracovanie viacerých exportov otvor [Triedny súhrn](Docs/overenie/triedny-suhrn.html) priamo v prehliadači.
+
 | | |
 |---|---|
 | **Kanban (Trello)** | _doplniť odkaz na Trello tabuľu_ |
-| **Hrať (WebGL)** | _doplniť odkaz na GitHub Pages_ |
+| **WebGL** | Príkaz **STOPA → Build WebGL** v licencovanom Unity Editore s WebGL Build Support. |
 | **Buildy** | [Releases](../../releases) |
 | **Unity verzia** | 6000.3.29f1 |
 | **Platformy** | Windows. WebGL a Android sú cieľové platformy. |
 | **Jazyky** | slovenčina, angličtina |
+| **Školské odovzdanie** | [Checklist](Docs/odovzdanie/checklist.md) |
 
 ## Tím
 

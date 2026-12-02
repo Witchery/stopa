@@ -1,0 +1,60 @@
+{
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "view": "voice",
+      "choices": {
+        "inspect": "clue",
+        "trust": "accept_reason",
+        "report": "report_reason"
+      }
+    },
+    {
+      "id": "clue",
+      "view": "clue",
+      "choices": {
+        "trust": "accept_reason",
+        "report": "report_reason"
+      }
+    },
+    {
+      "id": "accept_reason",
+      "view": "reason_accept",
+      "choices": {
+        "reasonstrong": "accepted_evidence",
+        "reasonweak": "accepted_guess",
+        "review": "clue"
+      }
+    },
+    {
+      "id": "report_reason",
+      "view": "reason_report",
+      "choices": {
+        "reasonstrong": "reported_evidence",
+        "reasonweak": "reported_guess",
+        "review": "clue"
+      }
+    },
+    {
+      "id": "accepted_evidence",
+      "view": "result",
+      "ending": "accepted_evidence"
+    },
+    {
+      "id": "accepted_guess",
+      "view": "result",
+      "ending": "accepted_guess"
+    },
+    {
+      "id": "reported_evidence",
+      "view": "result",
+      "ending": "reported_evidence"
+    },
+    {
+      "id": "reported_guess",
+      "view": "result",
+      "ending": "reported_guess"
+    }
+  ]
+}

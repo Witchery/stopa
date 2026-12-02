@@ -1,3 +1,5 @@
+using System;
+
 namespace Stopa
 {
     public enum M08Step { Request, Pressure, ConfirmSend, Verification, Result }
@@ -6,66 +8,14 @@ namespace Stopa
 
     public sealed class M08Run
     {
-        public M08Step Step { get; private set; }
-        public M08Ending Ending { get; private set; }
-        public bool RefusedOnce { get; private set; }
-        private M08Step beforeConfirmation;
+        private readonly ScenarioRun run;
 
-        public bool Choose(M08Choice choice)
-        {
-            switch (Step)
-            {
-                case M08Step.Request:
-                case M08Step.Pressure:
-                    return ChooseInChat(choice);
-                case M08Step.ConfirmSend:
-                    switch (choice)
-                    {
-                        case M08Choice.Confirm: return Finish(M08Ending.Compromised);
-                        case M08Choice.Verify: Step = M08Step.Verification; return true;
-                        case M08Choice.Cancel: Step = beforeConfirmation; return true;
-                        default: return false;
-                    }
-                case M08Step.Verification:
-                    switch (choice)
-                    {
-                        case M08Choice.WarnClass: return Finish(M08Ending.Warned);
-                        case M08Choice.Report: return Finish(M08Ending.Reported);
-                        default: return false;
-                    }
-                default:
-                    return false;
-            }
-        }
+        public M08Step Step => Enum.Parse<M08Step>(run.Current.View);
+        public M08Ending Ending => run.Current.Ending == null ? M08Ending.None : Enum.Parse<M08Ending>(run.Current.Ending);
+        public bool RefusedOnce => run.HasVisited("pressure");
 
-        private bool ChooseInChat(M08Choice choice)
-        {
-            switch (choice)
-            {
-                case M08Choice.Send:
-                    beforeConfirmation = Step;
-                    Step = M08Step.ConfirmSend;
-                    return true;
-                case M08Choice.Verify:
-                    Step = M08Step.Verification;
-                    return true;
-                case M08Choice.Refuse:
-                    if (Step == M08Step.Pressure)
-                        return Finish(M08Ending.Protected);
+        internal M08Run(ScenarioDefinition scenario) => run = new ScenarioRun(scenario);
 
-                    RefusedOnce = true;
-                    Step = M08Step.Pressure;
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
-        private bool Finish(M08Ending ending)
-        {
-            Ending = ending;
-            Step = M08Step.Result;
-            return true;
-        }
+        public bool Choose(M08Choice choice) => run.Choose(choice.ToString());
     }
 }

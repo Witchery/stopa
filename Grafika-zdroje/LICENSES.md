@@ -60,3 +60,7 @@ Tapeta Tatry pri súmraku (`ui_tatra_twilight.jpg`) bola vytvorená cez OpenAI I
 Komiksové nálepky pre animované dôsledky M08 a karty ochrany sú vytvorené cez OpenAI ImageGen. Atlas `comic-stickers.png` obsahuje šesť ilustrácií na priehľadnom pozadí.
 
 Výhľad na nočnú búrku v tréningu hesiel `password-storm.jpg` je vytvorený cez OpenAI ImageGen. Interiér, postava a dážď vznikajú v Unity. Zvuk dažďa, hromu a klávesnice vytvára hra lokálne.
+
+Atlas `case-art.png` obsahuje štyri ilustrácie vytvorené cez OpenAI ImageGen pre STOPU. Zadanie je v zázname AI-017. Hlasovky M10 sú syntetické nahrávky vlastného scenára vytvorené z hlasov Microsoft Filip a Microsoft Zira. Titulky sú súčasťou lokalizácie hry.
+
+Titulné pozadie `stopa-title-art.jpg` je vytvorené cez OpenAI ImageGen pre STOPU. Pokyn a použitie sú v zázname AI-018.

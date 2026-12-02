@@ -16,42 +16,48 @@ namespace Stopa
             var toolbar = StopaPhone.Box(hud, "Room Controls", 0, 0, 1920, 1080);
             StopaPhone.Stretch(toolbar);
             roomToolbar = toolbar.gameObject;
-            title = phone.Label(toolbar, "Room Title", "", 62, 43, 840, 81, 68, Rgb(0xFFE3D4), true);
-            instructions = phone.Label(toolbar, "Instructions", "", 65, 132, 940, 145, 36, Rgb(0xE5B2BC),
+            var location = phone.FramedSurface(toolbar, "Location HUD", 40, 35, 550, 152,
+                new Color(.035f, .075f, .096f, .95f), StopaPhone.Seam);
+            StopaPhone.Rule(location, "Location marker", 23, 24, 4, 97, StopaPhone.Amber);
+            title = phone.Label(location, "Room Title", "", 43, 13, 475, 63, 49, StopaPhone.Cream, true);
+            instructions = phone.Label(location, "Instructions", "", 43, 80, 470, 63, 27, StopaPhone.Mist,
                 alignment: TextAlignmentOptions.TopLeft);
 
-            stepBackLabel = RoomButton(toolbar, "room.stepback", 62, 234, 280, 65, WalkBack);
+            stepBackLabel = RoomButton(toolbar, "room.stepback", 40, 205, 230, 56, WalkBack);
             stepBackButton = stepBackLabel.GetComponentInParent<UnityEngine.UI.Button>();
 
-            var dock = StopaPhone.Box(toolbar, "Activity bar", 0, 0, 960, 138);
+            var dock = StopaPhone.Box(toolbar, "Activity bar", 0, 0, 976, 156);
             dock.anchorMin = dock.anchorMax = new Vector2(0.5f, 0);
             dock.pivot = new Vector2(0.5f, 0);
-            hoverText = phone.Label(dock, "Interaction Label", "", 0, 3, 960, 61, 44, Rgb(0xFFE5D9), true,
+            hoverText = phone.Label(dock, "Interaction Label", "", 0, 3, 976, 51, 35, StopaPhone.Cream, true,
                 TextAlignmentOptions.Center);
+            phone.FramedSurface(dock, "Device dock", 0, 58, 976, 78,
+                new Color(.03f, .07f, .09f, .94f), StopaPhone.Seam);
             shortcuts = new (Target, TextMeshProUGUI)[wardrobeDoors.Count > 0 ? 7 : 6];
-            float slot = 960f / shortcuts.Length;
+            float slot = 956f / shortcuts.Length;
             for (int i = 0; i < shortcuts.Length; i++)
             {
                 Target target = i == 6 ? Target.WalkWardrobe : (Target)i;
-                shortcuts[i] = (target, RoomButton(dock, Key(target), 5 + i * slot, 62,
-                    slot - 11, 55, () => Act(target), i < 2));
+                shortcuts[i] = (target, RoomButton(dock, Key(target), 14 + i * slot, 70,
+                    slot - 10, 54, () => Act(target), i < 2));
             }
 
-            var modeTools = StopaPhone.Box(hud, "Game menu control", 0, 0, 215, 67);
+            var modeTools = StopaPhone.Box(hud, "Game menu control", 0, 0, 186, 61);
             modeTools.anchorMin = modeTools.anchorMax = new Vector2(1, 1);
             modeTools.pivot = new Vector2(1, 1);
             modeTools.anchoredPosition = new Vector2(-40, -35);
-            menuLabel = RoomButton(modeTools, "menu.open", 0, 0, 215, 67, phone.ToggleMenu);
-            backLabel = RoomButton(hud, "room.return", 45, 24, 390, 72, ReturnToRoom, true);
+            menuLabel = RoomButton(modeTools, "menu.open", 0, 0, 186, 61, phone.ToggleMenu, icon: StopaPhone.Mark.Menu);
+            backLabel = RoomButton(hud, "room.return", 40, 35, 284, 61, ReturnToRoom, true);
             returnButton = backLabel.transform.parent.gameObject;
-            flipLabel = RoomButton(hud, "room.phone.flip", 45, 111, 390, 67, FlipPhone);
+            flipLabel = RoomButton(hud, "room.phone.flip", 40, 107, 284, 56, FlipPhone, icon: StopaPhone.Mark.Rotate);
 
             var night = StopaPhone.Child(hud, "Night");
             StopaPhone.Stretch(night);
-            StopaPhone.Fill(night, "Darkness", Rgb(0x170E18));
+            StopaPhone.Fill(night, "Darkness", StopaPhone.Night);
+            StopaPhone.Wash(night, "Night light", new Color(.11f, .21f, .27f, .95f), StopaPhone.Night);
             var overlay = StopaPhone.Box(night, "Bed Message", 0, 0, 720, 362);
             overlay.anchorMin = overlay.anchorMax = overlay.pivot = new Vector2(0.5f, 0.5f);
-            sleepLabel = phone.Label(overlay, "Good Night", "", 0, 12, 720, 156, 92, Rgb(0xFFE3D4), true,
+            sleepLabel = phone.Label(overlay, "Good Night", "", 0, 12, 720, 156, 92, StopaPhone.Cream, true,
                 TextAlignmentOptions.Center);
             wakeLabel = RoomButton(overlay, "room.wake", 90, 208, 540, 112, Wake, true);
             sleepOverlay = night.gameObject;
@@ -60,24 +66,22 @@ namespace Stopa
         }
 
         private TextMeshProUGUI RoomButton(RectTransform parent, string key, float x, float y, float width, float height,
-            Action action, bool primary = false)
+            Action action, bool primary = false, StopaPhone.Mark? icon = null)
         {
             var background = phone.Panel(parent, key, x, y, width, height, Color.white);
             background.raycastTarget = true;
             var button = background.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = background;
-            var palette = button.colors;
-            palette.normalColor = Rgb(primary ? 0x8B2D49 : 0x4A2938);
-            palette.highlightedColor = Rgb(0xBC4E70);
-            palette.selectedColor = Rgb(0x9E3A57);
-            palette.pressedColor = Rgb(0x6C233B);
-            button.colors = palette;
+            StopaPhone.ChromeButton(button, primary);
             button.onClick.AddListener(() => action());
-            var label = phone.Label(background.rectTransform, "Caption", "", 10, 0, width - 20, height, 35,
-                Rgb(0xFFECE4), true, TextAlignmentOptions.Center);
+            Color foreground = primary ? StopaPhone.Night : StopaPhone.Cream;
+            if (icon.HasValue) StopaPhone.Glyph(background.rectTransform, icon.Value, 18, (height - 29) / 2f, 29, StopaPhone.Mint);
+            int left = icon.HasValue ? 53 : 10;
+            var label = phone.Label(background.rectTransform, "Caption", "", left, 0, width - left - 11, height, 31,
+                foreground, true, TextAlignmentOptions.Center);
             label.enableAutoSizing = true;
             label.fontSizeMin = 24;
-            label.fontSizeMax = 35;
+            label.fontSizeMax = 31;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             return label;
         }

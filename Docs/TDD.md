@@ -1,38 +1,63 @@
 # TDD – Technical Design Document: STOPA
 
-**Verzia:** 0.1 · **Dátum:** · **Autor:** Matúš
+**Pracovná verzia** · **2. 12. 2026** · **Tím STOPA**
 
 ## 1. Vývojové prostredie
-- Engine: Unity <!-- presná verzia -->
-- Render pipeline / šablóna:
-- IDE:
-- Verzionovanie: Git + Git LFS, GitHub
+- Unity 6.3 LTS · 6000.3.29f1.
+- URP 17.3.0, uGUI, TextMeshPro a Unity Input System.
+- Git, Git LFS a GitHub.
 
 ## 2. Cieľové platformy
 | Platforma | Min. požiadavky | Poznámky |
 |---|---|---|
-| WebGL | | Compression: Disabled / Decompression Fallback (GitHub Pages) |
-| Android | API level: | sken zariadenia bez povolení |
+| Windows | Windows prehrávač | Lokálny JSON v priečinku dát aplikácie. |
+| WebGL | Prehliadač s WebGL 2 | Kompresia vypnutá pri zostavení cez STOPA/Build WebGL. |
+| Android | Cieľová platforma | APK a sken zariadenia čakajú na overenie. |
 
 ## 3. Architektúra
 <!-- scény, hlavné skripty/manažéri, tok dát; ideálne diagram -->
 
+### Vetvenie scenárov (M06)
+
+Scenáre sú v `Assets/_Stopa/Resources/StopaScenarios/`. Súbor `m08.json` obsahuje ID počiatočného uzla `start` a zoznam `nodes`. Uzol má `id`, typ obrazovky `view` a buď mapu `choices` (ID voľby → ID cieľového uzla), alebo `ending` (ID výsledku).
+
+`ScenarioDefinition` kontroluje štruktúru, jedinečné ID, ciele volieb a dosiahnuteľnosť. `ScenarioRun` uchováva aktuálny a navštívené uzly. `M08Run` mapuje ich ID na obrazovky, akcie a výsledky na telefóne a notebooku. M09 až M12 používajú rovnaký engine a načítavajú sa z `Resources/StopaCases/`. Obe zariadenia zdieľajú rozohrané situácie.
+
 ## 4. Použité balíčky a knižnice
 | Balíček | Verzia | Na čo |
 |---|---|---|
-| | | |
+| Unity Input System | 1.20.1 | Vstup z klávesnice, myši a dotyku |
+| Newtonsoft.Json | 3.2.2 (Unity balíček) | Lokalizácia, validácia scenárov a export |
+| glTFast | 6.16.0 | Import modelov GLB |
 
 ## 5. Lokalizácia (SK/EN)
-Texty v JSON: `Assets/_Stopa/Localization/sk.json`, `en.json`
-<!-- formát kľúčov, prepínanie jazyka -->
+Texty a titulky sú v `Assets/_Stopa/Localization/sk.json` a `en.json`. Jazyk sa vyberá v nastaveniach. Hlasovka sa podľa jazyka skladá z troch častí. Každá časť ovláda príslušný titulok.
 
 ## 6. Dáta a telemetria
-<!-- JSON štruktúra, kde sa ukladá, ako sa exportuje; nič sa neodosiela -->
+Export JSON `stopa-class-v1` nesie objekt `indicators`. Kľúč je ID ukazovateľa kategórie 2 až 5. Hodnota je celé skóre 0 až 100. Príklad `{"schema":"stopa-class-v1","indicators":{"2.1":100,"4.1":75}}`. Chýbajúci ukazovateľ je bez merania. Export sprístupňuje iba vyhodnotené výsledky, bez vstupu z heslového tréningu a bez surových údajov prehliadača.
+
+| ID | Zdroj pracovného bodovania |
+|---|---|
+| 2.1 | 2FA, výsledok scenára M08 |
+| 2.2 | Hra s heslom, sila zopakovanej frázy |
+| 2.3 | Hlasovka, výsledok scenára M10 |
+| 3.1 | Rozhodnutie o stretnutí s overeným alebo falošným profilom |
+| 4.1 | Falošné prihlásenie, výsledok scenára M09 |
+| 4.2 | Podiel správnych odpovedí v Lupe na odkaz |
+| 5.1 | Preverenie AI profilu M11 |
+| 5.2 | Preverenie AI fotky M12 |
+
+Skóre kategórie je priemer vyhodnotených ukazovateľov. Index je priemer vyhodnotených kategórií. Pri opakovaní platí posledný dokončený pokus. Odporúčania vyberajú najviac tri kategórie so stratou bodov, pri rovnosti v poradí kategórií.
 
 ## 7. Optimalizácia
 
+Štyri ilustrácie používajú jednu textúru. Scenár sa načíta pri prvom otvorení prípadu. Hlasovky sa načítavajú až pri prehratí. Pauza a minimalizácia zastavia prehrávanie.
+
 ## 8. Build a nasadenie
-1. WebGL → GitHub Pages
-2. Android → APK v GitHub Releases
+1. V Editore spustiť **STOPA → Build WebGL**. Výstup je predvolene `Builds/WebGL`. V dávkovom režime použiť `-buildTarget WebGL -executeMethod Stopa.Editor.StopaWebBuild.Build`.
+2. WebGL výstup otestovať cez HTTP. V appke Prípady spustiť sken, zmeniť okno prehliadača, zopakovať meranie a stiahnuť anonymný report.
+3. Android APK zostaviť po pridaní Android Build Support a overiť na reálnom zariadení.
 
 ## 9. Známe obmedzenia
+
+Samostatná tímová tabuľka ukazovateľov a maxím kyberindexu nie je v repozitári. Bodovanie nových ukazovateľov je pracovné. Zhoda s finálnou tabuľkou vyžaduje kontrolu tímu.

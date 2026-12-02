@@ -10,7 +10,7 @@ Wireframe vychádza zo schváleného prototypového scenára **M08 – Kód od k
 Plochá 2D grafika, svetlý displej, tmavý rám a jednoduché geometrické ikony. Na domovskej ploche jemný motív prerušených kružníc. V chate čisté pozadie, aby vynikli správy a rozhodnutia. Chat má fialový podpis, SMS petrolejový. Kanál vždy označuje aj názov a ikona.
 
 ## 2. Moodboard a inšpirácie
-<!-- obrázky z Grafika-zdroje/moodboard/ -->
+Tatry po zotmení, teplé svetlo v izbe a tmavé obrazovky. Ilustrácie prípadov používajú štýl filmového komiksu, ostré siluety a farebné svetlo podľa druhu dôkazu.
 
 ## 3. Farebná paleta
 | Názov | HEX | Použitie |
@@ -40,15 +40,34 @@ Kontrast navrhnutých párov: text na bielej **17,40 : 1**, vedľajší text na 
 Hodnoty sú jednotky návrhu pri 1080 × 1920. Pri zobrazení v šírke 360 px vychádza text správy na 16 px. Pre TextMesh Pro použiť statické rezy Regular a SemiBold. Pri importe zaregistrovať font v `Grafika-zdroje/LICENSES.md`, priložiť jeho licenciu a overiť glyfy oboch JSON-ov vrátane `ľ ĺ ŕ ô ť ď ň ä „ “ …`. [Oficiálny zdroj fontu Inter](https://github.com/rsms/inter) · [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt)
 
 ## 5. Postavy
-<!-- Pre každú: prvotný náčrt → finálny návrh, stavy/animácie -->
+Dominik sa ozýva v chate a cez SMS. Kika má syntetickú hlasovku na neznámom čísle. AI profil používa farebný avatar a bubliny chatu. Postava v tréningu s heslom má kapucňu a animované ruky pri klávesnici.
 
 ## 6. Prostredie a grafické prvky
+
+### Titulná obrazovka a rozhrania
+
+Titulná obrazovka používa filmový záber izby s dažďom a svetlom z lampy. Pokojná tmavá plocha vľavo ponechá priestor pre názov a voľby. Pohyb obrazu je jemne viazaný na kurzor. Ovládanie v izbe, domovské plochy, pauza, prípady a výsledok zdieľajú nočnú modrozelenú paletu, tenké obrysy a jednotné ikony. Svetlé obrazovky chatu a tréningu držia kontrast v dlhších správach.
 
 ### Úvod, telefón a notebook · 30. 11. 2026
 
 Zimné Tatry pri súmraku tvoria tapetu hlavného menu, telefónu a notebooku. Kompozícia má vľavo tmavú plochu pre menu a vpravo nasvietené vrcholy. Unity vypĺňa dostupný priestor orezom podľa pomeru strán. Finálny export je `Unity/Assets/_Stopa/Art/ui_tatra_twilight.jpg` (1672 × 941).
 
-Telefón má kovový rám so zaoblenými rohmi, výrez kamery, stavový riadok, upozornenie na Dominikovu správu a štyri appky v spodnej lište. Chat sa v angličtine volá **DotLoop**. Notebook používa vlastnú tmavú pracovnú plochu STOPA s panelom úloh, ponukou Štart a oknami. Na titulnú aj pauzovú obrazovku sa lokalizované texty dosadzujú v Unity.
+Telefón má kovový rám so zaoblenými rohmi, výrez kamery, stavový riadok, upozornenie na Dominikovu správu a päť appiek v spodnej lište. Chat sa v angličtine volá **DotLoop**. Notebook používa vlastnú tmavú pracovnú plochu STOPA s panelom úloh, ponukou Štart a oknami. Na titulnú aj pauzovú obrazovku sa lokalizované texty dosadzujú v Unity.
+
+### Prípady a kyberindex · 2. 12. 2026
+
+Zoznam prípadov spája štyri ilustrované karty na pozadí `#171323`. Telefón zobrazuje jeden stĺpec, notebook dva. Názvy zostávajú v UI nad tmavým prekrytím. Každý prípad má vlastnú farbu, typ dôkazu a rozpoznateľný motív.
+
+| Prípad | Akcent | Dôkaz v hre |
+|---|---|---|
+| Foto klub | `#FFA9BB` | Adresný riadok a animovaná lupa |
+| Hlasovka | `#98E7EA` | Zvuková vlna, kurzor prehrávania a titulky |
+| AI chat | `#CEBAFF` | Profil a dve strany konverzácie |
+| Fotochat | `#FFE0A0` | Zasnežené ihrisko a oznam školy |
+
+Výsledok používa animovaný odznak, pohyb predmetu z prípadu a krátku vetu s dôsledkom. Kyberindex ukáže farebné pruhy kategórií spolu s číselným skóre, aby bol čitateľný aj bez rozlišovania farieb.
+
+Štyri autorské ilustrácie sú v `Unity/Assets/_Stopa/Resources/StopaCases/case-art.png`. Pokyn pre ImageGen žiadal mriežku 2 × 2 bez textu. Motívy boli znak školského fotoklubu s obálkou, telefón s vlnou v daždi, holografický robot s bublinami a letné ihrisko s nemožným snehom.
 
 ### STOPA-05 – exporty do Unity
 
@@ -121,9 +140,15 @@ DOMOV / výber appky                    CHAT / prvá voľba v M08
 
 ## 8. Audio
 ### Zvukové efekty (SFX)
+Tichý tón kliknutia a notifikácie. M10 má tri lokálne nahraté syntetické časti v každom jazyku. Titulky sa prepínajú podľa prehrávanej časti.
 ### Hudba na pozadí
+Prípady využívajú ruchy a zvuky ovládania. Hlasovka sa prehráva samostatne, aby bolo rozumieť slovám.
 
 ## 9. Storyboard
 | Scenár | Hrubý náčrt scény |
 |---|---|
-| | |
+| M08 | Kód putuje cez obrazovku. Podľa voľby ho zastaví štít alebo sa zmení stav účtu. |
+| M09 | Školská fotka → prihlasovací panel → zvýraznená adresa → pohyb kľúča pri výsledku. |
+| M10 | Vlna a titulky → pôvodný kontakt alebo priama reakcia → štít či uniknutý kód. |
+| M11 | Otázka hráča → príchod animovanej bubliny → výsledok zdieľania. |
+| M12 | Fotka ihriska → oznam školy → výsledok šírenia príspevku. |

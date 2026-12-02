@@ -10,6 +10,13 @@
 | TC-M08-04 | Odoslanie | nová situácia | Poslať kód → Aj tak pokračovať | Zobrazí sa prevzatie účtu a sekcia s dôsledkami | Windows |
 | TC-M08-05 | Obnovenie hry | zobrazený výsledok | Prejsť tri scény → otvoriť karty → vrátiť sa → Hrať odznova | Karty a výsledok sú dostupné. Scenár začína prvou správou a bez starých rozhodnutí | Windows |
 | TC-M08-06 | Nastavenia | domovská plocha | Prepnúť na EN, vypnúť zvuk a vrátiť sa do hry | Menu, rozhodnutia aj výsledok sú v angličtine. Voľby zvuku a jazyka pretrvajú po opätovnom spustení | Windows |
+| TC-M08-08 | Návrat z potvrdenia | odomknutý Bodkruh, nová situácia | Poslať kód → Späť → odmietnuť → pri nátlaku poslať kód → Späť | Prvý návrat ukáže pôvodnú žiadosť. Druhý ukáže nátlak a dovolí odmietnuť druhýkrát. | Windows |
+| TC-M09-01 | Pravá a falošná galéria | otvorené Prípady | Zobraziť pozvánku, porovnať doménu, zvoliť verdikt a konkrétny dôkaz. Zopakovať s opačným variantom. | Pravosť závisí od domény. Pri správnom verdikte aj dôkaze 100 bodov. Tipnutie bez kontroly najviac 30 bodov. Chybné nahlásenie pravej správy dá 0. | Windows, WebGL |
+| TC-M10-01 | Hlasovka | otvorený prípad M10 | Prehrať → skryť titulky → obnoviť titulky → pauza → obnoviť → minimalizovať okno → obnoviť → napísať na pôvodné číslo | Ukáže sa text práve prehrávanej časti. Minimalizácia pozastaví zvuk. Pôvodný kontakt príde s potvrdením alebo odmietnutím. | Windows, WebGL |
+| TC-M11-01 | AI profil | otvorený prípad M11 | Spýtať sa na miesto, porovnať odpoveď s posledným stretnutím a zvoliť verdikt. Skúsiť ďalšiu správu. | Pravý profil pozná dohodnuté miesto. Falošný ho nevie potvrdiť. | Windows, WebGL |
+| TC-M12-01 | Školský oznam | otvorený prípad M12 | Porovnať príspevok s aktuálnym školským oznamom. Preposlať alebo nahlásiť. Skúsiť druhý variant. | Nahlásenie správneho oznamu má iný následok než nahlásenie fámy. | Windows, WebGL |
+| TC-M18-01 | Export | vyhodnotený prípad | Otvoriť Tvoju STOPU a uložiť súbor. Otvoriť Triedny súhrn a vybrať súbor. | Export obsahuje len udelené body s ID kategórií 2 až 5. Súhrn ukáže priemer a počet platných súborov. | Windows, WebGL |
+| TC-M05-01 | Pred a po | WebGL cez HTTP | Zmerať prehliadač, zmeniť veľkosť okna, zmerať znova | Porovnanie vyznačí zmenu veľkosti. Merané údaje nie sú v exporte. | WebGL |
 
 | TC-IZBA-01 | Kamera | spustiť STOPU, kliknúť na Začať hru | Kliknúť na biele svetlo, potom na telefón, použiť Späť do izby a kliknúť na notebook | Kamera plynulo prejde k obom zariadeniam a otvorí ich domovskú plochu | Windows |
 | TC-IZBA-02 | Predmety | otvorená izba | Dvakrát prepnúť okno, dvere, závesy a lampu. Kliknúť na posteľ a prebudiť sa | Predmety sa zmenia a vrátia do pôvodného stavu. Po zobudení je dostupná tá istá izba | Windows |

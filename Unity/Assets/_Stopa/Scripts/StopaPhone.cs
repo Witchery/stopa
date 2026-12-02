@@ -20,17 +20,15 @@ namespace Stopa
         [SerializeField] private Sprite chatIcon;
         [SerializeField] private Sprite smsIcon;
         [SerializeField] private Sprite settingsIcon;
-        [SerializeField] private Sprite incomingBubble;
-        [SerializeField] private Sprite outgoingBubble;
-        [SerializeField] private Sprite verifiedBadge;
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin }
+        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan }
 
         private Dictionary<string, string> sk;
         private Dictionary<string, string> en;
         private M08Run run;
+        private ScenarioDefinition m08Scenario;
         private bool inEnglish;
         private bool soundEnabled;
 
@@ -56,7 +54,10 @@ namespace Stopa
             trainingCompleted = (TrainingTask)PlayerPrefs.GetInt(TrainingSaveKey);
             inEnglish = PlayerPrefs.GetInt("Stopa.English") != 0;
             soundEnabled = PlayerPrefs.GetInt("Stopa.Sound", 1) != 0;
-            run = new M08Run();
+            var story = Resources.Load<TextAsset>("StopaScenarios/m08");
+            if (story == null) throw new InvalidOperationException("Missing scenario resource: StopaScenarios/m08");
+            m08Scenario = ScenarioDefinition.Parse(story.text);
+            run = new M08Run(m08Scenario);
             pin = new PhonePin(PlayerPrefs.GetInt(PinSaveKey) != 0);
             comicAtlas = Resources.Load<Texture2D>(ComicAtlasResource);
 
@@ -114,6 +115,7 @@ namespace Stopa
 
         internal void CloseDevice()
         {
+            StopVoice();
             ResetPasswordChallenge();
             activityAnimation = null;
             pinDigits = "";
@@ -137,6 +139,7 @@ namespace Stopa
             ResizePhone();
             ResizeMenu();
             UpdateActivityAnimation();
+            UpdateVoice();
             UpdatePasswordCutscene();
             if (!MenuOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
@@ -146,6 +149,7 @@ namespace Stopa
 
         private void OnDestroy()
         {
+            ReleaseTheme();
             EndPasswordCutscene();
             if (cutsceneSound != null) Destroy(cutsceneSound);
             if (tap != null) Destroy(tap);
@@ -154,6 +158,7 @@ namespace Stopa
 
         private void Show(Page page)
         {
+            StopVoice();
             EndPasswordCutscene();
             if (currentPage == Page.Password && page != Page.Password) ResetPasswordChallenge();
             else ClearPasswordView();
@@ -195,16 +200,20 @@ namespace Stopa
 
         private void ShowPhonePage(Page page)
         {
-            Fill(pageRoot, "Paper", page == Page.Home ? ScreenInk : Paper);
+            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan;
+            Fill(pageRoot, "Paper", casebook || page == Page.Home ? Night : Paper);
             if (page == Page.Home)
             {
                 if (landscape != null)
                     CoverArt(pageRoot, 0.72f);
                 else
                     Picture(pageRoot, "Wallpaper", wallpaper, 0, 0, 992, 1800);
+                Wash(pageRoot, "Wallpaper shade", new Color(.02f, .06f, .08f, .67f), new Color(.03f, .08f, .11f, .16f));
             }
+            else if (!casebook)
+                Wash(pageRoot, "App paper", new Color(.98f, .98f, .91f, .35f), new Color(.36f, .64f, .62f, .19f));
 
-            BuildPhoneStatus(page == Page.Home);
+            BuildPhoneStatus(page == Page.Home, casebook);
 
             switch (page)
             {
@@ -220,10 +229,14 @@ namespace Stopa
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Pin: ShowPin(); break;
+                case Page.Cases: DrawCases(); break;
+                case Page.Case: DrawCase(); break;
+                case Page.Report: DrawReport(); break;
+                case Page.BrowserScan: DrawBrowserScan(); break;
             }
 
             Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
-                page == Page.Home ? Color.white : ColorFrom(0x484055));
+                page == Page.Home || casebook ? Mist : ColorFrom(0x4F696C));
         }
 
         private void OpenChat()
@@ -243,7 +256,7 @@ namespace Stopa
 
         private void Restart()
         {
-            run = new M08Run();
+            run = new M08Run(m08Scenario);
             outcomeBeatIndex = 0;
             Show(Page.Home);
         }
@@ -257,7 +270,10 @@ namespace Stopa
             }
             if (!run.Choose(choice)) return;
             if (run.Step == M08Step.Result)
+            {
                 outcomeBeatIndex = 0;
+                RecordScore("2.1", run.Ending == M08Ending.Compromised ? 0 : run.Ending == M08Ending.Protected ? 75 : 100);
+            }
             if (soundEnabled && (choice == M08Choice.Verify || run.Step == M08Step.Result))
                 speaker.PlayOneShot(notification);
             OpenChat();
@@ -265,21 +281,22 @@ namespace Stopa
 
         private void ShowHome()
         {
-            Label(pageRoot, "Home clock", "08:42", 60, 168, 872, 208, 175, Color.white, true,
+            Label(pageRoot, "Home clock", "08:42", 60, 180, 872, 224, 172, Cream, true,
                 TextAlignmentOptions.Center);
             if (run.Step is M08Step.Request or M08Step.Pressure)
                 BuildPhoneNotification();
 
-            Panel(pageRoot, "Dock", 46, 1446, 900, 274, ColorFrom(0x252131));
-            AppTile(chatIcon, "app.chat.name", 66, OpenChat);
-            AppTile(smsIcon, "app.sms.name", 285, () => Show(Page.Messages));
-            AppTile(verifiedBadge, "lab.nav", 504, () => Show(Page.Lab));
-            AppTile(settingsIcon, "ui.settings", 723, () => Show(Page.Settings));
+            FramedSurface(pageRoot, "Dock", 47, 1448, 898, 271, new Color(.035f, .087f, .105f, .97f), Seam);
+            AppTile("app.chat.name", 62, OpenChat);
+            AppTile("app.sms.name", 237, () => Show(Page.Messages));
+            AppTile("cases.title", 412, () => Show(Page.Cases));
+            AppTile("lab.nav", 587, () => Show(Page.Lab));
+            AppTile("ui.settings", 762, () => Show(Page.Settings));
         }
 
         private void ShowChat()
         {
-            ConversationHeader("contact.dominik.chat", "app.chat.name", 0xA2284B);
+            ConversationHeader("contact.dominik.chat", "app.chat.name", 0x255D58);
             bool confirm = run.Step == M08Step.ConfirmSend;
             var conversation = Scroll(pageRoot, 60, 365, 872, confirm ? 755 : 895);
             Bubble(conversation, "m08.n1.msg1");
@@ -311,7 +328,7 @@ namespace Stopa
 
         private void ConversationHeader(string contact, string channel, uint tint)
         {
-            Panel(pageRoot, "Conversation header", 43, 122, 906, 166, Color.white);
+            FramedSurface(pageRoot, "Conversation header", 43, 122, 906, 166, ColorFrom(0xFBFCF8), ColorFrom(0xD4E1DE));
             ButtonAt(pageRoot, "‹", 50, 147, 132, 110, () => Show(Page.Home), literal: true, fontSize: 61);
             var avatar = Panel(pageRoot, "Contact avatar", 190, 147, 109, 109, ColorFrom(tint));
             Label(avatar.rectTransform, "Initial", "D", 0, 0, 109, 109, 51, Color.white, true, TextAlignmentOptions.Center);
@@ -322,8 +339,8 @@ namespace Stopa
 
         private void ReplyTray(string key, int y)
         {
-            Panel(pageRoot, "Reply tray", 58, y, 876, 1730 - y, ColorFrom(0xEAE4F1));
-            Panel(pageRoot, "Tray handle", 452, y + 20, 88, 9, ColorFrom(0xB6ADC3));
+            Panel(pageRoot, "Reply tray", 58, y, 876, 1730 - y, ColorFrom(0xD5E6E0));
+            Panel(pageRoot, "Tray handle", 452, y + 20, 88, 9, ColorFrom(0x99BCB2));
             Label(pageRoot, "Reply label", T(key), 90, y + 39, 807, 62, 38, Muted, true);
         }
 
@@ -331,7 +348,7 @@ namespace Stopa
         {
             Header("app.sms.name", "ui.sms.origin", () => Show(Page.Home), smsIcon, Teal);
             Panel(pageRoot, "SMS notification", 62, 377, 868, 320, Color.white);
-            Picture(pageRoot, "Sender icon", smsIcon, 95, 405, 108, 108);
+            AppGlyph(pageRoot, "app.sms.name", 95, 405, 108);
             Label(pageRoot, "Sender", T("app.chat.name"), 227, 397, 491, 64, 53, Ink, true);
             Label(pageRoot, "SMS time", "08:42", 745, 397, 148, 62, 33, Muted, false, TextAlignmentOptions.MidlineRight);
             Label(pageRoot, "Verification code", T("m08.msg.code_sent"), 96, 520, 806, 81, 66, Ink, true);

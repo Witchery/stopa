@@ -18,7 +18,7 @@ namespace Stopa
 
             var step = passwordChallenge.Step;
             bool weak = passwordChallenge.Level == PasswordLevel.Weak;
-            var stage = ActivityStage("Password challenge", (int)step, 3, ColorFrom(weak ? 0x281C34u : 0x30234Bu));
+            var stage = ActivityStage("Password challenge", (int)step, 3, weak ? ColorFrom(0x3B2E32) : Glass);
             if (step == PasswordChallengeStep.Result)
             {
                 if (weak) DrawWeakPasswordResult(stage);
@@ -88,6 +88,8 @@ namespace Stopa
                 return;
             }
 
+            if (passwordChallenge.Step == PasswordChallengeStep.Result)
+                RecordScore("2.2", passwordChallenge.Completed ? 100 : passwordChallenge.Level == PasswordLevel.Weak ? 0 : 50);
             if (passwordChallenge.Completed) CompleteTraining(TrainingTask.Password);
             Show(Page.Password);
             if (passwordChallenge.Level == PasswordLevel.Weak) PlayPasswordCutscene();

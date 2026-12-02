@@ -44,7 +44,7 @@ namespace Stopa
         {
             ButtonAt(pageRoot, "ui.home", 61, 139, 186, 85, () => Show(Page.Home), fontSize: 30)
                 .navigation = new Navigation { mode = Navigation.Mode.None };
-            Picture(pageRoot, "Chat app", chatIcon, 416, 220, 160, 160);
+            AppGlyph(pageRoot, "app.chat.name", 416, 220, 160);
             Label(pageRoot, "Locked chat title", T("app.chat.name"), 60, 409, 872, 96, 70, Ink,
                 true, TextAlignmentOptions.Center);
             Label(pageRoot, "PIN label", T("pin.title"), 60, 513, 872, 68, 45, Muted, false,
@@ -53,7 +53,8 @@ namespace Stopa
             pinSlots = new TextMeshProUGUI[4];
             for (int i = 0; i < pinSlots.Length; i++)
             {
-                var slot = Panel(pageRoot, "PIN slot", 207 + 150 * i, 620, 128, 108, Color.white).rectTransform;
+                var slot = FramedSurface(pageRoot, "PIN slot", 207 + 150 * i, 620, 128, 108,
+                    ColorFrom(0xF9FBF7), ColorFrom(0xAFC9C0));
                 pinSlots[i] = Label(slot, "PIN mark", "", 0, 0, 128, 108, 56, Ink,
                     true, TextAlignmentOptions.Center);
             }

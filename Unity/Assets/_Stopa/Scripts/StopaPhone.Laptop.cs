@@ -38,12 +38,14 @@ namespace Stopa
             laptopWindow = null;
             desktopLauncher = null;
             Fill(pageRoot, "Desktop", ScreenInk);
-            CoverArt(pageRoot, 0.92f);
+            CoverArt(pageRoot, .88f);
+            Wash(pageRoot, "Desktop shadow", new Color(.02f, .07f, .09f, .04f), new Color(.02f, .07f, .09f, .72f));
 
-            LaptopShortcut("app.chat.name", chatIcon, 52, Page.Chat);
-            LaptopShortcut("app.sms.name", smsIcon, 206, Page.Messages);
-            LaptopShortcut("lab.nav", verifiedBadge, 360, Page.Lab);
-            LaptopShortcut("ui.settings", settingsIcon, 514, Page.Settings);
+            LaptopShortcut("app.chat.name", 52, Page.Chat);
+            LaptopShortcut("app.sms.name", 206, Page.Messages);
+            LaptopShortcut("lab.nav", 360, Page.Lab);
+            LaptopShortcut("ui.settings", 514, Page.Settings);
+            LaptopShortcut("cases.title", 668, Page.Cases);
 
             if (page != Page.Home)
                 BuildLaptopWindow(page);
@@ -54,16 +56,20 @@ namespace Stopa
         {
             var desktop = pageRoot;
             laptopWindow = Box(desktop, "App window", 147, 53, 1484, 850);
-            Panel(laptopWindow, "Window shadow", 8, 15, 1484, 850, new Color(0.025f, 0.016f, 0.04f, 0.66f));
-            var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, Paper);
+            Panel(laptopWindow, "Window shadow", 10, 16, 1484, 850, new Color(.012f, .025f, .034f, .69f));
+            bool casebook = LaptopApp(page) == Page.Cases;
+            var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, casebook ? Night : Paper);
             surface.raycastTarget = true;
-            Panel(laptopWindow, "Title bar", 0, 0, 1484, 63, ColorFrom(0x262033));
+            Panel(laptopWindow, "Title bar", 0, 0, 1484, 67, Night);
+            Rule(laptopWindow, "Window frame", 24, 64, 1436, 2, Seam);
             Page app = LaptopApp(page);
             string key = LaptopAppName(app);
-            Picture(laptopWindow, "Window icon", LaptopIcon(app), 19, 12, 39, 39);
-            Label(laptopWindow, "Window title", T(key), 73, 3, 1120, 57, 34, Color.white, true);
-            DesktopButton(laptopWindow, "Minimize laptop app", "−", 1316, 5, 76, 53, MinimizeLaptopWindow);
-            DesktopButton(laptopWindow, "Close laptop app", "×", 1398, 5, 76, 53, () => Show(Page.Home));
+            Glyph(laptopWindow, AppMark(key), 25, 16, 35, AppTint(key));
+            Label(laptopWindow, "Window title", T(key), 76, 3, 1120, 57, 33, Cream, true);
+            var minimize = DesktopButton(laptopWindow, "Minimize laptop app", "", 1316, 7, 68, 51, MinimizeLaptopWindow);
+            var close = DesktopButton(laptopWindow, "Close laptop app", "", 1398, 7, 68, 51, () => Show(Page.Home));
+            Glyph(minimize, Mark.Minimize, 19, 10, 31, Cream);
+            Glyph(close, Mark.Close, 19, 10, 31, Cream);
 
             pageRoot = Box(laptopWindow, "App content", 38, 65, 1680, 942);
             pageRoot.localScale = Vector3.one * 0.82f;
@@ -80,40 +86,48 @@ namespace Stopa
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Pin: LaptopPin(); break;
+                case Page.Cases: DrawCases(); break;
+                case Page.Case: DrawCase(); break;
+                case Page.Report: DrawReport(); break;
+                case Page.BrowserScan: DrawBrowserScan(); break;
             }
             pageRoot = desktop;
         }
 
-        private void LaptopShortcut(string key, Sprite icon, int y, Page app)
+        private void LaptopShortcut(string key, int y, Page app)
         {
             var shortcut = Panel(pageRoot, key, 14, y, 123, 131, Color.white);
             DarkButton(shortcut, () => OpenLaptopApp(app));
-            Picture(shortcut.rectTransform, "Shortcut icon", icon, 24, 8, 75, 75);
-            CompactCaption(shortcut.rectTransform, T(key), 123, 39, 86, 23);
+            AppGlyph(shortcut.rectTransform, key, 23, 8, 77);
+            CompactCaption(shortcut.rectTransform, T(key), 123, 38, 89, 23);
         }
 
         private void BuildTaskbar()
         {
-            var taskbar = Panel(pageRoot, "Taskbar", 0, 923, 1680, 77, ColorFrom(0x1D192A)).rectTransform;
-            DesktopButton(taskbar, "Desktop Start", T("desktop.start"), 16, 8, 146, 61, ToggleDesktopLauncher);
+            var taskbar = FramedSurface(pageRoot, "Taskbar", 11, 923, 1658, 77, Night, Seam);
+            var start = DesktopButton(taskbar, "Desktop Start", "", 16, 8, 146, 61, ToggleDesktopLauncher);
+            Glyph(start, Mark.Menu, 18, 19, 25, Mint);
+            Label(start, "Caption", T("desktop.start"), 54, 2, 78, 57, 26, Cream, true);
             AddTaskbarApp(taskbar, Page.Chat, 178);
             AddTaskbarApp(taskbar, Page.Messages, 339);
             AddTaskbarApp(taskbar, Page.Lab, 500);
             AddTaskbarApp(taskbar, Page.Settings, 661);
-            Label(taskbar, "Clock", "08:42", 1506, 3, 140, 71, 32, Color.white, true, TextAlignmentOptions.MidlineRight);
+            AddTaskbarApp(taskbar, Page.Cases, 822);
+            Rule(taskbar, "Clock divider", 1488, 20, 2, 38, Seam);
+            Label(taskbar, "Clock", "08:42", 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight);
         }
 
         private void AddTaskbarApp(RectTransform taskbar, Page app, int x)
         {
             string key = LaptopAppName(app);
             var pin = DesktopButton(taskbar, key + " pin", "", x, 8, 149, 61, () => OpenLaptopApp(app));
-            Picture(pin, "Icon", LaptopIcon(app), 8, 11, 39, 39);
-            var label = Label(pin, "App label", T(key), 49, 3, 93, 55, 21, Color.white, true);
+            Glyph(pin, AppMark(key), 12, 15, 31, AppTint(key));
+            var label = Label(pin, "App label", T(key), 49, 3, 93, 55, 21, Cream, true);
             label.enableAutoSizing = true;
             label.fontSizeMin = 14;
             label.fontSizeMax = 21;
             if (currentPage != Page.Home && LaptopApp(currentPage) == app)
-                Panel(pin, "Running", 58, 56, 33, 4, ColorFrom(0xFA729D));
+                Rule(pin, "Running", 54, 55, 41, 3, Amber);
         }
 
         private void ToggleDesktopLauncher()
@@ -125,15 +139,17 @@ namespace Stopa
                 if (open) SelectLauncher();
                 return;
             }
-            desktopLauncher = Panel(pageRoot, "Start launcher", 16, 513, 448, 397, ColorFrom(0x252032)).rectTransform;
-            Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 67, 35, Color.white, true);
+            desktopLauncher = FramedSurface(pageRoot, "Start launcher", 16, 441, 448, 469, Night, Seam);
+            Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 67, 36, Cream, true);
+            Rule(desktopLauncher, "Launcher divider", 27, 77, 394, 2, Seam);
             int y = 86;
-            foreach (Page app in new[] { Page.Chat, Page.Messages, Page.Lab, Page.Settings })
+            foreach (Page app in new[] { Page.Chat, Page.Messages, Page.Cases, Page.Lab, Page.Settings })
             {
                 string key = LaptopAppName(app);
                 var launcherApp = DesktopButton(desktopLauncher, key + " launcher", "", 23, y, 402, 62, () => OpenLaptopApp(app));
-                Picture(launcherApp, "Icon", LaptopIcon(app), 10, 10, 42, 42);
-                Label(launcherApp, "App label", T(key), 71, 3, 313, 56, 30, Color.white, true);
+                Glyph(launcherApp, AppMark(key), 18, 13, 36, AppTint(key));
+                Label(launcherApp, "App label", T(key), 71, 3, 280, 56, 30, Cream, true);
+                Glyph(launcherApp, Mark.Arrow, 358, 17, 26, Mist);
                 y += 72;
             }
             SelectLauncher();
@@ -170,6 +186,7 @@ namespace Stopa
             Page.Chat or Page.Result or Page.Card or Page.Pin => Page.Chat,
             Page.Messages or Page.Verification => Page.Messages,
             Page.Lab or Page.Links or Page.Password or Page.Guide => Page.Lab,
+            Page.Cases or Page.Case or Page.Report or Page.BrowserScan => Page.Cases,
             _ => Page.Settings
         };
 
@@ -178,15 +195,8 @@ namespace Stopa
             Page.Chat => "app.chat.name",
             Page.Messages => "app.sms.name",
             Page.Lab => "lab.nav",
+            Page.Cases => "cases.title",
             _ => "ui.settings"
-        };
-
-        private Sprite LaptopIcon(Page app) => app switch
-        {
-            Page.Chat => chatIcon,
-            Page.Messages => smsIcon,
-            Page.Lab => verifiedBadge,
-            _ => settingsIcon
         };
 
         private RectTransform DesktopButton(RectTransform parent, string name, string caption, int x, int y,
