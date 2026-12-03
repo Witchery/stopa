@@ -219,7 +219,7 @@ namespace Stopa
             var image = Panel(parent, key, x, y, width, height, Color.white);
             AddButton(image, action, primary);
             var button = image.GetComponent<Button>();
-            bool dark = currentPage is Page.Cases or Page.Case or Page.Report or Page.BrowserScan;
+            bool dark = currentPage is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges;
             if (dark) ChromeButton(button, primary);
             Color foreground = dark ? primary ? Night : Cream : primary ? Cream : Ink;
             var caption = Label(image.rectTransform, "Caption", literal ? key : T(key),
@@ -244,6 +244,7 @@ namespace Stopa
             button.colors = colors;
             button.onClick.AddListener(() =>
             {
+                UnlockMusic();
                 if (soundEnabled) speaker.PlayOneShot(tap);
                 action();
             });

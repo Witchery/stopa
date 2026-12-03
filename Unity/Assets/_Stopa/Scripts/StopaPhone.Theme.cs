@@ -14,7 +14,7 @@ namespace Stopa
         internal static readonly Color Mint = ColorFrom(0x9FE5D4);
         internal static readonly Color Amber = ColorFrom(0xF1CB8E);
 
-        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu }
+        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check }
 
         private Sprite surfaceSprite;
         private Texture2D surfaceTexture;
@@ -191,6 +191,7 @@ namespace Stopa
                     Triangle(mesh, new Vector2(.33f, .19f), new Vector2(.81f, .5f), new Vector2(.33f, .81f));
                     break;
                 case StopaPhone.Mark.Arrow: Stroke(.14f,.5f,.84f,.5f,.57f,.23f); Stroke(.84f,.5f,.57f,.77f); break;
+                case StopaPhone.Mark.Check: Stroke(.19f,.52f,.42f,.29f,.83f,.72f); break;
                 case StopaPhone.Mark.Back: Stroke(.86f,.5f,.16f,.5f,.43f,.23f); Stroke(.16f,.5f,.43f,.77f); break;
                 case StopaPhone.Mark.Tune:
                     Stroke(.13f,.24f,.87f,.24f); Stroke(.13f,.50f,.87f,.50f); Stroke(.13f,.76f,.87f,.76f);

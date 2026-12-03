@@ -25,6 +25,7 @@ namespace Stopa
 
             stepBackLabel = RoomButton(toolbar, "room.stepback", 40, 205, 230, 56, WalkBack);
             stepBackButton = stepBackLabel.GetComponentInParent<UnityEngine.UI.Button>();
+            BuildWardrobeActions(toolbar);
 
             var dock = StopaPhone.Box(toolbar, "Activity bar", 0, 0, 976, 156);
             dock.anchorMin = dock.anchorMax = new Vector2(0.5f, 0);
@@ -111,6 +112,7 @@ namespace Stopa
             wakeLabel.text = phone.TextForRoom("room.wake");
             foreach (var shortcut in shortcuts)
                 shortcut.caption.text = phone.TextForRoom(Key(shortcut.target));
+            SyncWardrobeClues();
         }
 
         internal void RefreshLabels() => SyncHud();

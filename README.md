@@ -9,7 +9,7 @@ Po naklonovaní dvojklikni na **`Play-STOPA.cmd`** v koreňovom priečinku. Pri 
 
 Hru si môžeš stiahnuť aj priamo z [najnovšieho vydania pre Windows](https://github.com/Witchery/stopa/releases/latest). Rozbaľ celý ZIP a spusti `STOPA.exe`.
 
-V pracovnej verzii sa štyri nové scenáre otvárajú cez appku **Prípady** na telefóne alebo notebooku. Tam je aj **Tvoja STOPA** s lokálnym exportom. Na spracovanie viacerých exportov otvor [Triedny súhrn](Docs/overenie/triedny-suhrn.html) priamo v prehliadači.
+Šesť ilustrovaných scenárov otvoríš v appke **Prípady** na telefóne alebo notebooku. Tam je aj **Tvoja STOPA** s lokálnym exportom. V **Tréningu** nájdeš úlohy v izbe a zbierku odznakov. Na spracovanie viacerých exportov otvor [Triedny súhrn](Docs/overenie/triedny-suhrn.html) priamo v prehliadači.
 
 | | |
 |---|---|

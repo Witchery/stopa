@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json.Linq;
 
 namespace Stopa
 {
@@ -15,6 +16,10 @@ namespace Stopa
         public bool RefusedOnce => run.HasVisited("pressure");
 
         internal M08Run(ScenarioDefinition scenario) => run = new ScenarioRun(scenario);
+
+        internal JObject Snapshot() => run.Snapshot();
+
+        internal void Restore(JToken value) => run.Restore(value);
 
         public bool Choose(M08Choice choice) => run.Choose(choice.ToString());
     }

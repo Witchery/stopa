@@ -9,7 +9,9 @@ namespace Stopa
         private const string ExpectedDomain = "portal.example";
         private const string TrainingSaveKey = "Stopa.TrainingCompleted";
         [Flags]
-        private enum TrainingTask { Links = 1, Password = 2, Cards = 4 }
+        private enum TrainingTask { Links = 1, Password = 2, Cards = 4, Wardrobe = 8, Call = 16 }
+        private static readonly TrainingTask[] TrainingTasks =
+            { TrainingTask.Links, TrainingTask.Password, TrainingTask.Cards, TrainingTask.Wardrobe, TrainingTask.Call };
         private static readonly string[] PracticeLinks =
         {
             "https://portal.example/ucet",
@@ -29,7 +31,7 @@ namespace Stopa
         private bool lastLinkCorrect;
         private TrainingTask trainingCompleted;
 
-        private bool IsComplete(TrainingTask task) => (trainingCompleted & task) != 0;
+        private bool IsComplete(TrainingTask task) => (trainingCompleted & task) == task;
 
         private void CompleteTraining(TrainingTask task)
         {
@@ -41,9 +43,10 @@ namespace Stopa
 
         private string TrainingProgress()
         {
-            int completed = (IsComplete(TrainingTask.Links) ? 1 : 0) + (IsComplete(TrainingTask.Password) ? 1 : 0)
-                + (IsComplete(TrainingTask.Cards) ? 1 : 0);
-            return string.Format(T("lab.progress"), completed);
+            int completed = 0;
+            foreach (var task in TrainingTasks)
+                if (IsComplete(task)) completed++;
+            return string.Format(T("lab.progress"), completed, TrainingTasks.Length);
         }
 
         private void ShowLab()
@@ -56,23 +59,27 @@ namespace Stopa
             float x = laptopMode ? MainX : 60;
             float width = laptopMode ? 1496 : 872;
             float first = laptopMode ? 313 : 462;
-            float gap = laptopMode ? 172 : 250;
+            float gap = laptopMode ? 147 : 250;
             var score = Panel(pageRoot, "Training progress", x, laptopMode ? 217 : 343, width, 86,
                 Glass).rectTransform;
-            Label(score, "Completed", TrainingProgress(), 34, 0, width - 240, 86, 39, Color.white, true);
+            Label(score, "Completed", TrainingProgress(), 34, 0, width - 297, 86, 39, Color.white, true);
             int dot = 0;
-            foreach (var task in new[] { TrainingTask.Links, TrainingTask.Password, TrainingTask.Cards })
-                Panel(score, "Progress dot", width - 191 + 53 * dot++, 34, 37, 18,
+            foreach (var task in TrainingTasks)
+                Panel(score, "Progress dot", width - 247 + 45 * dot++, 34, 31, 18,
                     IsComplete(task) ? Mint : Seam);
 
             LabCard(first, width, "lab.links.title", "lab.links.summary", ComicIcon.Search, TrainingTask.Links, () => Show(Page.Links));
             LabCard(first + gap, width, "lab.password.title", "lab.password.summary", ComicIcon.Key, TrainingTask.Password, () => Show(Page.Password));
             LabCard(first + gap * 2, width, "lab.guide.title", "lab.guide.summary", ComicIcon.Shield, TrainingTask.Cards, () => OpenSafetyCards(true));
+            LabCard(first + gap * 3, width, "room.task.title", "room.task.summary", ComicIcon.Code,
+                TrainingTask.Wardrobe | TrainingTask.Call, () => Show(Page.RoomTasks));
+            ButtonAt(pageRoot, "badges.title", laptopMode ? 1072 : 60, laptopMode ? 108 : 1495,
+                laptopMode ? 491 : 872, laptopMode ? 80 : 115, () => Show(Page.Badges), true);
         }
 
         private void LabCard(float y, float width, string title, string summary, ComicIcon icon, TrainingTask task, Action action)
         {
-            float height = laptopMode ? 152 : 222;
+            float height = laptopMode ? 137 : 222;
             bool complete = IsComplete(task);
             var card = Panel(pageRoot, title, laptopMode ? MainX : 60, y, width, height,
                 complete ? ColorFrom(0xE3F6ED) : Color.white);
@@ -86,8 +93,7 @@ namespace Stopa
             {
                 var badge = Panel(card.rectTransform, "Task checkmark", width - 117, middle - 40, 80, 80,
                     ColorFrom(0x168368)).rectTransform;
-                Panel(badge, "Tick short", 24, 39, 25, 8, Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, -42);
-                Panel(badge, "Tick long", 37, 54, 33, 8, Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, 47);
+                Glyph(badge, Mark.Check, 10, 10, 60, Color.white);
             }
             else
                 Label(card.rectTransform, "Arrow", "›", width - 108, middle - 39, 60, 78, 59, Accent, true, TextAlignmentOptions.Center);
@@ -144,6 +150,7 @@ namespace Stopa
         private void InspectLink()
         {
             linkInspected = true;
+            SaveProgress();
             Show(Page.Links);
         }
 
@@ -153,6 +160,7 @@ namespace Stopa
             lastLinkCorrect = trusted == SafetyLab.IsExpectedHost(PracticeLinks[linkIndex], ExpectedDomain);
             if (lastLinkCorrect) linkCorrect++;
             linkAnswered = true;
+            SaveProgress();
             Show(Page.Links);
         }
 
@@ -165,6 +173,7 @@ namespace Stopa
                 RecordScore("4.2", Mathf.RoundToInt(100f * linkCorrect / PracticeLinks.Length));
                 CompleteTraining(TrainingTask.Links);
             }
+            SaveProgress();
             Show(Page.Links);
         }
 
@@ -172,6 +181,7 @@ namespace Stopa
         {
             linkIndex = linkCorrect = 0;
             linkInspected = linkAnswered = false;
+            SaveProgress();
             Show(Page.Links);
         }
 

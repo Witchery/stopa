@@ -15,7 +15,7 @@ namespace Stopa
         {
             Array.Empty<string>(),
             new[] { "2.1", "2.2", "2.3" },
-            new[] { "3.1" },
+            new[] { "3.1", "3.2", "3.3" },
             new[] { "4.1", "4.2" },
             new[] { "5.1", "5.2" }
         };
@@ -157,10 +157,62 @@ namespace Stopa
         private int[] browserBefore;
         private int[] browserAfter;
 #endif
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private const string ScanTitleKey = "scan.device";
+        private string[] androidReadings;
+#else
+        private const string ScanTitleKey = "scan.title";
+#endif
+
+        private bool demoEnglish;
+        private bool? lastDemoEnglish;
+
+        private void DrawServerDemo()
+        {
+            CaseFrame(T("server.title"), T("server.subtitle"), () => Show(Page.Cases));
+            int width = laptopMode ? 735 : 872;
+            int requestY = laptopMode ? 192 : 330;
+            int responseX = laptopMode ? 829 : 60;
+            int responseY = laptopMode ? requestY : 780;
+            Color lilac = ColorFrom(0xD5B7FF);
+            DrawPacket(60, requestY, width, Mark.Search, "server.request", lilac);
+            Label(pageRoot, "Request endpoint", "GET /portal", 92, requestY + 120, width - 64, 59, 42, Cream, true);
+            Label(pageRoot, "Request language", "Accept-Language: " + (demoEnglish ? "en" : "sk"),
+                92, requestY + 202, width - 64, 65, 36, lilac);
+            DrawPacket(responseX, responseY, width, Mark.Shield, "server.response", Mint);
+            string status = lastDemoEnglish.HasValue ? "200 OK" : T("server.waiting");
+            string response = lastDemoEnglish.HasValue
+                ? (lastDemoEnglish.Value ? "Content-Language: en\nWelcome to the club!" : "Content-Language: sk\nVitaj v klube!")
+                : T("server.empty");
+            Label(pageRoot, "Response status", status, responseX + 32, responseY + 120, width - 64, 59, 42, Mint, true);
+            Label(pageRoot, "Response language", response, responseX + 32, responseY + 195, width - 64, 115, 36, Cream);
+            int actions = laptopMode ? 594 : 1220;
+            ButtonAt(pageRoot, demoEnglish ? "server.useSk" : "server.useEn", 60, actions, width, 107, () =>
+            {
+                demoEnglish = !demoEnglish;
+                Show(Page.ServerDemo);
+            });
+            ButtonAt(pageRoot, "server.send", responseX, actions + (laptopMode ? 0 : 132), width, 107, () =>
+            {
+                lastDemoEnglish = demoEnglish;
+                Show(Page.ServerDemo);
+                AnimateScanTrace(pageRoot, responseY + 98, responseX + 32, width - 64);
+            }, true);
+            Label(pageRoot, "Server demo tip", T("server.hint"), 63, laptopMode ? 742 : 1520, laptopMode ? 1504 : 872,
+                laptopMode ? 92 : 174, laptopMode ? 29 : 38, Mist);
+        }
+
+        private void DrawPacket(int x, int y, int width, Mark icon, string title, Color tint)
+        {
+            FramedSurface(pageRoot, "Packet", x, y, width, laptopMode ? 349 : 401, Glass, Seam);
+            Glyph(pageRoot, icon, x + 30, y + 27, 47, tint);
+            Label(pageRoot, "Packet title", T(title), x + 95, y + 19, width - 125, 68, 40, tint, true);
+            Rule(pageRoot, "Packet divider", x + 30, y + 94, width - 60, 2, Seam);
+        }
 
         private void DrawBrowserScan()
         {
-            CaseFrame(T("scan.title"), T("scan.subtitle"), () => Show(Page.Cases));
+            CaseFrame(T(ScanTitleKey), T("scan.subtitle"), () => Show(Page.Cases));
             int width = laptopMode ? 1504 : 872;
             int intro = laptopMode ? 142 : 320;
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -181,6 +233,9 @@ namespace Stopa
                         Show(Page.BrowserScan);
                     });
             int localY = laptopMode ? 807 : 1681;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            DrawAndroidScan(width, intro);
+            int localY = laptopMode ? 785 : 1570;
 #else
             Label(pageRoot, "Live scan unavailable", T("scan.unavailable"), 63, intro, width, laptopMode ? 125 : 240,
                 laptopMode ? 41 : 56, Color.white, true);
@@ -189,6 +244,36 @@ namespace Stopa
             Label(pageRoot, "Privacy notice", T("scan.local"), 63, localY, width, 69,
                 laptopMode ? 28 : 33, ColorFrom(0xC9B9D2));
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private void DrawAndroidScan(int width, int y)
+        {
+            Label(pageRoot, "Android scan instructions", T("scan.android.hint"), 60, y, width, laptopMode ? 83 : 150,
+                laptopMode ? 31 : 42, Cream);
+            int cardY = y + (laptopMode ? 99 : 184);
+            int rowHeight = laptopMode ? 95 : 153;
+            FramedSurface(pageRoot, "Device measurements", 60, cardY, width, 3 * rowHeight + 32, Glass, Seam);
+            string[] keys = { "scan.android.os", "scan.android.size", "scan.android.dpi" };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                int rowY = cardY + 16 + i * rowHeight;
+                Label(pageRoot, "Measurement label", T(keys[i]), 92, rowY, width - 64, 39, 31, Mint, true);
+                Label(pageRoot, "Measurement value", androidReadings?[i] ?? "—", 92, rowY + 42,
+                    width - 64, rowHeight - 47, laptopMode ? 33 : 44, Cream);
+            }
+            ButtonAt(pageRoot, androidReadings == null ? "scan.first" : "scan.second", 60,
+                cardY + 3 * rowHeight + 64, width, 107, () =>
+                {
+                    float dpi = Screen.dpi;
+                    androidReadings = new[]
+                    {
+                        SystemInfo.operatingSystem, Screen.width + " × " + Screen.height + " px",
+                        dpi > 0 ? "~" + Mathf.RoundToInt(dpi) + " dpi" : "—"
+                    };
+                    Show(Page.BrowserScan);
+                }, true);
+        }
+#endif
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         private void MeasureBrowser()

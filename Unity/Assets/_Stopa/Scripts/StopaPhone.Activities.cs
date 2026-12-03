@@ -293,6 +293,11 @@ namespace Stopa
 
         private void StartActivityAnimation(Action<float> paint, float duration = 1.5f)
         {
+            if (ReducedMotion)
+            {
+                paint(duration);
+                return;
+            }
             activityAnimation = paint;
             animationTime = 0;
             activityDuration = duration;

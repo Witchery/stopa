@@ -89,8 +89,11 @@ namespace Stopa
             }
 
             if (passwordChallenge.Step == PasswordChallengeStep.Result)
+            {
                 RecordScore("2.2", passwordChallenge.Completed ? 100 : passwordChallenge.Level == PasswordLevel.Weak ? 0 : 50);
-            if (passwordChallenge.Completed) CompleteTraining(TrainingTask.Password);
+                if (passwordChallenge.Completed) CompleteTraining(TrainingTask.Password);
+                SaveProgress();
+            }
             Show(Page.Password);
             if (passwordChallenge.Level == PasswordLevel.Weak) PlayPasswordCutscene();
         }
@@ -124,7 +127,7 @@ namespace Stopa
             var sticker = Sticker(stage, strong ? ComicIcon.Shield : ComicIcon.Key, "Password outcome", 304, 78, 264);
             ActivityCaption(stage, "Strength", T(strong ? "lab.password.level.strong" : "lab.password.level.fair"),
                 337, 70, ColorFrom(strong ? 0x9DEBD3u : 0xFFDA9Eu));
-            ActivityCaption(stage, "Advice", T(strong ? "lab.password.tip.strong" : "lab.password.tip.fair"),
+            ActivityCaption(stage, "Advice", T(strong ? "lab.password.tip.strong" : "lab.password.tip.addWords"),
                 453, 102, Color.white);
             AnimatePasswordStrength(stage, sticker, passwordChallenge.Level);
         }
@@ -133,7 +136,15 @@ namespace Stopa
         {
             Sticker(stage, ComicIcon.Trickster, "Trickster", 283, 63, 306);
             ActivityCaption(stage, "Strength", T("lab.password.weak_title"), 355, 82, ColorFrom(0xFFADC5));
-            ActivityCaption(stage, "Advice", T("lab.password.weak_advice"), 435, 116, Color.white);
+            string tip = passwordChallenge.Issue switch
+            {
+                PasswordIssue.Short => "short",
+                PasswordIssue.Common => "common",
+                PasswordIssue.Repeated => "repeated",
+                PasswordIssue.Sequence => "sequence",
+                _ => "addWords"
+            };
+            ActivityCaption(stage, "Advice", T("lab.password.tip." + tip), 435, 116, Color.white);
         }
     }
 }

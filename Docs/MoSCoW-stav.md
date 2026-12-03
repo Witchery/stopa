@@ -1,6 +1,6 @@
 # STOPA · stav MoSCoW v2
 
-Stav k 2. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 11. 2026. **DONE** označuje funkciu doloženú v pracovnej verzii alebo hotový projektový výstup. **ČIASTOČNE** označuje zvyšné kritériá. **OTVORENÉ** označuje položku bez implementácie. **BLOKOVANÉ** označuje chýbajúcu licenciu, oprávnenie alebo inú závislosť.
+Stav k 3. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 11. 2026. **DONE** označuje funkciu doloženú v pracovnej verzii alebo hotový projektový výstup. **ČIASTOČNE** označuje zvyšné kritériá. **OTVORENÉ** označuje položku bez implementácie. **BLOKOVANÉ** označuje chýbajúcu licenciu, oprávnenie alebo inú závislosť.
 
 ## Rýchle výhry
 
@@ -31,30 +31,30 @@ Stav k 2. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 
 | M03 | Must | „Čo o tebe vie každá stránka“, WebGL sken | ČIASTOČNE | Sken číta veľkosť okna, UTC posun a dotyk. Funkcie prehliadača overené. Overenie v zostavenej hre čaká na M02. |
 | M06 | Must | Vetviaci engine scenárov z JSON | **DONE** | `ScenarioDefinition.cs` validuje graf. `m08.json` riadi uzly, voľby a štyri konce existujúceho scenára na oboch zariadeniach. |
 | M14 | Must | Záverečný report „Tvoja STOPA“ a osobný kyberindex | ČIASTOČNE | Päť kategórií, skóre a cielené odporúčania fungujú. ID a pravidlá nových ukazovateľov potrebuje tím porovnať s finálnou tabuľkou kyberindexu. |
-| M20 | Must | Grafika klonov platforiem | **DONE** | Vlastné rozhrania chatu, hlasovky, náhľadu webu a Fotochatu. Štyri ilustrované prípady fungujú na oboch herných zariadeniach. |
+| M20 | Must | Grafika klonov platforiem | **DONE** | Vlastné rozhrania chatu, hlasovky, náhľadu webu a Fotochatu. Šesť ilustrovaných prípadov je dostupných na oboch herných zariadeniach. |
 | M21 | Must | Dokumentácia a odovzdávky | ČIASTOČNE | PDF GDD/ADD/TDD, testovací protokol, krátky opis, trailer a dotazník na tlač. Zostávajú platformové buildy, overenie na čistom účte a školské odovzdanie. |
 | M22 | Must | Cieľové testovanie a dotazník | ČIASTOČNE | Trasa pilotu a anonymný dotazník pripravené. Výsledky cieľovej skupiny vzniknú po hraní v triede. |
 | M07 | Should | Android APK | OTVORENÉ | APK a test na telefóne neboli doložené. |
-| M23 | Should | Android sken bez povolení | OTVORENÉ | Chýba Android implementácia. |
-| S01 | Should | Žiadosti o povolenia ako herná situácia | OTVORENÉ | Chýba hrateľný scenár. |
-| S02 | Should | Fotka prezradí viac | OTVORENÉ | Chýba hrateľný scenár. |
+| M23 | Should | Android sken bez povolení | ČIASTOČNE | Systém, veľkosť herného okna a hustota displeja. Android vetva skompilovaná, zostáva APK a kontrola na zariadení. |
+| S01 | Should | Žiadosti o povolenia ako herná situácia | **DONE** | Hráč porovná fotoaparát alebo kontakty s otvorenou funkciou. Rozhodnutie a dôkaz overené vo Windows náhľade. |
+| S02 | Should | Fotka prezradí viac | **DONE** | Hráč otvorí detaily ukážkovej fotky a rozhodne podľa GPS. Rozhodnutie a dôkaz overené vo Windows náhľade. |
 | S09 | Should | Učiteľský súhrn triedy, offline HTML | **DONE** | [Triedny súhrn](overenie/triedny-suhrn.html) spracuje viac exportov a zobrazí priemery aj počty. Overené s odpojenou sieťou. |
 
 ## Doplnky
 
 | ID | Priorita | Požiadavka | Stav |
 |---|---|---|---|
-| M24 | Should | Simulovaná odpoveď servera | OTVORENÉ |
-| S07 | Should | Rozšírená kontrola hesla | ČIASTOČNE · dĺžka, sekvencie, opakovania a bežné vzory v `SafetyLab.cs` |
-| S11 | Should | Hudba a zvukové efekty | ČIASTOČNE · zvuky kliknutia a notifikácie, bez hudby |
-| S12 | Should | Prístupnosť | ČIASTOČNE · ovládanie klávesnicou a fokus, chýba úplná kontrola na cieľových platformách |
-| S13 | Should | Uloženie postupu | ČIASTOČNE · pretrvá PIN, tréningové fajky, jazyk a zvuk. Rozbehnutá vetva M08 je spoločná pre telefón a notebook počas relácie. |
+| M24 | Should | Simulovaná odpoveď servera | **DONE** · lokálna animovaná žiadosť SK/EN a dve rôzne odpovede. Overené cez telefón a notebook. |
+| S07 | Should | Rozšírená kontrola hesla | **DONE** · po zopakovaní frázy hra rozpozná bežné výrazy, opakovanie a sekvencie v oboch smeroch a ukáže konkrétnu radu. |
+| S11 | Should | Hudba a zvukové efekty | **DONE** · ambientná slučka a samostatné prepínače hudby a efektov. Overené vo Windows náhľade. |
+| S12 | Should | Prístupnosť | ČIASTOČNE · navigácia Tab a Shift+Tab, viditeľný fokus a režim Menej pohybu overené vo Windows náhľade. Zostáva kontrola v prehliadači a na Androide. |
+| S13 | Should | Uloženie postupu | **DONE** · vetvy, fajky, skóre a tréning odkazov prežili reštart Windows hry. Nová hra vymaže postup. |
 | S14 | Should | AI ukážka klonovaného hlasu | OTVORENÉ |
 | C02 | Could | Android, root | OTVORENÉ |
 | C03 | Could | Zastaraný prehliadač | OTVORENÉ |
 | C05 | Could | Scenár ClickFix | OTVORENÉ |
 | C06 | Could | Scenár falošná celebrita / investícia | OTVORENÉ |
-| C08 | Could | Odznaky a achievementy | ČIASTOČNE · emblémy výsledkov M08, bez zbierky achievementov |
+| C08 | Could | Odznaky a achievementy | **DONE** · šesť odznakov s podmienkami a počtom získaných v Tréning → Odznaky. Odznaky vychádzajú z uloženého postupu. |
 | C09 | Could | Report ako obrázok / PDF | OTVORENÉ |
 | C10 | Could | QR kód pre export telemetrie | OTVORENÉ |
 | C11 | Could | Ďalšie klony Discord, Roblox, Minecraft | OTVORENÉ |

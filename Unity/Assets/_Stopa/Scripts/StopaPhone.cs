@@ -23,7 +23,7 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan }
+        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges }
 
         private Dictionary<string, string> sk;
         private Dictionary<string, string> en;
@@ -54,11 +54,14 @@ namespace Stopa
             trainingCompleted = (TrainingTask)PlayerPrefs.GetInt(TrainingSaveKey);
             inEnglish = PlayerPrefs.GetInt("Stopa.English") != 0;
             soundEnabled = PlayerPrefs.GetInt("Stopa.Sound", 1) != 0;
+            musicEnabled = PlayerPrefs.GetInt(MusicPrefKey, soundEnabled ? 1 : 0) != 0;
+            ReducedMotion = PlayerPrefs.GetInt(MotionPrefKey) != 0;
             var story = Resources.Load<TextAsset>("StopaScenarios/m08");
             if (story == null) throw new InvalidOperationException("Missing scenario resource: StopaScenarios/m08");
             m08Scenario = ScenarioDefinition.Parse(story.text);
             run = new M08Run(m08Scenario);
             pin = new PhonePin(PlayerPrefs.GetInt(PinSaveKey) != 0);
+            LoadProgress();
             comicAtlas = Resources.Load<Texture2D>(ComicAtlasResource);
 
             speaker = gameObject.AddComponent<AudioSource>();
@@ -99,6 +102,7 @@ namespace Stopa
             deviceMargin.gameObject.SetActive(false);
             room = GetComponent<StopaRoom>();
             room.Initialize(this, game);
+            InitializeSoundtrack();
             ShowMenu(MenuPage.Title);
         }
 
@@ -138,13 +142,14 @@ namespace Stopa
         {
             ResizePhone();
             ResizeMenu();
+            ReadTabNavigation();
             UpdateActivityAnimation();
             UpdateVoice();
             UpdatePasswordCutscene();
             if (!MenuOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
-                fade.alpha = Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.14f);
+                fade.alpha = ReducedMotion ? 1 : Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.14f);
         }
 
         private void OnDestroy()
@@ -179,7 +184,7 @@ namespace Stopa
             pageRoot = Child(display, page.ToString());
             Stretch(pageRoot);
             fade = pageRoot.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = 0;
+            fade.alpha = ReducedMotion ? 1 : 0;
             openedAt = Time.unscaledTime;
             firstButton = null;
             if (laptopMode)
@@ -200,7 +205,7 @@ namespace Stopa
 
         private void ShowPhonePage(Page page)
         {
-            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan;
+            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges;
             Fill(pageRoot, "Paper", casebook || page == Page.Home ? Night : Paper);
             if (page == Page.Home)
             {
@@ -233,6 +238,9 @@ namespace Stopa
                 case Page.Case: DrawCase(); break;
                 case Page.Report: DrawReport(); break;
                 case Page.BrowserScan: DrawBrowserScan(); break;
+                case Page.ServerDemo: DrawServerDemo(); break;
+                case Page.RoomTasks: DrawRoomTasks(); break;
+                case Page.Badges: DrawBadges(); break;
             }
 
             Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
@@ -258,6 +266,7 @@ namespace Stopa
         {
             run = new M08Run(m08Scenario);
             outcomeBeatIndex = 0;
+            SaveProgress();
             Show(Page.Home);
         }
 
@@ -274,6 +283,7 @@ namespace Stopa
                 outcomeBeatIndex = 0;
                 RecordScore("2.1", run.Ending == M08Ending.Compromised ? 0 : run.Ending == M08Ending.Protected ? 75 : 100);
             }
+            SaveProgress();
             if (soundEnabled && (choice == M08Choice.Verify || run.Step == M08Step.Result))
                 speaker.PlayOneShot(notification);
             OpenChat();
@@ -379,8 +389,8 @@ namespace Stopa
             Section(pageRoot, T("ui.language"), 390);
             ButtonAt(pageRoot, "Slovenčina", 60, 480, 414, 140, () => SetLanguage(false), !inEnglish, literal: true);
             ButtonAt(pageRoot, "English", 518, 480, 414, 140, () => SetLanguage(true), inEnglish, literal: true);
-            Section(pageRoot, T("ui.sound"), 740);
-            ButtonAt(pageRoot, soundEnabled ? "ui.sound.on" : "ui.sound.off", 60, 830, 872, 140, ToggleSound);
+            Section(pageRoot, T("prefs.gameplay"), 718);
+            DevicePreferences(60, 815, 872, 131, 151);
         }
 
         private void SetLanguage(bool englishSelected)
@@ -397,17 +407,5 @@ namespace Stopa
             PlayerPrefs.Save();
         }
 
-        private void ToggleSound()
-        {
-            SaveSound();
-            Show(Page.Settings);
-        }
-
-        private void SaveSound()
-        {
-            soundEnabled = !soundEnabled;
-            PlayerPrefs.SetInt("Stopa.Sound", soundEnabled ? 1 : 0);
-            PlayerPrefs.Save();
-        }
     }
 }

@@ -104,7 +104,7 @@ namespace Stopa
 
         private void PaintCutscene(float time)
         {
-            passwordCutscene.PaintFrame(time);
+            passwordCutscene.PaintFrame(time, ReducedMotion);
             bool revealed = time >= PasswordCutscene.RevealAt;
             cutsceneLog.gameObject.SetActive(!revealed);
             int typed = PasswordCutscene.TypedCharacters(time, TerminalAnimation.Length);

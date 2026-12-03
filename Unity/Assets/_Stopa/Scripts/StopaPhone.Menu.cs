@@ -57,7 +57,7 @@ namespace Stopa
             {
                 if (keyArt == null) keyArt = Resources.Load<Texture2D>("StopaUI/stopa-title-art");
                 menuBackdropArt = CoverArt(menuRoot, 1, keyArt);
-                if (menuBackdropArt != null)
+                if (menuBackdropArt != null && !ReducedMotion)
                 {
                     var rain = Child(menuRoot, "Rain on the window");
                     rain.anchorMin = new Vector2(.51f, .28f);
@@ -127,22 +127,24 @@ namespace Stopa
 
         private void BuildMenuSettings()
         {
-            TitleMark(52, 58, 57);
-            Label(menuLayout, "Title", T("ui.settings"), 52, 124, 596, 114, 76, Cream, true);
-            Rule(menuLayout, "Settings divider", 52, 253, 596, 2, Seam);
-            Label(menuLayout, "Language", T("ui.language"), 52, 270, 596, 48, 30, Mist);
-            MenuAction("Slovenčina", 52, 332, 290, null, () => SelectMenuLanguage(false), !inEnglish, true);
-            MenuAction("English", 359, 332, 289, null, () => SelectMenuLanguage(true), inEnglish, true);
-            MenuAction(soundEnabled ? "menu.sound.on" : "menu.sound.off", 52, 437, 596,
-                soundEnabled ? Mark.Sound : Mark.Mute, () =>
-            {
-                SaveSound();
-                ShowMenu(MenuPage.Settings);
-            });
+            TitleMark(52, 30, 48);
+            Label(menuLayout, "Title", T("ui.settings"), 52, 82, 596, 100, 74, Cream, true);
+            Rule(menuLayout, "Settings divider", 52, 195, 596, 2, Seam);
+            Label(menuLayout, "Language", T("ui.language"), 52, 203, 596, 43, 30, Mist);
+            MenuAction("Slovenčina", 52, 254, 290, null, () => SelectMenuLanguage(false), !inEnglish, true);
+            MenuAction("English", 359, 254, 289, null, () => SelectMenuLanguage(true), inEnglish, true);
+            MenuAction(PreferenceLabel(Preference.Music), 52, 351, 596,
+                musicEnabled ? Mark.Sound : Mark.Mute, () => ChangePreference(Preference.Music));
+            MenuAction(PreferenceLabel(Preference.Effects), 52, 439, 596,
+                soundEnabled ? Mark.Sound : Mark.Mute, () => ChangePreference(Preference.Effects));
+            MenuAction(PreferenceLabel(Preference.Motion), 52, 527, 596, Mark.Rotate,
+                () => ChangePreference(Preference.Motion));
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            MenuAction("room.menu", 52, 532, 596, Mark.Window, StopaRoom.ToggleFullScreen);
+            MenuAction("room.menu", 52, 615, 596, Mark.Window, StopaRoom.ToggleFullScreen);
+            MenuAction("ui.back", 52, 703, 596, Mark.Back, () => ShowMenu(menuReturn));
+#else
+            MenuAction("ui.back", 52, 615, 596, Mark.Back, () => ShowMenu(menuReturn));
 #endif
-            MenuAction("ui.back", 52, 641, 596, Mark.Back, () => ShowMenu(menuReturn));
         }
 
         private void TitleMark(int x, int y, int size)
@@ -175,6 +177,7 @@ namespace Stopa
         private void BeginOrResume()
         {
             started = true;
+            SaveProgress();
             CloseMenu();
         }
 
@@ -183,6 +186,7 @@ namespace Stopa
             ResetPasswordChallenge();
             PlayerPrefs.DeleteKey(PinSaveKey);
             PlayerPrefs.DeleteKey(TrainingSaveKey);
+            PlayerPrefs.DeleteKey(ProgressSaveKey);
             PlayerPrefs.Save();
             SceneManager.LoadScene(gameObject.scene.buildIndex);
         }
@@ -228,12 +232,12 @@ namespace Stopa
             float scale = Mathf.Min(bounds.x / 780f, bounds.y / 925f);
             if (scale <= 0) return;
             bool title = menuPage == MenuPage.Title || (menuPage == MenuPage.Settings && menuReturn == MenuPage.Title);
-            float entry = Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - menuOpenedAt) / .42f));
+            float entry = ReducedMotion ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - menuOpenedAt) / .42f));
             menuAppearance.alpha = Mathf.Lerp(.28f, 1, entry);
             float offset = title && bounds.x > bounds.y ? bounds.x * .09f : (bounds.x - 700 * scale) * .5f;
             menuLayout.anchoredPosition = new Vector2(offset, (entry - 1) * 22 * scale);
             menuLayout.localScale = Vector3.one * scale;
-            if (menuBackdropArt != null)
+            if (menuBackdropArt != null && !ReducedMotion)
             {
                 var mouse = Mouse.current;
                 Vector2 target = mouse != null && Application.isFocused

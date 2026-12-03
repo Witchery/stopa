@@ -18,7 +18,7 @@ namespace Stopa
         private enum Target
         {
             Phone, Laptop, Window, Curtains, Lamp, Bed, WalkEntrance, WalkDesk, WalkWindow, WalkBed, Door,
-            Wardrobe, WalkWardrobe
+            Wardrobe, WalkWardrobe, WardrobeEnvelope, WardrobePhoto
         }
         private enum Mode { Room, Approaching, Device, Returning, Sleeping, Walking }
         private readonly Dictionary<Collider, Target> interactive = new();
@@ -134,8 +134,8 @@ namespace Stopa
                     lookAt = V(2.30f, 1.09f, 1.48f);
                     break;
                 case Target.WalkWardrobe:
-                    position = V(1.30f, 1.55f, -1.72f);
-                    lookAt = V(3.45f, 1.29f, -1.56f);
+                    position = V(1.68f, 1.53f, -1.70f);
+                    lookAt = V(3.41f, 1.20f, -1.56f);
                     break;
                 default:
                     position = V(0.1f, 1.66f, -2.83f);
@@ -226,6 +226,7 @@ namespace Stopa
 
         private void WalkTo(Target destination)
         {
+            CloseWardrobeClue();
             if (station != destination)
                 stationHistory.Push((station, lookOffset));
             station = destination;
@@ -236,6 +237,7 @@ namespace Stopa
         private void WalkBack()
         {
             if (mode != Mode.Room || stationHistory.Count == 0) return;
+            CloseWardrobeClue();
             (station, lookOffset) = stationHistory.Pop();
             phone.PlayRoomSound();
             Begin(Mode.Walking, RoomPose());
@@ -243,7 +245,7 @@ namespace Stopa
 
         private void UpdateTravel()
         {
-            float t = Mathf.Clamp01((Time.unscaledTime - transitionStart) / 0.66f);
+            float t = phone.ReducedMotion ? 1 : Mathf.Clamp01((Time.unscaledTime - transitionStart) / 0.66f);
             float progress = t * t * (3f - 2f * t);
             view.transform.SetPositionAndRotation(Vector3.Lerp(from.Position, to.Position, progress),
                 Quaternion.Slerp(from.Rotation, to.Rotation, progress));
@@ -289,6 +291,7 @@ namespace Stopa
             {
                 case Target.Phone:
                 case Target.Laptop:
+                    CloseWardrobeClue();
                     focused = target;
                     Begin(Mode.Approaching, DevicePose(target));
                     break;
@@ -298,6 +301,7 @@ namespace Stopa
                     break;
                 case Target.Curtains:
                     curtainsClosed = !curtainsClosed;
+                    phone.SetCurtainProgress(curtainsClosed);
                     Status(curtainsClosed ? "room.curtains.closed" : "room.curtains.open");
                     break;
                 case Target.Lamp:
@@ -305,6 +309,7 @@ namespace Stopa
                     Status(lampOn ? "room.lamp.on" : "room.lamp.off");
                     break;
                 case Target.Bed:
+                    CloseWardrobeClue();
                     mode = Mode.Sleeping;
                     SyncHud();
                     break;
@@ -314,7 +319,13 @@ namespace Stopa
                     break;
                 case Target.Wardrobe:
                     wardrobeOpen = !wardrobeOpen;
+                    if (!wardrobeOpen) CloseWardrobeClue();
+                    SyncWardrobeClues();
                     Status(wardrobeOpen ? "room.wardrobe.open" : "room.wardrobe.closed");
+                    break;
+                case Target.WardrobeEnvelope:
+                case Target.WardrobePhoto:
+                    if (wardrobeOpen) InspectWardrobeClue(target);
                     break;
                 case Target.WalkEntrance:
                 case Target.WalkDesk:
@@ -329,6 +340,7 @@ namespace Stopa
         private void ReturnToRoom()
         {
             if (mode != Mode.Device) return;
+            callPreviewReady = false;
             ClosePhoneInspection();
             phone.CloseDevice();
             Begin(Mode.Returning, RoomPose());
@@ -343,7 +355,7 @@ namespace Stopa
 
         private void AnimateRoom()
         {
-            float frame = 1f - Mathf.Exp(-7f * Time.unscaledDeltaTime);
+            float frame = phone.ReducedMotion ? 1 : 1f - Mathf.Exp(-7f * Time.unscaledDeltaTime);
             windowPivot.localRotation = Quaternion.Slerp(windowPivot.localRotation,
                 Quaternion.Euler(0, windowOpen ? 54 : -9, 0), frame);
             rightWindowPivot.localRotation = Quaternion.Slerp(rightWindowPivot.localRotation,
@@ -353,9 +365,9 @@ namespace Stopa
                     doorAtRest * Quaternion.Euler(0, doorOpen ? -75 : 0, 0), frame);
             AnimateWardrobe(frame);
             curtainLeft.localScale = Vector3.Lerp(curtainLeft.localScale,
-                new Vector3(curtainsClosed ? 1.13f : 0.43f, 1, 1), frame);
+                new Vector3(curtainsClosed ? 1.23f : 0.43f, 1, 1), frame);
             curtainRight.localScale = Vector3.Lerp(curtainRight.localScale,
-                new Vector3(curtainsClosed ? 1.13f : 0.43f, 1, 1), frame);
+                new Vector3(curtainsClosed ? 1.23f : 0.43f, 1, 1), frame);
             deskLight.intensity = Mathf.Lerp(deskLight.intensity, lampOn ? 3.25f : 0, frame);
             windowFill.intensity = Mathf.Lerp(windowFill.intensity, curtainsClosed ? 0.16f : 3.5f, frame);
             keyLight.intensity = Mathf.Lerp(keyLight.intensity, curtainsClosed ? 0.65f : 1.12f, frame);
@@ -410,6 +422,11 @@ namespace Stopa
             foreach (Material material in interiorFinishes)
                 if (material != null) Destroy(material);
             foreach (Mesh mesh in curtainsMeshes) if (mesh != null) Destroy(mesh);
+            if (camPreview != null)
+            {
+                camPreview.Release();
+                Destroy(camPreview);
+            }
             if (geometry != null) Destroy(geometry.gameObject);
         }
     }

@@ -135,7 +135,8 @@ namespace Stopa
             linen.SetFloat("_Cull", 0);
             AddCurtainCloth(curtainLeft, linen, 1);
             AddCurtainCloth(curtainRight, linen, -1);
-            curtainLeft.localScale = curtainRight.localScale = V(0.43f, 1, 1);
+            curtainsClosed = phone.SavedCurtainsClosed;
+            curtainLeft.localScale = curtainRight.localScale = V(curtainsClosed ? 1.23f : 0.43f, 1, 1);
             Clickable(Target.Curtains, V(0.57f, 0, 0), V(1.15f, 1.73f, 0.16f), curtainLeft);
             Clickable(Target.Curtains, V(-0.57f, 0, 0), V(1.15f, 1.73f, 0.16f), curtainRight);
         }
@@ -195,7 +196,12 @@ namespace Stopa
         {
             var wardrobe = AddImportedModel("wardrobe", "Wardrobe", V(3.69f, 0.045f, -1.56f),
                 -90, 0.85f, 1.63f, personal: true);
-            if (wardrobe == null) return;
+            if (wardrobe == null)
+            {
+                BuildFallbackWardrobe();
+                BuildWardrobeClues(3.24f, -1.56f);
+                return;
+            }
 
             foreach (Transform hinge in wardrobe.GetComponentsInChildren<Transform>())
             {
@@ -208,6 +214,11 @@ namespace Stopa
                 float angle = center.x > 0 ? -78f : 78f;
                 wardrobeDoors.Add((hinge, hinge.localRotation, angle));
                 Clickable(Target.Wardrobe, center, V(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) + V(0.04f, 0.04f, 0.07f), hinge);
+            }
+            if (wardrobeDoors.Count > 0)
+            {
+                var bounds = ModelBounds(wardrobe.transform);
+                BuildWardrobeClues(bounds.min.x + .05f, bounds.center.z);
             }
         }
 

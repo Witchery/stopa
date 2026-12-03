@@ -1,6 +1,6 @@
 # GDD – Game Design Document: STOPA
 
-**Pracovná verzia** · **2. 12. 2026** · **Tím STOPA**
+**Pracovná verzia** · **3. 12. 2026** · **Tím STOPA**
 
 ## 1. Zmysel a filozofia hry
 Žiak skúša rozhodnutia v simulovanom telefóne a notebooku. Pri podozrivej správe sa učí spomaliť, preveriť zdroj a chrániť účet aj súkromné údaje. Dôsledok vidí priamo v príbehu a môže skúsiť inú voľbu.
@@ -46,10 +46,14 @@ M15 – Karty ochrany: každá karta ukáže ilustráciu, situáciu a dve voľby
 | M10 Zmena čísla | Prehrá hlasovku, porovná informácie z pôvodného a nového čísla a rozhodne, či kontakt uloží. |
 | M11 Stretnutie po škole | Preverí odpoveď profilu podľa miesta z posledného stretnutia a rozhodne, či sa dohodne. |
 | M12 Oznam zo školy | Porovná príspevok s aktuálnym oznamom školy a rozhodne, či ho prepošle. |
+| S01 Appka žiada prístup | Porovná požadované povolenie s otvorenou funkciou. Fotoaparát má zmysel pri skenovaní vstupenky, kontakty pri čítaní rozpisu odmietne. |
+| S02 Fotka prezradí viac | Otvorí detaily ukážkovej fotky. Podľa GPS stopy zdieľa pôvodnú verziu alebo pripraví kópiu bez polohy. |
 
-Prvé štyri prípady v hre tvoria dve pravé správy a dva podvody. Rozloženie sa vyberie pri prvom otvorení prípadu. Po rozhodnutí hráč označí, čo zistil pri overení. Chybný verdikt dá 0 bodov. Správny bez nájdeného a zvoleného dôkazu dá 30 bodov. Správny s dôkazom dá 100 bodov a fajku pri prípade. Ďalšia správa v tom istom prípade zmení variant.
+Šesť prípadov začína s tromi legitímnymi a tromi rizikovými situáciami. Rozloženie sa vyberie pri prvom otvorení prípadu. Po rozhodnutí hráč označí, čo zistil pri overení. Chybný verdikt dá 0 bodov. Správny bez nájdeného a zvoleného dôkazu dá 30 bodov. Správny s dôkazom dá 100 bodov a fajku pri prípade. Ďalšia správa v tom istom prípade zmení variant.
 
 Sken prehliadača ukazuje veľkosť okna, časový posun a dotyk. Žiak zmení veľkosť okna alebo priblíženie a porovná nové meranie s prvým.
+
+V lokálnej simulácii servera hráč zmení jazyk žiadosti z SK na EN a porovná odpovede. Androidová obrazovka po kliknutí ukáže verziu systému, herné rozlíšenie a približnú hustotu displeja.
 
 ## 6. Príbeh a dejová línia
 Hráč je spolužiak Dominika a Kiky. Neznáme profily, preposlaná hlasovka a falošný školský oznam tvoria krátke samostatné príbehy.
@@ -57,11 +61,20 @@ Hráč je spolužiak Dominika a Kiky. Neznáme profily, preposlaná hlasovka a f
 ## 7. Herné prostredie a lokácie
 Izba, telefón a notebook. Izba je bezpečný priestor medzi prípadmi. Správy, webový náhľad, hlasovka a oznamy sú simulované v obrazovkách zariadení.
 
+- **Klubová obálka.** V skrini je obálka s tromi symbolmi. Hráč si zapamätá poradie a zadá ho v **Tréning → Úlohy v izbe**.
+- **Pred videohovorom.** Skúšobná fotka v skrini upozorní na výhľad z okna. Hráč skontroluje záber izby, zatiahne závesy a spustí simulovaný hovor. Záber vykresľuje hra z 3D izby.
+
 ## 8. Ovládanie a UI tok
 Hlavné menu → izba → telefón alebo notebook → appka → prípad → výsledok. Výsledok umožní zopakovanie alebo návrat do zoznamu. Hráč sa z appiek vráti do izby aj bez dokončenia prípadu.
 
+V **Tréning → Odznaky** je šesť odmien za overovanie prípadov a splnené úlohy. Tab a Shift+Tab presúvajú fokus v aktívnej obrazovke. Nastavenia obsahujú samostatnú hudbu, efekty a režim Menej pohybu.
+
+Po potvrdení slabého tréningového hesla sa automaticky prehrá scéna s hackerom. V režime Menej pohybu má dva pevné zábery a búrka v scéne nebliká.
+
 ## 9. Telemetria a súkromie
 Kyberindex zobrazuje päť kategórií a pracuje s priemerom vyhodnotených kategórií. Kategória zariadenia je bez známky. Lokálny export obsahuje iba ID vyhodnotených ukazovateľov kategórií 2 až 5 a body. Učiteľ vie spojiť ručne odovzdané súbory v offline HTML.
+
+Hra priebežne ukladá vetvy prípadov, fajky, body a tréning odkazov na zariadení. Pokračovanie je dostupné zo štartovacieho menu. Nová hra obnoví úvodné situácie.
 
 ## 10. Rozsah (MoSCoW)
 [Stav požiadaviek z MoSCoW v2](MoSCoW-stav.md)

@@ -246,7 +246,7 @@ namespace Stopa
             for (int i = 0; i < navigationGlows.Count; i++)
             {
                 var marker = navigationGlows[i];
-                float wave = Mathf.Sin(Time.unscaledTime * 3.5f + i * 1.45f);
+                float wave = phone.ReducedMotion ? 0 : Mathf.Sin(Time.unscaledTime * 3.5f + i * 1.45f);
                 marker.glow.position = marker.origin + V(0, wave * 0.055f, 0);
                 marker.glow.rotation = view.transform.rotation;
                 marker.glow.GetChild(0).localScale = Vector3.one * (0.35f + wave * 0.062f);

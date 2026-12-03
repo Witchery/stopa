@@ -57,8 +57,8 @@ namespace Stopa
             var desktop = pageRoot;
             laptopWindow = Box(desktop, "App window", 147, 53, 1484, 850);
             Panel(laptopWindow, "Window shadow", 10, 16, 1484, 850, new Color(.012f, .025f, .034f, .69f));
-            bool casebook = LaptopApp(page) == Page.Cases;
-            var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, casebook ? Night : Paper);
+            bool darkWindow = LaptopApp(page) == Page.Cases || page is Page.RoomTasks or Page.Badges;
+            var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, darkWindow ? Night : Paper);
             surface.raycastTarget = true;
             Panel(laptopWindow, "Title bar", 0, 0, 1484, 67, Night);
             Rule(laptopWindow, "Window frame", 24, 64, 1436, 2, Seam);
@@ -90,6 +90,9 @@ namespace Stopa
                 case Page.Case: DrawCase(); break;
                 case Page.Report: DrawReport(); break;
                 case Page.BrowserScan: DrawBrowserScan(); break;
+                case Page.ServerDemo: DrawServerDemo(); break;
+                case Page.RoomTasks: DrawRoomTasks(); break;
+                case Page.Badges: DrawBadges(); break;
             }
             pageRoot = desktop;
         }
@@ -185,8 +188,8 @@ namespace Stopa
         {
             Page.Chat or Page.Result or Page.Card or Page.Pin => Page.Chat,
             Page.Messages or Page.Verification => Page.Messages,
-            Page.Lab or Page.Links or Page.Password or Page.Guide => Page.Lab,
-            Page.Cases or Page.Case or Page.Report or Page.BrowserScan => Page.Cases,
+            Page.Lab or Page.Links or Page.Password or Page.Guide or Page.RoomTasks or Page.Badges => Page.Lab,
+            Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo => Page.Cases,
             _ => Page.Settings
         };
 
@@ -348,8 +351,8 @@ namespace Stopa
             Label(pageRoot, "Language", T("ui.language"), MainX, 227, 870, 78, 47, Ink, true);
             ButtonAt(pageRoot, "Slovenčina", MainX, 344, 412, 113, () => SetLanguage(false), !inEnglish, literal: true);
             ButtonAt(pageRoot, "English", MainX + 455, 344, 412, 113, () => SetLanguage(true), inEnglish, literal: true);
-            Label(pageRoot, "Sound", T("ui.sound"), MainX, 516, 870, 78, 47, Ink, true);
-            ButtonAt(pageRoot, soundEnabled ? "ui.sound.on" : "ui.sound.off", MainX, 625, 420, 116, ToggleSound);
+            Label(pageRoot, "Gameplay", T("prefs.gameplay"), MainX, 499, 870, 70, 47, Ink, true);
+            DevicePreferences(MainX, 593, 867, 92, 102);
         }
     }
 }

@@ -81,10 +81,30 @@ namespace Stopa
             cameraData.SetRenderer(1);
             cameraData.renderShadows = false;
             cameraData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
-            PaintFrame(0);
+            PaintFrame(0, false);
         }
 
-        internal void PaintFrame(float time)
+        internal void PaintFrame(float time, bool reducedMotion)
+        {
+            // Hold the opening shot and cut to a stationary monitor close-up at the reveal.
+            float cameraTime = time;
+            if (reducedMotion)
+                cameraTime = time < RevealAt ? .82f : MonitorAt + .65f;
+            FrameCamera(cameraTime);
+
+            // Two diffuse lightning pulses illuminate the set. No full-frame white flash.
+            float flash = reducedMotion ? 0f : Pulse(time, 1.37f, .36f) * 2.2f + Pulse(time, 4.75f, .44f) * 1.6f;
+            stormLight.intensity = 1.85f + flash;
+            lightning.enabled = flash > .18f;
+            lightning.widthMultiplier = flash * .004f;
+            screenLight.color = Color.Lerp(Tone(0x78FCD7), Tone(0xFF7A98), Mathf.InverseLerp(RevealAt, RevealAt + .35f, time));
+            if (hacker == null)
+                hood.localRotation = Quaternion.Euler(8 + Mathf.Sin(time * 2.6f) * 1.9f, 6, Mathf.Sin(time * 1.4f) * 2);
+            AnimateTyping(time);
+            AnimateRain(reducedMotion ? 0 : time);
+        }
+
+        private void FrameCamera(float time)
         {
             float shotTime;
             Vector3 position;
@@ -114,17 +134,6 @@ namespace Stopa
             camera.transform.localPosition = position;
             camera.transform.localRotation = Quaternion.LookRotation(focus - position);
             camera.fieldOfView = fieldOfView;
-
-            // Two diffuse lightning pulses illuminate the set. No full-frame white flash.
-            float flash = Pulse(time, 1.37f, .36f) * 2.2f + Pulse(time, 4.75f, .44f) * 1.6f;
-            stormLight.intensity = 1.85f + flash;
-            lightning.enabled = flash > .18f;
-            lightning.widthMultiplier = flash * .004f;
-            screenLight.color = Color.Lerp(Tone(0x78FCD7), Tone(0xFF7A98), Mathf.InverseLerp(RevealAt, RevealAt + .35f, time));
-            if (hacker == null)
-                hood.localRotation = Quaternion.Euler(8 + Mathf.Sin(time * 2.6f) * 1.9f, 6, Mathf.Sin(time * 1.4f) * 2);
-            AnimateTyping(time);
-            AnimateRain(time);
         }
 
         private static float Pulse(float value, float center, float radius)

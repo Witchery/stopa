@@ -10,6 +10,7 @@ namespace Stopa
         private readonly Dictionary<string, ScenarioNode> nodes;
         internal string Start { get; }
         internal ScenarioNode this[string id] => nodes[id];
+        internal bool Contains(string id) => id != null && nodes.ContainsKey(id);
 
         private ScenarioDefinition(string start, Dictionary<string, ScenarioNode> nodes)
         {
@@ -116,6 +117,27 @@ namespace Stopa
         }
 
         internal bool HasVisited(string id) => visited.Contains(id);
+
+        internal JObject Snapshot() => new JObject { ["node"] = current, ["visited"] = new JArray(visited) };
+
+        internal bool Restore(JToken snapshot)
+        {
+            if (!(snapshot is JObject data) || data["node"]?.Type != JTokenType.String ||
+                !(data["visited"] is JArray history)) return false;
+            string node = (string)data["node"];
+            if (!graph.Contains(node)) return false;
+            var restored = new HashSet<string>();
+            foreach (var item in history)
+            {
+                if (item.Type != JTokenType.String || !graph.Contains((string)item)) return false;
+                restored.Add((string)item);
+            }
+            if (!restored.Contains(node) || !restored.Contains(graph.Start)) return false;
+            current = node;
+            visited.Clear();
+            visited.UnionWith(restored);
+            return true;
+        }
 
         internal bool Choose(string choice)
         {

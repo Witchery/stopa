@@ -11,6 +11,7 @@ namespace Stopa
 
         internal PasswordChallengeStep Step { get; private set; }
         internal PasswordLevel Level { get; private set; }
+        internal PasswordIssue Issue { get; private set; }
         internal string DemoPassword { get; private set; } = "";
         internal bool Completed => Level == PasswordLevel.Strong;
 
@@ -26,7 +27,8 @@ namespace Stopa
             }
 
             if (!string.Equals(draft, input, StringComparison.Ordinal)) return PasswordSubmission.Different;
-            Level = SafetyLab.AssessPassword(draft);
+            Level = SafetyLab.AssessPassword(draft, out var issue);
+            Issue = issue;
             DemoPassword = Level == PasswordLevel.Weak ? draft : "";
             draft = "";
             Step = PasswordChallengeStep.Result;
@@ -38,6 +40,7 @@ namespace Stopa
             draft = DemoPassword = "";
             Step = PasswordChallengeStep.Create;
             Level = PasswordLevel.Empty;
+            Issue = PasswordIssue.None;
         }
     }
 }

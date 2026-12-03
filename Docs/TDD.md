@@ -1,6 +1,6 @@
 # TDD – Technical Design Document: STOPA
 
-**Pracovná verzia** · **2. 12. 2026** · **Tím STOPA**
+**Pracovná verzia** · **3. 12. 2026** · **Tím STOPA**
 
 ## 1. Vývojové prostredie
 - Unity 6.3 LTS · 6000.3.29f1.
@@ -21,7 +21,15 @@
 
 Scenáre sú v `Assets/_Stopa/Resources/StopaScenarios/`. Súbor `m08.json` obsahuje ID počiatočného uzla `start` a zoznam `nodes`. Uzol má `id`, typ obrazovky `view` a buď mapu `choices` (ID voľby → ID cieľového uzla), alebo `ending` (ID výsledku).
 
-`ScenarioDefinition` kontroluje štruktúru, jedinečné ID, ciele volieb a dosiahnuteľnosť. `ScenarioRun` uchováva aktuálny a navštívené uzly. `M08Run` mapuje ich ID na obrazovky, akcie a výsledky na telefóne a notebooku. M09 až M12 používajú rovnaký engine a načítavajú sa z `Resources/StopaCases/`. Obe zariadenia zdieľajú rozohrané situácie.
+`ScenarioDefinition` kontroluje štruktúru, jedinečné ID, ciele volieb a dosiahnuteľnosť. `ScenarioRun` uchováva aktuálny a navštívené uzly. `M08Run` mapuje ich ID na obrazovky, akcie a výsledky na telefóne a notebooku. M09 až M12, S01 a S02 používajú rovnaký engine a načítavajú sa z `Resources/StopaCases/`. Obe zariadenia zdieľajú rozohrané situácie.
+
+### Uloženie postupu (S13)
+
+`Stopa.Progress.v1` v `PlayerPrefs` obsahuje uzly scenárov, varianty, fajky, skóre a rozrobenú Lupu na odkaz. Pri načítaní hra kontroluje ID uzlov a rozsahy skóre. Tréningové frázy, údaje zo skenu a ukážkové súradnice sa do uloženia postupu nezapisujú.
+
+Stav izby uchováva zatiahnutie závesov a prezretie dvoch predmetov v skrini. Dokončenie oboch úloh sa zapisuje medzi úlohy tréningu. Simulovaný hovor používa kameru v scéne a textúru s náhľadom okna z 3D izby.
+
+Hra odvodzuje stav odznakov z fajok prípadov a dokončených tréningov. Nastavenia `Stopa.Music`, `Stopa.Sound` a `Stopa.ReducedMotion` sú samostatné hodnoty v `PlayerPrefs` a pretrvajú aj po novej hre.
 
 ## 4. Použité balíčky a knižnice
 | Balíček | Verzia | Na čo |
@@ -42,6 +50,8 @@ Export JSON `stopa-class-v1` nesie objekt `indicators`. Kľúč je ID ukazovate�
 | 2.2 | Hra s heslom, sila zopakovanej frázy |
 | 2.3 | Hlasovka, výsledok scenára M10 |
 | 3.1 | Rozhodnutie o stretnutí s overeným alebo falošným profilom |
+| 3.2 | Rozhodnutie podľa povolenia a otvorenej funkcie S01 |
+| 3.3 | Rozhodnutie podľa polohy v detailoch fotky S02 |
 | 4.1 | Falošné prihlásenie, výsledok scenára M09 |
 | 4.2 | Podiel správnych odpovedí v Lupe na odkaz |
 | 5.1 | Preverenie AI profilu M11 |
@@ -51,7 +61,7 @@ Skóre kategórie je priemer vyhodnotených ukazovateľov. Index je priemer vyho
 
 ## 7. Optimalizácia
 
-Štyri ilustrácie používajú jednu textúru. Scenár sa načíta pri prvom otvorení prípadu. Hlasovky sa načítavajú až pri prehratí. Pauza a minimalizácia zastavia prehrávanie.
+Šesť ilustrácií používa dve spoločné textúry. Scenár sa načíta pri prvom otvorení prípadu alebo obnovení jeho uloženého stavu. Hlasovky sa načítavajú až pri prehratí. Pauza a minimalizácia zastavia prehrávanie.
 
 ## 8. Build a nasadenie
 1. V Editore spustiť **STOPA → Build WebGL**. Výstup je predvolene `Builds/WebGL`. V dávkovom režime použiť `-buildTarget WebGL -executeMethod Stopa.Editor.StopaWebBuild.Build`.

@@ -64,3 +64,7 @@ Výhľad na nočnú búrku v tréningu hesiel `password-storm.jpg` je vytvorený
 Atlas `case-art.png` obsahuje štyri ilustrácie vytvorené cez OpenAI ImageGen pre STOPU. Zadanie je v zázname AI-017. Hlasovky M10 sú syntetické nahrávky vlastného scenára vytvorené z hlasov Microsoft Filip a Microsoft Zira. Titulky sú súčasťou lokalizácie hry.
 
 Titulné pozadie `stopa-title-art.jpg` je vytvorené cez OpenAI ImageGen pre STOPU. Pokyn a použitie sú v zázname AI-018.
+
+Atlas `privacy-art.jpg` obsahuje dve ilustrácie vytvorené cez OpenAI ImageGen pre prípady S01 a S02. Zadanie je v zázname AI-019.
+
+`stopa-night-loop.ogg` je hudobná slučka syntetizovaná pre STOPU z pôvodnej melódie a vrstiev elektronických tónov. Záznam AI-021.
