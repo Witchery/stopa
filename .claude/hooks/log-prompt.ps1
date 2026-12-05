@@ -1,4 +1,4 @@
-# STOPA – zapíše každý prompt z Claude Code do Docs/ai-prompty/RRRR-MM-DD-claude-code.md
+﻿# STOPA – zapíše každý prompt z Claude Code do Docs/ai-prompty/RRRR-MM-DD-claude-code.md
 # Spúšťa ho hook UserPromptSubmit v .claude/settings.json. Nič nevypisuje, aby neovplyvnil prompt.
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
