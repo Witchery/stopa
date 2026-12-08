@@ -67,7 +67,9 @@ namespace Stopa
             inspectionPitch = Mathf.Clamp(inspectionPitch + drag.y * 0.5f, -56, 56);
         }
 
-        private void FlipPhone()
+        internal bool CanInspectPhone => phoneInspection != null;
+
+        internal void FlipPhone()
         {
             if (phoneInspection == null || mode != Mode.Device || focused != Target.Phone) return;
             bool showInspection = !phoneInspection.gameObject.activeSelf;

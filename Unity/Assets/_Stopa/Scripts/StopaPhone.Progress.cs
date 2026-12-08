@@ -20,6 +20,12 @@ namespace Stopa
                 ["started"] = started,
                 ["chat"] = run.Snapshot(),
                 ["mixed"] = caseMixReady,
+                ["rulesSeen"] = rulesSeen,
+                ["pinLesson"] = pinLessonPending,
+                ["storyCardsCompleted"] = storyCardsCompleted,
+                ["leaks"] = new JArray(leaks),
+                ["nikoLeaks"] = new JArray(nikoLeaks),
+                ["newMessages"] = new JArray(newMessages),
                 ["trusted"] = new JArray(trustedCases),
                 ["evidenceFirst"] = new JArray(evidenceFirst),
                 ["solved"] = new JArray(solvedCases),
@@ -56,6 +62,12 @@ namespace Stopa
                 return;
             }
             started = Flag(progress["started"]);
+            rulesSeen = Flag(progress["rulesSeen"]);
+            pinLessonPending = Flag(progress["pinLesson"]);
+            foreach (var entry in DossierEntries)
+                if (Includes(progress["leaks"], entry.id)) leaks.Add(entry.id);
+            foreach (var field in NikoFields)
+                if (Includes(progress["nikoLeaks"], field)) nikoLeaks.Add(field);
             if (progress["room"] is JObject roomProgress)
             {
                 SavedCurtainsClosed = Flag(roomProgress["curtains"]);
@@ -63,24 +75,32 @@ namespace Stopa
                 wardrobePhotoRead = Flag(roomProgress["photo"]);
             }
             run.Restore(progress["chat"]);
+            storyCardsCompleted = run.Step == M08Step.Result && Flag(progress["storyCardsCompleted"]);
             caseMixReady = Flag(progress["mixed"]);
             if (caseMixReady)
             {
                 var investigations = progress["cases"] as JObject;
                 foreach (string id in CaseIds)
                 {
-                    if (Includes(progress["trusted"], id)) trustedCases.Add(id);
+                    if (id != "m11" && Includes(progress["trusted"], id)) trustedCases.Add(id);
+                    if (Includes(progress["newMessages"], id)) newMessages.Add(id);
                     if (Includes(progress["evidenceFirst"], id)) evidenceFirst.Add(id);
                     if (Includes(progress["solved"], id)) solvedCases.Add(id);
                     if (investigations?[id] == null) continue;
                     var investigation = new ScenarioRun(CaseGraph(id));
                     if (investigation.Restore(investigations[id])) cases[id] = investigation;
+                    else if (id == "m11") solvedCases.Remove(id);
                 }
             }
             if (progress["scores"] is JObject scores)
                 foreach (var category in ScoreActivities)
                     foreach (string indicator in category)
                         if (ReadNumber(scores[indicator], 100, out int score)) activityScores[indicator] = score;
+            if (!cases.ContainsKey("m11"))
+            {
+                activityScores.Remove("3.1");
+                activityScores.Remove("5.1");
+            }
 
             if (progress["links"] is JObject links && ReadNumber(links["index"], PracticeLinks.Length, out int index))
             {

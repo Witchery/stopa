@@ -4,16 +4,16 @@
 |---|---|---|---|---|---|
 | TC-01 | Spustenie | čisté zariadenie | 1. spustiť hru | zobrazí sa úvodná obrazovka do 10 s | WebGL, Android |
 | TC-02 | Jazyk | hra spustená | 1. prepnúť na EN | všetky texty sú v angličtine | všetky |
-| TC-M08-01 | Overenie | nová situácia | Otvoriť chat → Over iným kanálom → varovať spolužiakov | Účet je chránený, kontakt overený, zobrazí sa reakcia spolužiačky | Windows |
+| TC-M08-01 | Overenie | nová situácia | Otvoriť chat → Over iným kanálom → varovať spolužiakov → prejsť na posledný záber | Účet je chránený a výsledok vysvetlí, prečo správa na známe číslo odhalila podvod | Windows |
 | TC-M08-02 | Nahlásenie | nová situácia | Overiť kontakt cez SMS → nahlásiť a zablokovať | Výsledok zobrazí potvrdenie nahlásenia | Windows |
-| TC-M08-03 | Nátlak | nová situácia | Dvakrát odmietnuť poslať kód | Po prvej voľbe príde ďalšia správa. Po druhej je účet chránený a kontakt neoverený | Windows |
+| TC-M08-03 | Nátlak | nová situácia | Dvakrát odmietnuť poslať kód → prejsť na posledný záber | Po prvej voľbe príde ďalšia správa. Výsledok vysvetlí ochranu účtu a možnosť overiť kontakt známym číslom | Windows |
 | TC-M08-04 | Odoslanie | nová situácia | Poslať kód → Aj tak pokračovať | Zobrazí sa prevzatie účtu a sekcia s dôsledkami | Windows |
-| TC-M08-05 | Obnovenie hry | zobrazený výsledok | Prejsť tri scény → otvoriť karty → vrátiť sa → Hrať odznova | Karty a výsledok sú dostupné. Scenár začína prvou správou a bez starých rozhodnutí | Windows |
+| TC-M08-05 | Pokračovanie po príbehu | zobrazený výsledok | Prejsť tri scény → dokončiť karty → Pokračovať na tréning → Otvoriť Prípady | Hra vedie do tréningu a potom do Prípadov. Po návrate do chatu je ďalším krokom tréning. | Windows |
 | TC-M08-06 | Nastavenia | domovská plocha | Prepnúť na EN, vypnúť zvuk a vrátiť sa do hry | Menu, rozhodnutia aj výsledok sú v angličtine. Voľby zvuku a jazyka pretrvajú po opätovnom spustení | Windows |
-| TC-M08-08 | Návrat z potvrdenia | odomknutý Bodkruh, nová situácia | Poslať kód → Späť → odmietnuť → pri nátlaku poslať kód → Späť | Prvý návrat ukáže pôvodnú žiadosť. Druhý ukáže nátlak a dovolí odmietnuť druhýkrát. | Windows |
-| TC-M09-01 | Pravá a falošná galéria | otvorené Prípady | Zobraziť pozvánku, porovnať doménu, zvoliť verdikt a konkrétny dôkaz. Zopakovať s opačným variantom. | Pravosť závisí od domény. Pri správnom verdikte aj dôkaze 100 bodov. Tipnutie bez kontroly najviac 30 bodov. Chybné nahlásenie pravej správy dá 0. | Windows, WebGL |
+| TC-M08-08 | Návrat z potvrdenia | odomknutý Snapchat, nová situácia | Poslať kód → Späť → odmietnuť → pri nátlaku poslať kód → Späť | Prvý návrat ukáže pôvodnú žiadosť. Druhý ukáže nátlak a dovolí odmietnuť druhýkrát. | Windows |
+| TC-M09-01 | Pravá a falošná galéria | otvorené Prípady | Zobraziť pozvánku, porovnať doménu, zvoliť verdikt a dôkaz. Použiť Nová správa, kým nepríde opačný variant. | Správny verdikt s dôkazom dá 100 bodov. Tipnutie bez kontroly najviac 30 bodov. Chybný verdikt dá 0 a zobrazí konkrétnu stopu. | Windows, WebGL |
 | TC-M10-01 | Hlasovka | otvorený prípad M10 | Prehrať → skryť titulky → obnoviť titulky → pauza → obnoviť → minimalizovať okno → obnoviť → napísať na pôvodné číslo | Ukáže sa text práve prehrávanej časti. Minimalizácia pozastaví zvuk. Pôvodný kontakt príde s potvrdením alebo odmietnutím. | Windows, WebGL |
-| TC-M11-01 | AI profil | otvorený prípad M11 | Spýtať sa na miesto, porovnať odpoveď s posledným stretnutím a zvoliť verdikt. Skúsiť ďalšiu správu. | Pravý profil pozná dohodnuté miesto. Falošný ho nevie potvrdiť. | Windows, WebGL |
+| TC-M11-01 | AI profil | otvorený prípad M11 | Prezradiť meno a školu, overiť pri otázke na tréning, nahlásiť. Zopakovať bez prezradenia. | Ochrana údajov je 50 a overenie 100. Pokus bez prezradenia dá fajku. História prezradených údajov zostane. | Windows, WebGL |
 | TC-M12-01 | Školský oznam | otvorený prípad M12 | Porovnať príspevok s aktuálnym školským oznamom. Preposlať alebo nahlásiť. Skúsiť druhý variant. | Nahlásenie správneho oznamu má iný následok než nahlásenie fámy. | Windows, WebGL |
 | TC-M18-01 | Export | vyhodnotený prípad | Otvoriť Tvoju STOPU a uložiť súbor. Otvoriť Triedny súhrn a vybrať súbor. | Export obsahuje len udelené body s ID kategórií 2 až 5. Súhrn ukáže priemer a počet platných súborov. | Windows, WebGL |
 | TC-M05-01 | Pred a po | WebGL cez HTTP | Zmerať prehliadač, zmeniť veľkosť okna, zmerať znova | Porovnanie vyznačí zmenu veľkosti. Merané údaje nie sú v exporte. | WebGL |
@@ -36,7 +36,25 @@
 | TC-WIN-01 | Prvé spustenie | nový Windows balík z Releases, štandardný účet | Rozbaliť ZIP, dvojklik na STOPA.exe, zavrieť cez menu, znovu spustiť | Štart bez výzvy na účet správcu. Pri blokovaní zaznamenať presnú hlášku, verziu Windows a spôsob spustenia | Windows |
 | TC-IZBA-05 | Lokálne modely | lokálne modely v `StopaPrivate` | Pozrieť stôl a posteľ, kliknúť na ASUS, iPhone a posteľ | Vidno ASUS, iPhone, knihy a posteľ zo SketchUpu. Funguje desktop, obrazovka telefónu a spánok | Windows |
 | TC-IZBA-06 | Skriňa | lokálna skriňa v `StopaPrivate` | Stlačiť 5 alebo Skriňa, kliknúť na dvere, kliknúť na otvorené dvere | Kamera sa presunie ku skrini. Tri dvere sa otočia na pántoch a zavrú do pôvodnej polohy | Windows |
-| TC-PIN-01 | Otočenie telefónu | nová hra | Otvoriť Bodkruh, kliknúť na Otočiť, v 3D pohľade telefón otočiť ťahom pri podržaní pravého tlačidla a prečítať lístok. Použiť Displej a zadať PIN | PIN je čitateľný na zadnej strane 3D modelu. Po správnom PIN sa otvorí Dominikov chat | Windows |
+| TC-PIN-01 | Otočenie telefónu | nová hra | Otvoriť chat a z PIN obrazovky zvoliť Otočiť telefón. Prečítať lístok a použiť Displej. | PIN je čitateľný na 3D modeli. Správny PIN otvorí kartu o bezpečnom uložení PIN-u. | Windows |
 | TC-PIN-03 | Písanie pri otvorenom telefóne | hra s heslom na telefóne | Napísať písmeno R do poľa. Kliknúť na Otočiť a stlačiť R znovu. Kliknúť na Displej | R sa zapíše do hesla a pohľad zostane otvorený. Otočiť a Displej prepínajú pohľad. Pôvodný vstup sa po návrate zachová | Windows |
-| TC-PIN-02 | Odomknutie | nová hra | Skúsiť PIN bez prezretia lístka a potom zadať zlý PIN. Zadať správny PIN po prezretí lístka. Znovu otvoriť appku a potom zvoliť Nová hra | Prvé dva pokusy sa odmietnu. Po úspechu zostane appka odomknutá aj po opätovnom spustení. Voľba Nová hra znovu aktivuje PIN | Windows |
-| TC-M08-07 | Animované dôsledky | odomknutý Bodkruh | Poslať kód, potvrdiť, prejsť všetky tri scény, potom Prehrať animáciu | Kód sa presunie, účet prevezme podvodník a správy sa rozletia. Prehratie začne opäť prvou scénou | Windows |
+| TC-PIN-02 | Odomknutie | nová hra | Zadať chybný PIN a potom 4219 bez prezretia lístka. Na karte skúsiť zlú a potom správnu odpoveď. Použiť Nová hra. | Chybný PIN sa odmietne. 4219 odomkne chat aj bez lístka. Chybná odpoveď na karte zobrazí radu, správna pustí hráča do chatu. Nová hra obnoví PIN aj lekciu. | Windows |
+| TC-M08-07 | Animované dôsledky | odomknutý Snapchat | Poslať kód, potvrdiť a prejsť tri scény tlačidlom Ďalšia scéna | Kód sa presunie, účet prevezme podvodník a správy sa rozletia. Posledná scéna ponúkne karty ochrany. | Windows |
+
+### Regresia po pilotnom testovaní
+
+| ID | Kroky | Očakávaný výsledok |
+|---|---|---|
+| TC-T01-01 | Nová hra → izba → telefón → M08 do konca → domov | Izba a obe zariadenia ukazujú cieľ. Misia vedie najprv k výsledku a kartám, potom k tréningu odkazov a Prípadom. |
+| TC-T03-01 | Otvoriť Prípady, potvrdiť pravidlá, použiť ?, reštartovať | Pravidlá sa dajú znovu otvoriť a potvrdenie prežije reštart. M10 ukáže otázku nad prehrávačom. |
+| TC-T04-01 | Verdikt pred overením → Overiť teraz → správny verdikt a dôkaz | Pred overením hra ponúkne dva zrozumiteľné kroky. Správny doložený verdikt má 100 bodov. |
+| TC-T04-02 | Správny verdikt → Rozhodnúť bez dôkazu | 30 bodov s vysvetlením, že hráč správu neoveril. |
+| TC-T04-03 | Po overení zvoliť dôkaz proti verdiktu → Zmeniť rozhodnutie | Hra zobrazí rozpor a vráti hráča k dôkazu. |
+| TC-T04-04 | Pri správnom verdikte s nesprávnym dôkazom potvrdiť Ponechať | 30 bodov s vysvetlením nesprávneho dôkazu. |
+| TC-T06-01 | V Prípadoch dokončiť výsledok a opakovane použiť Nová správa | Nový pokus je označený. Variant sa môže zopakovať a aktuálny sa pri uložení nemení. |
+| TC-T07-01 | Odmietnuť potrebný fotoaparát alebo odstrániť polohu z fotky bez GPS | 50 bodov, vysvetlený neutrálny výsledok bez novej fajky. |
+| TC-T08-01 | Prepnúť EN, otvoriť S01 na telefóne a notebooku, overiť, dokončiť | Vidno názov School Fair app aj účel prístupu. Úvod, overenie a výsledok sa zmestia. |
+| TC-T09-01 | Otvoriť Úlohy v izbe na telefóne → zatiahnuť závesy v izbe → otvoriť telefón | Hra pokračuje v úlohe a skúšobný hovor je dostupný. |
+| TC-T10-01 | V M11 prezradiť dva údaje, zavrieť a spustiť hru, overiť Nika | Prepis a oba údaje pretrvajú. Ochrana údajov 50, overenie 100. |
+| TC-T11-01 | Prezradiť údaje v M08, M09, S01, S02 a M11 → otvoriť prehľad → reštart → Nová hra | Prehľad ukáže typy únikov, pôvod a dôsledok. Reštart ich zachová, Nová hra vymaže. |
+| TC-T12-01 | Otvoriť report z plochy telefónu aj panela notebooku | Názvy zodpovedajú hrám. Pri každej úlohe vidno body alebo stav Nehrané. |

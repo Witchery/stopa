@@ -18,7 +18,7 @@ Hráč vstúpi do izby, otvorí zariadenie a vyberie správu, prípad alebo tré
 
 ### Hrateľný prototyp M08 – Kód od kamaráta
 
-Na domovskej ploche simulovaného telefónu hráč otvorí Bodkruh (EN DotLoop), SMS, tréning alebo nastavenia. V chate môže poslať fiktívny kód, odmietnuť alebo si správu overiť na známom čísle. Odmietnutie vyvolá ďalšiu správu s časovým nátlakom. Pri odoslaní sa zobrazí potvrdzujúce upozornenie s možnosťou overenia. Po overení hráč vyberie medzi varovaním spolužiakov a nahlásením účtu.
+Na domovskej ploche simulovaného telefónu hráč otvorí Snapchat, SMS, tréning alebo nastavenia. V chate môže poslať fiktívny kód, odmietnuť alebo si správu overiť na známom čísle. Odmietnutie vyvolá ďalšiu správu s časovým nátlakom. Pri odoslaní sa zobrazí potvrdzujúce upozornenie s možnosťou overenia. Po overení hráč vyberie medzi varovaním spolužiakov a nahlásením účtu.
 
 Výsledok ukáže dôsledok v troch animovaných scénach. Pri poslaní kódu sa kód presunie k podvodníkovi, ten prevezme účet a z účtu odchádzajú ďalšie správy. Ostatné vetvy ukazujú ochranu účtu, varovanie spolužiakov alebo nahlásenie. Hráč si určuje tempo a môže si scénu prehrať znova, prejsť na karty ochrany alebo zopakovať príbeh. Rozhodnutia zostávajú v pamäti aktuálneho hrania.
 
@@ -28,7 +28,7 @@ Hra začína hlavným menu s voľbami Začať hru, Nastavenia a Ukončiť hru. N
 
 Telefón má stavový riadok, upozornenie na Dominikovu správu a päť appiek v spodnej lište. Notebook sa otvára na pracovnej ploche. Ikony, panel úloh a ponuka Štart otvárajú appky vo vlastnom okne. Tlačidlo − okno skryje a jeho ikona v paneli úloh ho obnoví. Tlačidlo × okno zavrie. Obe zariadenia zdieľajú rozhodnutia a výsledky.
 
-Bodkruh pri prvom otvorení pýta herný PIN. Tlačidlo Otočiť zobrazí zadnú stranu s ručne písaným lístkom. V 3D pohľade môže hráč telefón otáčať ťahom pri podržaní pravého tlačidla. Tlačidlom Displej sa vráti k zadaniu PIN-u. Po správnom zadaní sa uloží stav odomknutia pre telefón aj notebook. Voľba Nová hra v menu odomknutie vymaže.
+Snapchat pri prvom otvorení pýta herný PIN. Tlačidlo Otočiť telefón je priamo na PIN obrazovke. Zobrazí ručne písaný lístok na zadnej strane modelu a tlačidlo Displej vráti klávesnicu. Správny PIN funguje aj bez prezretia lístka. Po odomknutí nasleduje jednorazová lekcia o bezpečnom uložení PIN-u. Nová hra resetuje odomknutie aj lekciu.
 
 Escape alebo tlačidlo Menu otvára pauzu aj v appkách a počas spánku. Pokračovať obnoví rovnakú hernú situáciu. Tlačidlo Späť do izby zavrie zariadenie. F11 prepína režim obrazovky vo Windows.
 
@@ -44,12 +44,12 @@ M15 – Karty ochrany: každá karta ukáže ilustráciu, situáciu a dve voľby
 |---|---|
 | M09 Fotky z výletu | Otvorí simulovanú pozvánku, porovná celé domény a rozhodne, či do galérie vstúpi alebo pozvánku nahlási. |
 | M10 Zmena čísla | Prehrá hlasovku, porovná informácie z pôvodného a nového čísla a rozhodne, či kontakt uloží. |
-| M11 Stretnutie po škole | Preverí odpoveď profilu podľa miesta z posledného stretnutia a rozhodne, či sa dohodne. |
+| M11 Stretnutie po škole | Niko_17 postupne pýta meno, školu, miesto a čas tréningu a fotku. Hráč si pri každej správe vyberie, čo prezradí, alebo profil overí. |
 | M12 Oznam zo školy | Porovná príspevok s aktuálnym oznamom školy a rozhodne, či ho prepošle. |
 | S01 Appka žiada prístup | Porovná požadované povolenie s otvorenou funkciou. Fotoaparát má zmysel pri skenovaní vstupenky, kontakty pri čítaní rozpisu odmietne. |
 | S02 Fotka prezradí viac | Otvorí detaily ukážkovej fotky. Podľa GPS stopy zdieľa pôvodnú verziu alebo pripraví kópiu bez polohy. |
 
-Šesť prípadov začína s tromi legitímnymi a tromi rizikovými situáciami. Rozloženie sa vyberie pri prvom otvorení prípadu. Po rozhodnutí hráč označí, čo zistil pri overení. Chybný verdikt dá 0 bodov. Správny bez nájdeného a zvoleného dôkazu dá 30 bodov. Správny s dôkazom dá 100 bodov a fajku pri prípade. Ďalšia správa v tom istom prípade zmení variant.
+Päť prípadov s variantmi začína s dvomi legitímnymi a tromi rizikovými situáciami. M11 je samostatný vetvený chat. Pravidlá vysvetlia, že hráč môže najprv skontrolovať stopu. Správny verdikt s dôkazom dá 100 bodov a fajku, bez správneho dôkazu 30 bodov. Chybný verdikt má 0 bodov. Opatrné odmietnutie pri legitímnom S01 a S02 dá 50 bodov. **Nová správa** výslovne oznámi nový pokus a znovu losuje variant.
 
 Sken prehliadača ukazuje veľkosť okna, časový posun a dotyk. Žiak zmení veľkosť okna alebo priblíženie a porovná nové meranie s prvým.
 
@@ -67,12 +67,16 @@ Izba, telefón a notebook. Izba je bezpečný priestor medzi prípadmi. Správy,
 ## 8. Ovládanie a UI tok
 Hlavné menu → izba → telefón alebo notebook → appka → prípad → výsledok. Výsledok umožní zopakovanie alebo návrat do zoznamu. Hráč sa z appiek vráti do izby aj bez dokončenia prípadu.
 
-V **Tréning → Odznaky** je šesť odmien za overovanie prípadov a splnené úlohy. Tab a Shift+Tab presúvajú fokus v aktívnej obrazovke. Nastavenia obsahujú samostatnú hudbu, efekty a režim Menej pohybu.
+Úvodný chat vedie cez tri scény výsledku ku kartám ochrany. Dokončené karty otvoria Tréning, ktorý odporučí prvú nesplnenú z úloh Lupa na odkaz a Hra s heslom. Z Tréningu sa dá prejsť priamo do Prípadov.
+
+Domovské plochy odporúčajú ďalší krok. Telefón a notebook si počas hry pamätajú vlastnú poslednú obrazovku. V **Tréning → Odznaky** je šesť odmien za overovanie prípadov a splnené úlohy. Tab a Shift+Tab presúvajú fokus v aktívnej obrazovke. Nastavenia obsahujú samostatnú hudbu, efekty a režim Menej pohybu.
 
 Po potvrdení slabého tréningového hesla sa automaticky prehrá scéna s hackerom. V režime Menej pohybu má dva pevné zábery a búrka v scéne nebliká.
 
 ## 9. Telemetria a súkromie
 Kyberindex zobrazuje päť kategórií a pracuje s priemerom vyhodnotených kategórií. Kategória zariadenia je bez známky. Lokálny export obsahuje iba ID vyhodnotených ukazovateľov kategórií 2 až 5 a body. Učiteľ vie spojiť ručne odovzdané súbory v offline HTML.
+
+Tvoja STOPA ukazuje zdroj a stav každého hodnoteného výsledku vrátane tréningov s odkazmi a heslom. V prehľade **Čo o tebe vie útočník** sú dôsledky rozhodnutí z M08, M09, M11, S01 a S02. Opakovaný pokus môže zlepšiť skóre, prezradené údaje ostávajú do novej hry.
 
 Hra priebežne ukladá vetvy prípadov, fajky, body a tréning odkazov na zariadení. Pokračovanie je dostupné zo štartovacieho menu. Nová hra obnoví úvodné situácie.
 

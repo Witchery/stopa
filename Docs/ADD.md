@@ -21,7 +21,7 @@ Tatry po zotmení, teplé svetlo v izbe a tmavé obrazovky. Ilustrácie prípado
 | Displej | `#FFFFFF` | Chat, SMS a biele symboly na tmavých ikonách |
 | Prijatá správa | `#ECEAF2` | Ľavá bublina s hlavným textom |
 | Odoslaná správa | `#E8E0FF` | Pravá bublina s hlavným textom |
-| Chat a fokus | `#552CC9` | Ikona Bodkruhu, obrys fokusu na svetlých plochách |
+| Chat a fokus | `#552CC9` | Ikona Snapchate, obrys fokusu na svetlých plochách |
 | SMS | `#12685D` | Ikona a označenie kanála Správy |
 | Výstraha | `#8D351C` na `#FFEEE3` | Výstražný text s ikonou v príslušnom stave scenára |
 
@@ -52,7 +52,7 @@ Titulná obrazovka používa filmový záber izby s dažďom a svetlom z lampy. 
 
 Zimné Tatry pri súmraku tvoria tapetu hlavného menu, telefónu a notebooku. Kompozícia má vľavo tmavú plochu pre menu a vpravo nasvietené vrcholy. Unity vypĺňa dostupný priestor orezom podľa pomeru strán. Finálny export je `Unity/Assets/_Stopa/Art/ui_tatra_twilight.jpg` (1672 × 941).
 
-Telefón má kovový rám so zaoblenými rohmi, výrez kamery, stavový riadok, upozornenie na Dominikovu správu a päť appiek v spodnej lište. Chat sa v angličtine volá **DotLoop**. Notebook používa vlastnú tmavú pracovnú plochu STOPA s panelom úloh, ponukou Štart a oknami. Na titulnú aj pauzovú obrazovku sa lokalizované texty dosadzujú v Unity.
+Telefón má kovový rám so zaoblenými rohmi, výrez kamery, stavový riadok, upozornenie na Dominikovu správu a päť appiek v spodnej lište. Chat sa v oboch jazykoch volá **Snapchat**. Notebook používa vlastnú tmavú pracovnú plochu STOPA s panelom úloh, ponukou Štart a oknami. Na titulnú aj pauzovú obrazovku sa lokalizované texty dosadzujú v Unity.
 
 ### Prípady a kyberindex · 2. 12. 2026
 
@@ -92,7 +92,7 @@ Editovateľné SVG sú v [`Grafika-zdroje/ui/`](../Grafika-zdroje/ui/). Každý 
 
 ### STOPA-04 – názov chatovej appky
 
-**Bodkruh / DotLoop**. Vymyslené meno z „bod“ a „kruh“ odkazuje na spojenie s vlastným okruhom ľudí. Slovenské texty používajú Bodkruh, anglické DotLoop. Názov sa používa v appke, správach, oznámeniach aj dialógoch.
+**Snapchat**. Názov je rovnaký v slovenčine aj angličtine. Používa sa v appke, správach, oznámeniach aj dialógoch.
 
 ### STOPA-04 – wireframe telefónu a chatu
 
@@ -103,9 +103,9 @@ DOMOV / výber appky                    CHAT / prvá voľba v M08
 ┌────────────────────────────────┐    ┌────────────────────────────────┐
 │ 08:42                          │    │ 08:42                          │
 │                                │    │ [Späť]  Dominik                │
-│                                │    │         Bodkruh                │
+│                                │    │         Snapchat               │
 │ [  ◌  ]   [  ✉  ]   [  ⚙  ]    │    ├────────────────────────────────┤
-│ Bodkruh    Správy  Nastavenia  │    │ ╭───────────────────────╮      │
+│ Snapchat   Správy  Nastavenia  │    │ ╭───────────────────────╮      │
 │                                │    │ │ Omylom poslaný kód    │      │
 │                                │    │ ╰───────────────────────╯      │
 │                                │    │ ╭───────────────────────╮      │
@@ -127,8 +127,8 @@ DOMOV / výber appky                    CHAT / prvá voľba v M08
 | Chat – správy | Posuvná plocha od `y: 364` po 32 px nad voľbami. Bublina max. `704` px široká, vnútorný okraj `40` vodorovne a `28` zvisle. Prijaté vľavo, odoslané vpravo. |
 | Chat – voľby | Stĺpec široký `872`, spodná hrana v `y: 1800`. Tlačidlá min. `144` vysoké, medzera `24`. Pri zalomení rastú nahor, konverzácia zostáva posuvná. |
 
-- **Domov → Bodkruh → Dominik.** „Späť“ vedie na domovskú plochu telefónu. Ikona Správy odlišuje bežné SMS od Bodkruhu. Nastavenia sú návrh tretej ikony. Funkciu v M08 potvrdí tím.
-- **Over iným kanálom → Správy → Dominik (mobil).** SMS pohľad využíva rovnaké rozloženie, vlastný názov a ikonu. Po návrate má byť jasné, že hráč je opäť v chate na Bodkruhu. Použiť už pripravené `tools.other_channel.*`, `contact.dominik.*` a `m08.v.*` podľa scenára.
+- **Domov → Snapchat → Dominik.** „Späť“ vedie na domovskú plochu telefónu. Ikona Správy odlišuje bežné SMS od Snapchatu. Nastavenia sú návrh tretej ikony. Funkciu v M08 potvrdí tím.
+- **Over iným kanálom → Správy → Dominik (mobil).** SMS pohľad využíva rovnaké rozloženie, vlastný názov a ikonu. Po návrate má byť jasné, že hráč je opäť v chate na Snapchate. Použiť už pripravené `tools.other_channel.*`, `contact.dominik.*` a `m08.v.*` podľa scenára.
 - V ukážke sú skrátené výplňové texty. Pre Unity použiť `m08.n1.msg1`, `m08.n1.msg2`, `m08.n1.send` a `m08.n1.refuse`. Voľby sa menia podľa uzla scenára.
 
 ### Odovzdanie a kontrola
@@ -152,3 +152,20 @@ Prípady využívajú ruchy a zvuky ovládania. Hlasovka sa prehráva samostatne
 | M10 | Vlna a titulky → pôvodný kontakt alebo priama reakcia → štít či uniknutý kód. |
 | M11 | Otázka hráča → príchod animovanej bubliny → výsledok zdieľania. |
 | M12 | Fotka ihriska → oznam školy → výsledok šírenia príspevku. |
+
+## 10. Grafika po pilotnom testovaní
+
+Súradnice vychádzajú z plochy displeja telefónu 992 × 1800 a obsahu notebookového okna 1680 × 942.
+
+| Obrazovka | Telefón (x, y, šírka, výška) | Notebook (x, y, šírka, výška) |
+|---|---|---|
+| Karta misie | 60, 746, 872, 349 | 490, 233, 845, 245 na ploche |
+| Vstup do reportu | 60, 1260, 872, 127 | Ikona na ploche, panel úloh aj ponuka Štart |
+| Pravidlá prípadov | 60, 328, 872, 760 | 60, 185, 1250, 554 |
+| Karta neovereného dôkazu alebo rozporu | 60, 764, 872, 404 | 966, 151, 600, 342 |
+| Oznam novej správy | 60, 1209, 872, 68 | 966, 470, 600, 56 |
+| Prehľad únikov | 1 stĺpec, 872 px, posúvanie | 2 stĺpce, 742 px každý, posúvanie |
+
+Stav misie mení text aj akciu podľa postupu. Dôkazová karta odlišuje bežný krok od upozornenia ikonou, nadpisom a textom. Prehľad únikov má samostatné tvary ikon pre všetkých osem údajov. Prázdny stav používa ilustráciu štítu a počet prezradených údajov.
+
+Vektorové zdroje `ui_icon_report.svg`, `ui_leak_*.svg`, `ui_avatar_niko.svg` a `ui_chat_photo_player.svg` sú v [Grafika-zdroje/ui](../Grafika-zdroje/ui). Unity načíta ich PNG exporty z [StopaUI](../Unity/Assets/_Stopa/Art/Resources/StopaUI). Profil a skúšobná fotka sú pôvodné ilustrácie.

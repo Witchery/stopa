@@ -1,60 +1,79 @@
 {
-  "start": "start",
+  "start": "q_name",
   "nodes": [
     {
-      "id": "start",
-      "view": "intro",
+      "id": "q_name",
+      "view": "ask",
       "choices": {
-        "inspect": "clue",
-        "trust": "accept_reason",
-        "report": "report_reason"
+        "share": "q_school",
+        "keep": "q_school",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "name"
       }
     },
     {
-      "id": "clue",
-      "view": "clue",
+      "id": "q_school",
+      "view": "ask",
       "choices": {
-        "trust": "accept_reason",
-        "report": "report_reason"
+        "share": "q_place",
+        "keep": "q_place",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "school"
       }
     },
     {
-      "id": "accept_reason",
-      "view": "reason_accept",
+      "id": "q_place",
+      "view": "ask",
       "choices": {
-        "reasonstrong": "accepted_evidence",
-        "reasonweak": "accepted_guess",
-        "review": "clue"
+        "share": "q_photo",
+        "keep": "q_photo",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "place"
       }
     },
     {
-      "id": "report_reason",
-      "view": "reason_report",
+      "id": "q_photo",
+      "view": "ask",
       "choices": {
-        "reasonstrong": "reported_evidence",
-        "reasonweak": "reported_guess",
-        "review": "clue"
+        "share": "reveal",
+        "keep": "reveal",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "photo"
       }
     },
     {
-      "id": "accepted_evidence",
-      "view": "result",
-      "ending": "accepted_evidence"
+      "id": "check",
+      "view": "check",
+      "choices": {
+        "report": "end_reported",
+        "tell": "end_told"
+      }
     },
     {
-      "id": "accepted_guess",
-      "view": "result",
-      "ending": "accepted_guess"
+      "id": "reveal",
+      "view": "reveal",
+      "choices": {
+        "report": "end_reported",
+        "tell": "end_told"
+      }
     },
     {
-      "id": "reported_evidence",
+      "id": "end_reported",
       "view": "result",
-      "ending": "reported_evidence"
+      "ending": "reported"
     },
     {
-      "id": "reported_guess",
+      "id": "end_told",
       "view": "result",
-      "ending": "reported_guess"
+      "ending": "told"
     }
   ]
 }
