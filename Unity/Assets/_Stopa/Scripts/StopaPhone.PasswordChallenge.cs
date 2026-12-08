@@ -127,7 +127,7 @@ namespace Stopa
             var sticker = Sticker(stage, strong ? ComicIcon.Shield : ComicIcon.Key, "Password outcome", 304, 78, 264);
             ActivityCaption(stage, "Strength", T(strong ? "lab.password.level.strong" : "lab.password.level.fair"),
                 337, 70, ColorFrom(strong ? 0x9DEBD3u : 0xFFDA9Eu));
-            ActivityCaption(stage, "Advice", T(strong ? "lab.password.tip.strong" : "lab.password.tip.addWords"),
+            ActivityCaption(stage, "Advice", T(strong ? "lab.password.tip.strong" : "lab.password.tip.fair"),
                 453, 102, Color.white);
             AnimatePasswordStrength(stage, sticker, passwordChallenge.Level);
         }

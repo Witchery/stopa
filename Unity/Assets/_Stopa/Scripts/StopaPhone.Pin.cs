@@ -9,6 +9,8 @@ namespace Stopa
     public sealed partial class StopaPhone
     {
         private const string PinSaveKey = "Stopa.ChatUnlocked";
+        private bool pinLessonPending;
+        private bool pinLessonWrong;
         private PhonePin pin;
         private string pinDigits = "";
         private string pinFeedbackKey;
@@ -44,6 +46,10 @@ namespace Stopa
         {
             ButtonAt(pageRoot, "ui.home", 61, 139, 186, 85, () => Show(Page.Home), fontSize: 30)
                 .navigation = new Navigation { mode = Navigation.Mode.None };
+            if (room.CanInspectPhone)
+                ButtonAt(pageRoot, "pin.flip", 640, 139, 285, 85, room.FlipPhone, fontSize: 33);
+            else
+                Label(pageRoot, "PIN fallback", T("pin.fallback"), 260, 139, 670, 85, 32, Ink, true);
             AppGlyph(pageRoot, "app.chat.name", 416, 220, 160);
             Label(pageRoot, "Locked chat title", T("app.chat.name"), 60, 409, 872, 96, 70, Ink,
                 true, TextAlignmentOptions.Center);
@@ -131,9 +137,32 @@ namespace Stopa
                 return;
             }
             pinFeedbackKey = null;
+            pinLessonPending = true;
             PlayerPrefs.SetInt(PinSaveKey, 1);
-            PlayerPrefs.Save();
+            SaveProgress();
             OpenChat();
+        }
+
+        private void DrawPinLesson()
+        {
+            if (laptopMode) LaptopHeader("pin.lesson.title", "app.chat.short");
+            else Header("pin.lesson.title", "app.chat.short", () => Show(Page.Home), null, Accent);
+            var stage = ActivityStage("PIN lesson", 0, 1, Glass);
+            Sticker(stage, ComicIcon.Key, "PIN lesson icon", 324, 58, 206);
+            ActivityCaption(stage, "PIN lesson question", T("lesson.pin.prompt"), 276, 137, Cream);
+            if (pinLessonWrong)
+                ActivityCaption(stage, "PIN lesson feedback", T("lesson.pin.wrong"), 418, 130, Amber);
+            ActivityAction("lesson.pin.first", laptopMode ? 255 : 1057, () =>
+            {
+                pinLessonWrong = true;
+                Show(Page.PinLesson);
+            });
+            ActivityAction("lesson.pin.second", laptopMode ? 402 : 1225, () =>
+            {
+                pinLessonPending = pinLessonWrong = false;
+                SaveProgress();
+                OpenChat();
+            }, true);
         }
     }
 }

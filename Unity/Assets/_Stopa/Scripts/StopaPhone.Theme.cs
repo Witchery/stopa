@@ -14,7 +14,7 @@ namespace Stopa
         internal static readonly Color Mint = ColorFrom(0x9FE5D4);
         internal static readonly Color Amber = ColorFrom(0xF1CB8E);
 
-        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check }
+        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check, Badge, School, Pin, Portrait, PhotoPin, Contacts, Lock, Code }
 
         private Sprite surfaceSprite;
         private Texture2D surfaceTexture;
@@ -98,7 +98,8 @@ namespace Stopa
 
         private static Mark AppMark(string key) => key switch
         {
-            "app.chat.name" => Mark.Chat,
+            "app.chat.name" or "app.chat.short" => Mark.Chat,
+            "report.title" => Mark.Shield,
             "app.sms.name" => Mark.Mail,
             "cases.title" => Mark.Shield,
             "lab.nav" => Mark.Search,
@@ -107,7 +108,8 @@ namespace Stopa
 
         private static Color AppTint(string key) => key switch
         {
-            "app.chat.name" => ColorFrom(0x9CD3FF),
+            "app.chat.name" or "app.chat.short" => ColorFrom(0x9CD3FF),
+            "report.title" => Amber,
             "app.sms.name" => Mint,
             "cases.title" => Amber,
             "lab.nav" => ColorFrom(0xD5C7F8),
@@ -116,6 +118,7 @@ namespace Stopa
 
         private void AppGlyph(RectTransform parent, string key, float x, float y, float size)
         {
+            if (key == "report.title" && DrawPilotArt(parent, "ui_icon_report", x, y, size)) return;
             Color tint = AppTint(key);
             Color backing = Color.Lerp(Glass, tint, .13f);
             FramedSurface(parent, "App icon", x, y, size, size, backing, Color.Lerp(Glass, tint, .33f));
@@ -228,6 +231,38 @@ namespace Stopa
                     Arc(mesh,.5f,.5f,.33f,28,305); Stroke(.57f,.25f,.68f,.23f,.73f,.39f); break;
                 case StopaPhone.Mark.Menu:
                     Stroke(.19f,.28f,.81f,.28f); Stroke(.19f,.50f,.81f,.50f); Stroke(.19f,.72f,.81f,.72f); break;
+                case StopaPhone.Mark.Badge:
+                    Stroke(.13f,.19f,.13f,.72f,.87f,.72f,.87f,.19f,.13f,.19f);
+                    Stroke(.38f,.72f,.38f,.87f,.62f,.87f,.62f,.72f);
+                    Stroke(.29f,.49f,.71f,.49f); Stroke(.29f,.35f,.57f,.35f); break;
+                case StopaPhone.Mark.School:
+                    Stroke(.10f,.60f,.50f,.89f,.90f,.60f,.81f,.60f,.81f,.15f,.19f,.15f,.19f,.60f,.10f,.60f);
+                    Stroke(.38f,.15f,.38f,.43f,.62f,.43f,.62f,.15f); break;
+                case StopaPhone.Mark.Pin:
+                    Stroke(.50f,.12f,.25f,.46f,.25f,.62f,.35f,.79f,.50f,.86f,.65f,.79f,.75f,.62f,.75f,.46f,.50f,.12f);
+                    Arc(mesh,.50f,.62f,.080f,0,360); break;
+                case StopaPhone.Mark.Portrait:
+                case StopaPhone.Mark.PhotoPin:
+                    Stroke(.12f,.15f,.12f,.85f,.88f,.85f,.88f,.15f,.12f,.15f);
+                    if (Symbol == StopaPhone.Mark.Portrait)
+                    {
+                        Arc(mesh,.50f,.59f,.14f,0,360); Arc(mesh,.50f,.22f,.24f,13,167);
+                    }
+                    else
+                    {
+                        Stroke(.25f,.30f,.39f,.48f,.53f,.30f); Stroke(.64f,.33f,.54f,.51f,.54f,.65f,.64f,.73f,.75f,.65f,.75f,.51f,.64f,.33f);
+                    }
+                    break;
+                case StopaPhone.Mark.Contacts:
+                    Arc(mesh,.35f,.64f,.13f,0,360); Arc(mesh,.69f,.59f,.11f,0,360);
+                    Arc(mesh,.34f,.23f,.23f,0,180); Arc(mesh,.69f,.23f,.18f,0,102); break;
+                case StopaPhone.Mark.Lock:
+                    Stroke(.21f,.17f,.21f,.59f,.79f,.59f,.79f,.17f,.21f,.17f);
+                    Arc(mesh,.50f,.59f,.18f,0,180); Stroke(.50f,.29f,.50f,.45f); break;
+                case StopaPhone.Mark.Code:
+                    Stroke(.12f,.25f,.12f,.75f,.88f,.75f,.88f,.25f,.12f,.25f);
+                    for (int i = 0; i < 6; i++) Arc(mesh,.27f + i % 3 * .23f,.39f + i / 3 * .22f,.035f,0,360);
+                    break;
             }
         }
 

@@ -23,7 +23,12 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges }
+        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, PinLesson, Dossier }
+        private readonly Page[] devicePages = new Page[2];
+        private readonly string[] deviceCases = new string[2];
+        private readonly Page[] deviceDossierSources = { Page.Report, Page.Report };
+        private readonly Page[] deviceReportSources = { Page.Home, Page.Home };
+        internal bool FirstMissionPending => run.Step != M08Step.Result;
 
         private Dictionary<string, string> sk;
         private Dictionary<string, string> en;
@@ -114,11 +119,33 @@ namespace Stopa
             display = laptop ? laptopDisplay : phoneDisplay;
             deviceBackdrop.gameObject.SetActive(true);
             deviceMargin.gameObject.SetActive(true);
-            Show(Page.Home);
+            int device = laptop ? 1 : 0;
+            Page previous = devicePages[device];
+            activeCase = deviceCases[device];
+            dossierReturn = deviceDossierSources[device];
+            reportReturn = deviceReportSources[device];
+            if (previous is Page.Chat or Page.Pin or Page.Verification or Page.Result or Page.PinLesson)
+                OpenChat();
+            else
+                Show(previous switch
+                {
+                    Page.Password or Page.Guide => Page.Lab,
+                    Page.Card when storyCardsCompleted => Page.Lab,
+                    Page.Card when storySafetyDeck == null => Page.Result,
+                    Page.Case when activeCase == null || !cases.ContainsKey(activeCase) => Page.Cases,
+                    Page.Dossier when dossierReturn == Page.Case && activeCase == null => Page.Report,
+                    _ => previous
+                });
         }
 
         internal void CloseDevice()
         {
+            int device = laptopMode ? 1 : 0;
+            devicePages[device] = currentPage;
+            deviceCases[device] = activeCase;
+            deviceDossierSources[device] = dossierReturn;
+            deviceReportSources[device] = reportReturn;
+            pendingProof = null;
             StopVoice();
             ResetPasswordChallenge();
             activityAnimation = null;
@@ -195,7 +222,7 @@ namespace Stopa
             if (activeScroll != null)
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(activeScroll.content);
-                bool showRecentMessages = page == Page.Chat && run.RefusedOnce;
+                bool showRecentMessages = page == Page.Chat && run.RefusedOnce || page == Page.Case && activeCase == "m11";
                 activeScroll.verticalNormalizedPosition = showRecentMessages ? 0 : 1;
             }
 
@@ -205,7 +232,7 @@ namespace Stopa
 
         private void ShowPhonePage(Page page)
         {
-            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges;
+            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges or Page.Dossier;
             Fill(pageRoot, "Paper", casebook || page == Page.Home ? Night : Paper);
             if (page == Page.Home)
             {
@@ -234,6 +261,8 @@ namespace Stopa
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Pin: ShowPin(); break;
+                case Page.PinLesson: DrawPinLesson(); break;
+                case Page.Dossier: DrawDossier(); break;
                 case Page.Cases: DrawCases(); break;
                 case Page.Case: DrawCase(); break;
                 case Page.Report: DrawReport(); break;
@@ -254,20 +283,17 @@ namespace Stopa
                 Show(Page.Pin);
                 return;
             }
+            if (pinLessonPending)
+            {
+                Show(Page.PinLesson);
+                return;
+            }
             switch (run.Step)
             {
                 case M08Step.Verification: Show(Page.Verification); break;
                 case M08Step.Result: Show(Page.Result); break;
                 default: Show(Page.Chat); break;
             }
-        }
-
-        private void Restart()
-        {
-            run = new M08Run(m08Scenario);
-            outcomeBeatIndex = 0;
-            SaveProgress();
-            Show(Page.Home);
         }
 
         private void Act(M08Choice choice)
@@ -282,6 +308,8 @@ namespace Stopa
             {
                 outcomeBeatIndex = 0;
                 RecordScore("2.1", run.Ending == M08Ending.Compromised ? 0 : run.Ending == M08Ending.Protected ? 75 : 100);
+                if (run.Ending == M08Ending.Compromised) leaks.Add("code");
+                room.RefreshLabels();
             }
             SaveProgress();
             if (soundEnabled && (choice == M08Choice.Verify || run.Step == M08Step.Result))
@@ -295,13 +323,40 @@ namespace Stopa
                 TextAlignmentOptions.Center);
             if (run.Step is M08Step.Request or M08Step.Pressure)
                 BuildPhoneNotification();
+            DrawMissionCard(60, 746, 872);
+            ButtonAt(pageRoot, "report.title", 60, 1260, 872, 127, () => OpenReport(Page.Home), true);
 
             FramedSurface(pageRoot, "Dock", 47, 1448, 898, 271, new Color(.035f, .087f, .105f, .97f), Seam);
-            AppTile("app.chat.name", 62, OpenChat);
+            AppTile("app.chat.short", 62, OpenChat);
             AppTile("app.sms.name", 237, () => Show(Page.Messages));
             AppTile("cases.title", 412, () => Show(Page.Cases));
             AppTile("lab.nav", 587, () => Show(Page.Lab));
             AppTile("ui.settings", 762, () => Show(Page.Settings));
+        }
+
+        private void DrawMissionCard(int x, int y, int width)
+        {
+            var card = FramedSurface(pageRoot, "Mission", x, y, width, laptopMode ? 245 : 349, Night, Seam);
+            Glyph(card, FirstMissionPending ? Mark.Chat : Mark.Search, 30, 30, 47, Amber);
+            Label(card, "Mission heading", T(FirstMissionPending ? "ui.home.mission" : "ui.home.next"),
+                103, 23, width - 122, 64, 34, Amber, true);
+            bool trainingNext = storyCardsCompleted && !IsComplete(TrainingTask.Links);
+            string key = FirstMissionPending ? "ui.home.prompt"
+                : !storyCardsCompleted ? "story.homeCards" : trainingNext ? "story.homeTraining"
+                : solvedCases.Count < CaseIds.Length ? "ui.home.next.cases" : "ui.home.next.report";
+            Label(card, "Mission text", T(key), 33, 99, width - 66, laptopMode ? 86 : 149,
+                laptopMode ? 38 : 48, Cream, true);
+            string next = FirstMissionPending ? "mission.open.chat" : !storyCardsCompleted ? "story.reviewResult"
+                : trainingNext ? "story.toTraining"
+                : solvedCases.Count < CaseIds.Length ? "mission.open.cases" : "mission.open.report";
+            ButtonAt(card, next,
+                31, laptopMode ? 184 : 255, width - 62, laptopMode ? 53 : 79, () =>
+                {
+                    if (FirstMissionPending || !storyCardsCompleted) OpenChat();
+                    else if (trainingNext) Show(Page.Lab);
+                    else if (solvedCases.Count < CaseIds.Length) Show(Page.Cases);
+                    else OpenReport(Page.Home);
+                }, true, fontSize: laptopMode ? 27 : 36);
         }
 
         private void ShowChat()

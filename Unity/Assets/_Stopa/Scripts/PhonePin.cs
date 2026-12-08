@@ -17,8 +17,7 @@ namespace Stopa
         internal PinAttempt Attempt(string digits)
         {
             if (Unlocked) return PinAttempt.Unlocked;
-            if (!NoteSeen) return PinAttempt.ReadNote;
-            if (digits != "4219") return PinAttempt.Incorrect;
+            if (digits != "4219") return NoteSeen ? PinAttempt.Incorrect : PinAttempt.ReadNote;
             Unlocked = true;
             return PinAttempt.Unlocked;
         }

@@ -16,14 +16,17 @@ namespace Stopa
             var toolbar = StopaPhone.Box(hud, "Room Controls", 0, 0, 1920, 1080);
             StopaPhone.Stretch(toolbar);
             roomToolbar = toolbar.gameObject;
-            var location = phone.FramedSurface(toolbar, "Location HUD", 40, 35, 550, 152,
+            var location = phone.FramedSurface(toolbar, "Location HUD", 40, 35, 550, 169,
                 new Color(.035f, .075f, .096f, .95f), StopaPhone.Seam);
             StopaPhone.Rule(location, "Location marker", 23, 24, 4, 97, StopaPhone.Amber);
             title = phone.Label(location, "Room Title", "", 43, 13, 475, 63, 49, StopaPhone.Cream, true);
-            instructions = phone.Label(location, "Instructions", "", 43, 80, 470, 63, 27, StopaPhone.Mist,
+            instructions = phone.Label(location, "Instructions", "", 43, 76, 470, 80, 27, StopaPhone.Mist,
                 alignment: TextAlignmentOptions.TopLeft);
+            instructions.enableAutoSizing = true;
+            instructions.fontSizeMin = 22;
+            instructions.fontSizeMax = 27;
 
-            stepBackLabel = RoomButton(toolbar, "room.stepback", 40, 205, 230, 56, WalkBack);
+            stepBackLabel = RoomButton(toolbar, "room.stepback", 40, 220, 230, 56, WalkBack);
             stepBackButton = stepBackLabel.GetComponentInParent<UnityEngine.UI.Button>();
             BuildWardrobeActions(toolbar);
 
@@ -102,7 +105,7 @@ namespace Stopa
             returnButton.SetActive(mode == Mode.Device);
             sleepOverlay.SetActive(mode == Mode.Sleeping);
             title.text = phone.TextForRoom("room.title");
-            instructions.text = phone.TextForRoom("room.hint");
+            instructions.text = phone.TextForRoom(phone.FirstMissionPending ? "room.goal" : "room.hint");
             menuLabel.text = phone.TextForRoom("menu.open");
             backLabel.text = phone.TextForRoom("room.return");
             SyncFlipButton();

@@ -68,3 +68,5 @@ Titulné pozadie `stopa-title-art.jpg` je vytvorené cez OpenAI ImageGen pre STO
 Atlas `privacy-art.jpg` obsahuje dve ilustrácie vytvorené cez OpenAI ImageGen pre prípady S01 a S02. Zadanie je v zázname AI-019.
 
 `stopa-night-loop.ogg` je hudobná slučka syntetizovaná pre STOPU z pôvodnej melódie a vrstiev elektronických tónov. Záznam AI-021.
+
+Ikona reportu, ikony únikov, avatar Nika a fiktívna skúšobná fotka sú pôvodné vektorové ilustrácie pre STOPU. Zdrojové SVG sú v `Grafika-zdroje/ui`. Záznam AI-022.

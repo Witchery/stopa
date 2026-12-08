@@ -49,15 +49,17 @@ Export JSON `stopa-class-v1` nesie objekt `indicators`. Kľúč je ID ukazovate�
 | 2.1 | 2FA, výsledok scenára M08 |
 | 2.2 | Hra s heslom, sila zopakovanej frázy |
 | 2.3 | Hlasovka, výsledok scenára M10 |
-| 3.1 | Rozhodnutie o stretnutí s overeným alebo falošným profilom |
+| 3.1 | M11, 25 bodov dole za každý zo štyroch prezradených skúšobných údajov |
 | 3.2 | Rozhodnutie podľa povolenia a otvorenej funkcie S01 |
 | 3.3 | Rozhodnutie podľa polohy v detailoch fotky S02 |
 | 4.1 | Falošné prihlásenie, výsledok scenára M09 |
 | 4.2 | Podiel správnych odpovedí v Lupe na odkaz |
-| 5.1 | Preverenie AI profilu M11 |
+| 5.1 | M11, 100 bodov za overenie profilu, 0 bez overenia |
 | 5.2 | Preverenie AI fotky M12 |
 
 Skóre kategórie je priemer vyhodnotených ukazovateľov. Index je priemer vyhodnotených kategórií. Pri opakovaní platí posledný dokončený pokus. Odporúčania vyberajú najviac tri kategórie so stratou bodov, pri rovnosti v poradí kategórií.
+
+Vetvy M11 označujú skúšobné odovzdanie údaja pomocou `leaks` v JSON. Stav odlišuje zdieľanie v aktuálnom rozhovore od histórie ôsmich typov únikov. História slúži pre obrazovku s dôsledkami a zostáva v lokálnom uložení. Export pre triedu obsahuje iba skóre.
 
 ## 7. Optimalizácia
 

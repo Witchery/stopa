@@ -11,6 +11,7 @@ namespace Stopa
     {
         private readonly Dictionary<string, int> activityScores = new Dictionary<string, int>();
         private string exportStatus;
+        private Page reportReturn = Page.Home;
         private static readonly string[][] ScoreActivities =
         {
             Array.Empty<string>(),
@@ -41,88 +42,115 @@ namespace Stopa
             return count > 0 ? (int?)Mathf.RoundToInt((float)total / count) : null;
         }
 
+        private static readonly string[][] ScoreTitles =
+        {
+            Array.Empty<string>(),
+            new[] { "m08.title", "lab.password.title", "m10.title" },
+            new[] { "m11.title", "s01.title", "s02.title" },
+            new[] { "m09.title", "lab.links.title" },
+            new[] { "m11.title", "m12.title" }
+        };
+
+        private void OpenReport(Page source)
+        {
+            reportReturn = source;
+            Show(Page.Report);
+        }
+
         private void DrawReport()
         {
-            CaseFrame(T("report.title"), T("report.subtitle"), () =>
+            CaseFrame(T("report.title"), T("report.fromTraining"), () =>
             {
                 exportStatus = null;
-                Show(Page.Cases);
+                Show(reportReturn);
             });
             int total = 0;
-            int count = 0;
+            int categories = 0;
+            var totalActivities = new HashSet<string>();
+            var playedActivities = new HashSet<string>();
             var scores = new int?[ScoreActivities.Length];
+            var recommendations = new List<int>();
             for (int i = 0; i < scores.Length; i++)
             {
+                for (int j = 0; j < ScoreActivities[i].Length; j++)
+                {
+                    string title = ScoreTitles[i][j];
+                    totalActivities.Add(title);
+                    if (activityScores.ContainsKey(ScoreActivities[i][j])) playedActivities.Add(title);
+                }
                 scores[i] = CategoryScore(i);
                 if (!scores[i].HasValue) continue;
                 total += scores[i].Value;
-                count++;
+                categories++;
+                if (scores[i].Value < 100) recommendations.Add(i);
             }
-
-            int scoreY = laptopMode ? 150 : 299;
-            int scoreW = laptopMode ? 490 : 872;
-            FramedSurface(pageRoot, "Index panel", 60, scoreY, scoreW, laptopMode ? 503 : 320, Glass, Seam);
-            int index = count > 0 ? Mathf.RoundToInt((float)total / count) : 0;
-            Label(pageRoot, "Index", count == 0 ? "—" : index + " / 100", 84, scoreY + 36, scoreW - 48,
-                laptopMode ? 171 : 178, laptopMode ? 86 : 113, ColorFrom(0xFFE1AB), true, TMPro.TextAlignmentOptions.Center);
-            string level = index < 50 ? "report.level.1" : index < 80 ? "report.level.2" : "report.level.3";
-            Label(pageRoot, "Index level", count == 0 ? T("report.pending") : T(level),
-                84, scoreY + 211, scoreW - 48, 50, laptopMode ? 35 : 44, Color.white, true,
-                TMPro.TextAlignmentOptions.Center);
-            if (count > 0)
-                Label(pageRoot, "Index coverage", string.Format(T("report.score"), count),
-                    84, scoreY + 265, scoreW - 48, 41, laptopMode ? 26 : 34, ColorFrom(0xE2D9EC),
-                    alignment: TMPro.TextAlignmentOptions.Center);
-            if (laptopMode)
-                Sticker(pageRoot, ComicIcon.Shield, "Index illustration", 211, scoreY + 311, 185);
-
-            int x = laptopMode ? 582 : 60;
-            int width = laptopMode ? 982 : 872;
-            int step = laptopMode ? 114 : 162;
-            int rowY = laptopMode ? 150 : 656;
-            var fills = new RectTransform[scores.Length];
-            var recommendations = new List<int>();
-            for (int i = 0; i < scores.Length; i++)
-                if (scores[i].HasValue && scores[i].Value < 100) recommendations.Add(i);
             recommendations.Sort((left, right) =>
             {
                 int order = scores[left].Value.CompareTo(scores[right].Value);
                 return order == 0 ? left.CompareTo(right) : order;
             });
-            for (int i = 0; i < scores.Length; i++)
+
+            int scoreY = laptopMode ? 150 : 299;
+            int scoreW = laptopMode ? 490 : 872;
+            int scoreHeight = laptopMode ? 512 : 357;
+            var panel = FramedSurface(pageRoot, "Index panel", 60, scoreY, scoreW, scoreHeight, Glass, Seam);
+            int index = categories > 0 ? Mathf.RoundToInt((float)total / categories) : 0;
+            string level = index < 50 ? "report.level.1" : index < 80 ? "report.level.2" : "report.level.3";
+            Label(panel, "Index", categories == 0 ? "—" : index + " / 100", 24, 21, scoreW - 48, 132,
+                laptopMode ? 81 : 108, Amber, true, TMPro.TextAlignmentOptions.Center);
+            Label(panel, "Index level", T(categories == 0 ? "report.pending" : level), 24, 151, scoreW - 48,
+                49, 37, Cream, true, TMPro.TextAlignmentOptions.Center);
+            Label(panel, "Index coverage", string.Format(T("report.tasks"), playedActivities.Count, totalActivities.Count),
+                24, 203, scoreW - 48, 45, 28, Mint, true, TMPro.TextAlignmentOptions.Center);
+            Label(panel, "Index calculation", T("report.calculation"), 24, 251, scoreW - 48,
+                laptopMode ? 72 : 47, laptopMode ? 29 : 28, Mist, alignment: TMPro.TextAlignmentOptions.Center);
+            int trainingDone = Array.FindAll(TrainingTasks, IsComplete).Length;
+            Label(panel, "Completion breakdown", string.Format(T("report.completion"), solvedCases.Count, CaseIds.Length,
+                trainingDone, TrainingTasks.Length), 24, laptopMode ? 321 : 301, scoreW - 48, 47, 28, Mint,
+                true, TMPro.TextAlignmentOptions.Center);
+            if (laptopMode) Sticker(panel, ComicIcon.Shield, "Index illustration", 176, 372, 122);
+
+            int x = laptopMode ? 578 : 60;
+            int width = laptopMode ? 985 : 872;
+            var list = Scroll(pageRoot, x, laptopMode ? 150 : 679, width, laptopMode ? 563 : 783);
+            for (int i = 0; i < ScoreActivities.Length; i++)
             {
-                int y = rowY + i * step;
+                int rowSpacing = laptopMode ? 57 : 77;
+                int height = 152 + ScoreActivities[i].Length * rowSpacing;
+                var row = Row(list, height + 12);
+                var card = FramedSurface(row, "Category", 0, 0, width - 18, height, Glass, Seam);
                 var tint = ColorFrom(ReportPalette[i]);
-                FramedSurface(pageRoot, "Category", x, y, width, step - 11, Glass, Seam);
-                Label(pageRoot, "Category title", T("report.cat" + i), x + 24, y + 9, width - 179,
-                    laptopMode ? 36 : 53, laptopMode ? 31 : 43, Color.white, true);
-                Label(pageRoot, "Category score", scores[i]?.ToString() ?? "—", x + width - 145, y + 9, 118,
-                    laptopMode ? 36 : 53, laptopMode ? 29 : 40, tint, true, TMPro.TextAlignmentOptions.MidlineRight);
+                Label(card, "Category title", T("report.cat" + i), 24, 12, width - 196, 53, 38, Cream, true);
+                Label(card, "Category score", scores[i]?.ToString() ?? "—", width - 143, 12, 104, 53,
+                    36, tint, true, TMPro.TextAlignmentOptions.MidlineRight);
                 int frequency = recommendations.IndexOf(i);
-                string detail = i == 0 ? "report.unmeasured"
-                    : scores[i] == null ? "report.pending"
-                    : frequency >= 0 && frequency < 3 ? "report.tip" + i
-                    : "report.assessed";
-                Label(pageRoot, "Category tip", T(detail), x + 27, y + (laptopMode ? 46 : 68),
-                    width - 54, laptopMode ? 30 : 52, laptopMode ? 25 : 32, ColorFrom(0xE2D9EC));
-                int barY = y + step - 34;
-                Panel(pageRoot, "Score track", x + 27, barY, width - 54, 7, Seam);
-                if (scores[i].GetValueOrDefault() > 0)
-                    fills[i] = Panel(pageRoot, "Score fill", x + 27, barY,
-                        (width - 54) * scores[i].Value / 100f, 7, tint).rectTransform;
+                string detail = i == 0 ? "report.unmeasured" : scores[i] == null ? "report.pending" :
+                    frequency >= 0 && frequency < 3 ? "report.tip" + i : "report.assessed";
+                Label(card, "Category tip", T(detail), 25, 70, width - 74, 65, laptopMode ? 25 : 31, Mist);
+                for (int j = 0; j < ScoreActivities[i].Length; j++)
+                {
+                    bool played = activityScores.TryGetValue(ScoreActivities[i][j], out int score);
+                    int y = 137 + j * rowSpacing;
+                    Rule(card, "Activity divider", 23, y, width - 65, 1, Seam);
+                    Label(card, "Scored activity", T(ScoreTitles[i][j]), 25, y + 2, width - 225,
+                        rowSpacing - 3, 32, Cream, played);
+                    Label(card, "Activity score", played ? string.Format(T("report.played"), score) : T("report.unplayed"),
+                        width - 183, y + 2, 142, rowSpacing - 3, 27, played ? tint : Mist,
+                        played, TMPro.TextAlignmentOptions.MidlineRight);
+                }
             }
-            StartActivityAnimation(elapsed =>
-            {
-                for (int i = 0; i < fills.Length; i++)
-                    if (fills[i] != null)
-                        fills[i].localScale = new Vector3(Mathf.SmoothStep(0, 1, Mathf.Clamp01((elapsed - i * .12f) / .55f)), 1, 1);
-            });
-            var save = ButtonAt(pageRoot, "report.export", 60, laptopMode ? 748 : 1511,
-                laptopMode ? 675 : 872, laptopMode ? 104 : 127, ExportReport, true, fontSize: laptopMode ? 37 : 45);
-            save.interactable = count > 0;
-            Label(pageRoot, "Export message", exportStatus ?? (count == 0 ? T("report.noData") : ""),
-                laptopMode ? 766 : 64, laptopMode ? 747 : 1643, laptopMode ? 790 : 866,
-                laptopMode ? 99 : 96, laptopMode ? 27 : 32, ColorFrom(0xE4D9EE));
+
+            int buttonY = laptopMode ? 731 : 1480;
+            int buttonWidth = laptopMode ? 735 : 872;
+            ButtonAt(pageRoot, "dossier.open", 60, buttonY, buttonWidth, laptopMode ? 91 : 115,
+                () => OpenDossier(Page.Report), true, fontSize: laptopMode ? 35 : 40);
+            var save = ButtonAt(pageRoot, "report.export", laptopMode ? 823 : 60,
+                laptopMode ? buttonY : buttonY + 126, buttonWidth, laptopMode ? 91 : 105, ExportReport,
+                fontSize: laptopMode ? 35 : 40);
+            save.interactable = categories > 0;
+            if (exportStatus != null)
+                Label(pageRoot, "Export message", exportStatus, 64, laptopMode ? 828 : 1715,
+                    laptopMode ? 1496 : 866, 43, 26, Mist);
         }
 
         private void ExportReport()

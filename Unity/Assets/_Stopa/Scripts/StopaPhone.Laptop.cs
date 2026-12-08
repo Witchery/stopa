@@ -46,9 +46,12 @@ namespace Stopa
             LaptopShortcut("lab.nav", 360, Page.Lab);
             LaptopShortcut("ui.settings", 514, Page.Settings);
             LaptopShortcut("cases.title", 668, Page.Cases);
+            LaptopShortcut("report.title", 797, Page.Report);
 
             if (page != Page.Home)
                 BuildLaptopWindow(page);
+            else
+                DrawMissionCard(490, 233, 845);
             BuildTaskbar();
         }
 
@@ -57,7 +60,7 @@ namespace Stopa
             var desktop = pageRoot;
             laptopWindow = Box(desktop, "App window", 147, 53, 1484, 850);
             Panel(laptopWindow, "Window shadow", 10, 16, 1484, 850, new Color(.012f, .025f, .034f, .69f));
-            bool darkWindow = LaptopApp(page) == Page.Cases || page is Page.RoomTasks or Page.Badges;
+            bool darkWindow = LaptopApp(page) is Page.Cases or Page.Report || page is Page.RoomTasks or Page.Badges;
             var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, darkWindow ? Night : Paper);
             surface.raycastTarget = true;
             Panel(laptopWindow, "Title bar", 0, 0, 1484, 67, Night);
@@ -86,6 +89,8 @@ namespace Stopa
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Pin: LaptopPin(); break;
+                case Page.PinLesson: DrawPinLesson(); break;
+                case Page.Dossier: DrawDossier(); break;
                 case Page.Cases: DrawCases(); break;
                 case Page.Case: DrawCase(); break;
                 case Page.Report: DrawReport(); break;
@@ -116,6 +121,7 @@ namespace Stopa
             AddTaskbarApp(taskbar, Page.Lab, 500);
             AddTaskbarApp(taskbar, Page.Settings, 661);
             AddTaskbarApp(taskbar, Page.Cases, 822);
+            AddTaskbarApp(taskbar, Page.Report, 983);
             Rule(taskbar, "Clock divider", 1488, 20, 2, 38, Seam);
             Label(taskbar, "Clock", "08:42", 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight);
         }
@@ -142,11 +148,11 @@ namespace Stopa
                 if (open) SelectLauncher();
                 return;
             }
-            desktopLauncher = FramedSurface(pageRoot, "Start launcher", 16, 441, 448, 469, Night, Seam);
+            desktopLauncher = FramedSurface(pageRoot, "Start launcher", 16, 366, 448, 544, Night, Seam);
             Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 67, 36, Cream, true);
             Rule(desktopLauncher, "Launcher divider", 27, 77, 394, 2, Seam);
             int y = 86;
-            foreach (Page app in new[] { Page.Chat, Page.Messages, Page.Cases, Page.Lab, Page.Settings })
+            foreach (Page app in new[] { Page.Chat, Page.Messages, Page.Cases, Page.Lab, Page.Report, Page.Settings })
             {
                 string key = LaptopAppName(app);
                 var launcherApp = DesktopButton(desktopLauncher, key + " launcher", "", 23, y, 402, 62, () => OpenLaptopApp(app));
@@ -181,15 +187,17 @@ namespace Stopa
                 return;
             }
             if (app == Page.Chat) OpenChat();
+            else if (app == Page.Report) OpenReport(Page.Home);
             else Show(app);
         }
 
         private static Page LaptopApp(Page page) => page switch
         {
-            Page.Chat or Page.Result or Page.Card or Page.Pin => Page.Chat,
+            Page.Chat or Page.Result or Page.Card or Page.Pin or Page.PinLesson => Page.Chat,
             Page.Messages or Page.Verification => Page.Messages,
             Page.Lab or Page.Links or Page.Password or Page.Guide or Page.RoomTasks or Page.Badges => Page.Lab,
-            Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo => Page.Cases,
+            Page.Cases or Page.Case or Page.BrowserScan or Page.ServerDemo => Page.Cases,
+            Page.Report or Page.Dossier => Page.Report,
             _ => Page.Settings
         };
 
@@ -199,6 +207,7 @@ namespace Stopa
             Page.Messages => "app.sms.name",
             Page.Lab => "lab.nav",
             Page.Cases => "cases.title",
+            Page.Report => "report.title",
             _ => "ui.settings"
         };
 

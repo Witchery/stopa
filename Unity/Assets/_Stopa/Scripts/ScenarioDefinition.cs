@@ -52,12 +52,26 @@ namespace Stopa
                 else if (choicesToken != null)
                     throw new FormatException($"Choices at scenario node '{id}' must be an object.");
 
+                var leaks = new Dictionary<string, string>(StringComparer.Ordinal);
+                if (node["leaks"] is JObject effects)
+                {
+                    foreach (var effect in effects.Properties())
+                    {
+                        string value = ReadString(effect.Value);
+                        if (!choices.ContainsKey(effect.Name) || string.IsNullOrWhiteSpace(value))
+                            throw new FormatException($"Invalid leak on choice '{effect.Name}' at scenario node '{id}'.");
+                        leaks.Add(effect.Name, value);
+                    }
+                }
+                else if (node["leaks"] != null)
+                    throw new FormatException($"Leaks at scenario node '{id}' must be an object.");
+
                 var endingToken = node["ending"];
                 string ending = ReadString(endingToken);
                 bool hasResult = endingToken != null;
                 if ((hasResult && string.IsNullOrWhiteSpace(ending)) || hasResult == (choices.Count > 0))
                     throw new FormatException($"Scenario node '{id}' requires choices or an ending, but cannot have both.");
-                if (!nodes.TryAdd(id, new ScenarioNode(view, ending, choices)))
+                if (!nodes.TryAdd(id, new ScenarioNode(id, view, ending, choices, leaks)))
                     throw new FormatException($"Duplicate scenario node '{id}'.");
             }
 
@@ -90,15 +104,20 @@ namespace Stopa
 
     internal sealed class ScenarioNode
     {
+        internal string Id { get; }
         internal string View { get; }
         internal string Ending { get; }
         internal IReadOnlyDictionary<string, string> Choices { get; }
+        internal IReadOnlyDictionary<string, string> Leaks { get; }
 
-        internal ScenarioNode(string view, string ending, Dictionary<string, string> choices)
+        internal ScenarioNode(string id, string view, string ending, Dictionary<string, string> choices,
+            Dictionary<string, string> leaks)
         {
+            Id = id;
             View = view;
             Ending = ending;
             Choices = choices;
+            Leaks = leaks;
         }
     }
 

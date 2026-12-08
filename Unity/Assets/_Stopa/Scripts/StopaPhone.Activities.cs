@@ -11,6 +11,9 @@ namespace Stopa
         private Texture2D comicAtlas;
         private int outcomeBeatIndex;
         private SafetyDeck safetyDeck;
+        private SafetyDeck storySafetyDeck;
+        private bool storyCardsCompleted;
+        private SafetyDeck CurrentSafetyDeck => currentPage == Page.Guide ? safetyDeck : storySafetyDeck;
         private Action<float> activityAnimation;
         private float animationTime;
         private float activityDuration;
@@ -30,49 +33,44 @@ namespace Stopa
                 compromised ? ColorFrom(0x473238) : Glass);
             AnimateOutcome(stage, beat);
             ActivityCaption(stage, "Outcome caption", T(beat.Caption), 425, 125, Color.white);
-
-            if (laptopMode)
-            {
-                if (last)
-                {
-                    var summary = Box(pageRoot, "Account summary", ToolsX, 221, ToolsWidth, 108);
-                    SummaryStatus(summary, compromised, ToolsWidth);
-                }
-                LaptopAction(last ? "ui.result.card" : "lab.next", 365,
-                    last ? () => OpenSafetyCards(false) : NextOutcome, true);
-                LaptopAction("story.replay", 504, ReplayOutcome);
-                LaptopAction("ui.restart", 643, Restart);
-                return;
-            }
+            string nextLabel = !last ? "story.nextScene" : storyCardsCompleted ? "story.toTraining" :
+                storySafetyDeck == null ? "ui.result.card" : "story.continueCards";
+            Action next = !last ? NextOutcome : () => OpenSafetyCards(false);
 
             if (last)
             {
-                var summary = Box(pageRoot, "Account summary", 60, 988, 872, 108);
-                SummaryStatus(summary, compromised, 872);
+                int x = laptopMode ? ToolsX : 60;
+                int width = laptopMode ? ToolsWidth : 872;
+                var summary = Box(pageRoot, "Account summary", x, laptopMode ? 221 : 988, width, 108);
+                SummaryStatus(summary, compromised, width);
+                Label(pageRoot, "M08 explanation", T(OutcomeExplanation()), laptopMode ? x : x + 16,
+                    laptopMode ? 323 : 1072, laptopMode ? width : width - 32, laptopMode ? 152 : 122,
+                    laptopMode ? 30 : 34, Ink);
             }
-            ButtonAt(pageRoot, last ? "ui.result.card" : "lab.next", 60, 1198, 872, 151,
-                last ? () => OpenSafetyCards(false) : NextOutcome, true);
-            ButtonAt(pageRoot, "story.replay", 60, 1367, 872, 142, ReplayOutcome);
-            ButtonAt(pageRoot, "ui.restart", 60, 1527, 872, 142, Restart);
+
+            int actionY = laptopMode ? (last ? 473 : 225) : (last ? 1198 : 980);
+            firstButton = ButtonAt(pageRoot, nextLabel, laptopMode ? ToolsX : 60, actionY,
+                laptopMode ? ToolsWidth : 872, laptopMode ? 116 : 151, next, true, fontSize: laptopMode ? 36 : 45);
         }
 
         private void SummaryStatus(RectTransform summary, bool compromised, float width)
         {
-            var surface = Panel(summary, "Status", 0, 0, width, 117,
+            var surface = Panel(summary, "Status", 0, 0, width, 80,
                 compromised ? ColorFrom(0xFFF0F2) : ColorFrom(0xE4F4E9));
             Label(surface.rectTransform, "Account state", T(compromised ? "story.account_lost" : "story.account_safe"),
-                26, 0, width - 52, 117, 42, compromised ? Warning : Teal, true, TextAlignmentOptions.Center);
+                26, 0, width - 52, 80, 38, compromised ? Warning : Teal, true, TextAlignmentOptions.Center);
         }
+
+        private string OutcomeExplanation() => run.Ending switch
+        {
+            M08Ending.Compromised => "m08.hacked.explain",
+            M08Ending.Protected => "m08.refuse.explain",
+            _ => "m08.verified.explain"
+        };
 
         private void NextOutcome()
         {
             outcomeBeatIndex++;
-            Show(Page.Result);
-        }
-
-        private void ReplayOutcome()
-        {
-            outcomeBeatIndex = 0;
             Show(Page.Result);
         }
 
@@ -137,25 +135,36 @@ namespace Stopa
 
         private void OpenSafetyCards(bool training)
         {
-            safetyDeck = new SafetyDeck(training);
-            Show(training ? Page.Guide : Page.Card);
+            if (training)
+            {
+                safetyDeck = new SafetyDeck(true);
+                Show(Page.Guide);
+            }
+            else if (storyCardsCompleted)
+                Show(Page.Lab);
+            else
+            {
+                storySafetyDeck ??= new SafetyDeck(false);
+                Show(Page.Card);
+            }
         }
 
         private void DrawSafetyCards(bool training)
         {
+            var deck = CurrentSafetyDeck;
             Action back = () => Show(training ? Page.Lab : Page.Result);
             if (laptopMode)
                 LaptopHeader("lab.guide.title", training ? "lab.subtitle" : "app.chat.name");
             else
                 Header("lab.guide.title", training ? "lab.nav" : "app.chat.name", back, protectedBadge, Accent);
-            string topic = "lesson." + safetyDeck.Topic;
-            bool answered = safetyDeck.Correct.HasValue;
-            bool correct = safetyDeck.Correct == true;
+            string topic = "lesson." + deck.Topic;
+            bool answered = deck.Correct.HasValue;
+            bool correct = deck.Correct == true;
             Color background = answered
                 ? ColorFrom(correct ? 0x174643u : 0x483138u)
                 : Glass;
-            var stage = ActivityStage("Safety card stage", safetyDeck.Index, safetyDeck.Count, background);
-            ComicIcon icon = answered ? (correct ? ComicIcon.Shield : ComicIcon.Trickster) : safetyDeck.Icon;
+            var stage = ActivityStage("Safety card stage", deck.Index, deck.Count, background);
+            ComicIcon icon = answered ? (correct ? ComicIcon.Shield : ComicIcon.Trickster) : deck.Icon;
             var illustration = Sticker(stage, icon, "Card illustration", 256, 83, 360);
             ActivityCaption(stage, "Card message", T(topic + (answered ? (correct ? ".correct" : ".wrong") : ".prompt")),
                 420, 123, Color.white);
@@ -180,34 +189,43 @@ namespace Stopa
             }
             else if (correct)
             {
-                ActivityAction(safetyDeck.Finished ? "lesson.finish" : "lab.next", first,
-                    safetyDeck.Finished ? back : AdvanceCard, true);
+                ActivityAction(deck.Finished ? "story.toTraining" : "lesson.nextCard", first,
+                    deck.Finished ? () => Show(Page.Lab) : AdvanceCard, true);
             }
             else
             {
                 ActivityAction("lab.retry", first, RetryCard, true);
             }
 
-            if (laptopMode)
-                LaptopAction(training ? "lab.back" : "ui.result.return", 683, back);
+            if (laptopMode && training && !deck.Finished)
+                LaptopAction("lab.back", 683, back);
         }
 
         private void AnswerCard(int option)
         {
-            safetyDeck.Answer(option);
-            if (currentPage == Page.Guide && safetyDeck.Finished) CompleteTraining(TrainingTask.Cards);
+            var deck = CurrentSafetyDeck;
+            deck.Answer(option);
+            if (deck.Finished)
+            {
+                if (currentPage == Page.Guide) CompleteTraining(TrainingTask.Cards);
+                else
+                {
+                    storyCardsCompleted = true;
+                    SaveProgress();
+                }
+            }
             Show(currentPage);
         }
 
         private void RetryCard()
         {
-            safetyDeck.Retry();
+            CurrentSafetyDeck.Retry();
             Show(currentPage);
         }
 
         private void AdvanceCard()
         {
-            if (safetyDeck.Advance()) Show(currentPage);
+            if (CurrentSafetyDeck.Advance()) Show(currentPage);
         }
 
         private void ActivityAction(string label, float y, Action action, bool primary = false)

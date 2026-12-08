@@ -1,23 +1,23 @@
 # STOPA · stav MoSCoW v2
 
-Stav k 3. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 11. 2026. **DONE** označuje funkciu doloženú v pracovnej verzii alebo hotový projektový výstup. **ČIASTOČNE** označuje zvyšné kritériá. **OTVORENÉ** označuje položku bez implementácie. **BLOKOVANÉ** označuje chýbajúcu licenciu, oprávnenie alebo inú závislosť.
+Stav k 8. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 11. 2026. **DONE** označuje funkciu doloženú v pracovnej verzii alebo hotový projektový výstup. **ČIASTOČNE** označuje zvyšné kritériá. **OTVORENÉ** označuje položku bez implementácie. **BLOKOVANÉ** označuje chýbajúcu licenciu, oprávnenie alebo inú závislosť.
 
 ## Rýchle výhry
 
 | ID | Priorita | Požiadavka | Stav | Dôkaz alebo ďalší krok |
 |---|---|---|---|---|
 | M02 | Must | WebGL build | BLOKOVANÉ | Unity 6000.3.29f1 aj WebGL modul sú nainštalované. Dávkový build zastavila chýbajúca licencia Unity (exit 198). |
-| M04 | Must | Súkromie, všetko lokálne | **DONE** | Aktuálne scenáre, tréning a nastavenia spracúva hra lokálne. Nastavenia sú v `PlayerPrefs`. Tréning a karty fungujú priamo v hre. |
+| M04 | Must | Súkromie, všetko lokálne | ČIASTOČNE | Scenáre, tréning a nastavenia spracúva hra lokálne. Samostatné úvodné vysvetlenie merania a exportu z auditu zostáva otvorené. |
 | M05 | Must | Pred/po, zmena nastavenia a opakované meranie | ČIASTOČNE | Obrazovky Pred a Po a zvýraznenie rozdielu. JavaScript most overený v Chromium pri zmene okna. Overenie v zostavenej hre čaká na M02. |
 | M08 | Must | Kamarát pýta 2FA kód | **DONE** | `M08Run.cs` a telefón/notebook. Overenie, odmietnutie, nátlak a potvrdenie odoslania. |
-| M09 | Must | Falošná prihlasovacia stránka | **DONE** | Pravá a falošná pozvánka, porovnanie domén, výber dôkazu a animovaný následok. |
+| M09 | Must | Falošná prihlasovacia stránka | ČIASTOČNE | Porovnanie domén, dôkaz, animovaný následok a únik v prehľade. Herná vetva obnovy účtu po úniku zostáva otvorená. |
 | M10 | Must | Hlasovka „mám nové číslo“ | **DONE** | Hrateľná hlasovka s reakciami, overením na pôvodnom čísle a následkom. |
-| M11 | Must | AI chatbot „kamarát“ | **DONE** | Lokálny chat s pravým a falošným profilom, porovnanie odpovede s posledným stretnutím. |
+| M11 | Must | AI chatbot „kamarát“ | **DONE** | Štyri fiktívne žiadosti o údaje, overenie profilu, uložený rozhovor a dôsledky v prehľade únikov. |
 | M12 | Must | AI obrázok / fake news | **DONE** | Ilustrovaný príspevok sa porovná s dnešným školským oznamom. Zdieľanie má odlišné následky pri pravom ozname a fáme. |
-| M13 | Must | Lupa na odkaz | **DONE** | Praktický tréning ukazuje hostiteľa fiktívnej URL, spätnú väzbu a skóre. |
-| M15 | Must | Karty „Ako sa chrániť“ a overené zdroje | **DONE** | Karty kódu, odkazov a hesiel fungujú offline na telefóne aj notebooku. Odkazy na zdroje boli z hry odstránené na žiadosť tímu. |
+| M13 | Must | Lupa na odkaz | ČIASTOČNE | Tréning a porovnanie domén v M09 fungujú a hra varuje pred verdiktom bez overenia. Fiktívny vek domény zostáva otvorený. |
+| M15 | Must | Karty „Ako sa chrániť“ a overené zdroje | ČIASTOČNE | Karty kódu, odkazov, hesiel a PIN-u fungujú v hre. Ďalšie koncové karty a karta o vydieraní podľa auditu zostávajú otvorené. |
 | M16 | Must | Lokálna kontrola sily hesla | **DONE** | `SafetyLab.cs`, vytvorenie a zopakovanie fiktívnej frázy, lokálne hodnotenie a animovaný výsledok. |
-| M17 | Must | Lokalizácia SK + EN | **DONE** | Obe jazykové verzie aktuálneho prototypu, prepínač v nastaveniach. Chat je Bodkruh v SK a DotLoop v EN. |
+| M17 | Must | Lokalizácia SK + EN | **DONE** | Obe jazykové verzie aktuálneho prototypu, prepínač v nastaveniach. Chat sa v SK aj EN volá Snapchat. |
 | M18 | Must | Lokálny export telemetrie | **DONE** | Windows export obsahuje iba ID a body kategórií 2 až 5. Stiahnutie v Chromium overené na JavaScript moste. |
 | M19 | Must | Hlasovky, prehrávač a titulky | **DONE** | SK/EN zvuk, prepínateľné titulky a prehrávanie s pauzou. |
 | M25 | Must | Evidencia využitia AI | **DONE** | [Evidencia AI](AI-Development-Log.md) obsahuje záznamy o zadaní, použití a overení. Pri ďalšej práci ju priebežne dopĺňať. |
@@ -27,17 +27,17 @@ Stav k 3. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 
 
 | ID | Priorita | Požiadavka | Stav | Dôkaz alebo ďalší krok |
 |---|---|---|---|---|
-| M01 | Must | Simulovaný telefón | **DONE** | Domovská plocha, oznam, chat, SMS, tréning a nastavenia. |
+| M01 | Must | Simulovaný telefón | ČIASTOČNE | Telefón má plochu, chat, SMS, prípady, tréning a report. Samostatný feed, prehliadač a AI chat ako aplikácie podľa v3 zostávajú po prototype. |
 | M03 | Must | „Čo o tebe vie každá stránka“, WebGL sken | ČIASTOČNE | Sken číta veľkosť okna, UTC posun a dotyk. Funkcie prehliadača overené. Overenie v zostavenej hre čaká na M02. |
 | M06 | Must | Vetviaci engine scenárov z JSON | **DONE** | `ScenarioDefinition.cs` validuje graf. `m08.json` riadi uzly, voľby a štyri konce existujúceho scenára na oboch zariadeniach. |
-| M14 | Must | Záverečný report „Tvoja STOPA“ a osobný kyberindex | ČIASTOČNE | Päť kategórií, skóre a cielené odporúčania fungujú. ID a pravidlá nových ukazovateľov potrebuje tím porovnať s finálnou tabuľkou kyberindexu. |
-| M20 | Must | Grafika klonov platforiem | **DONE** | Vlastné rozhrania chatu, hlasovky, náhľadu webu a Fotochatu. Šesť ilustrovaných prípadov je dostupných na oboch herných zariadeniach. |
+| M14 | Must | Záverečný report „Tvoja STOPA“ a osobný kyberindex | ČIASTOČNE | Report ukazuje úlohy, skóre a pôvod prezradených údajov. Finálne zosúladenie ukazovateľov a veta o NCSI podľa v3 zostávajú otvorené. |
+| M20 | Must | Grafika klonov platforiem | ČIASTOČNE | Vlastné rozhrania chatu, hlasovky, náhľadu webu a Fotochatu. Feed, stories a video podľa v3 zostávajú po prototype. |
 | M21 | Must | Dokumentácia a odovzdávky | ČIASTOČNE | PDF GDD/ADD/TDD, testovací protokol, krátky opis, trailer a dotazník na tlač. Zostávajú platformové buildy, overenie na čistom účte a školské odovzdanie. |
 | M22 | Must | Cieľové testovanie a dotazník | ČIASTOČNE | Trasa pilotu a anonymný dotazník pripravené. Výsledky cieľovej skupiny vzniknú po hraní v triede. |
 | M07 | Should | Android APK | OTVORENÉ | APK a test na telefóne neboli doložené. |
 | M23 | Should | Android sken bez povolení | ČIASTOČNE | Systém, veľkosť herného okna a hustota displeja. Android vetva skompilovaná, zostáva APK a kontrola na zariadení. |
 | S01 | Should | Žiadosti o povolenia ako herná situácia | **DONE** | Hráč porovná fotoaparát alebo kontakty s otvorenou funkciou. Rozhodnutie a dôkaz overené vo Windows náhľade. |
-| S02 | Should | Fotka prezradí viac | **DONE** | Hráč otvorí detaily ukážkovej fotky a rozhodne podľa GPS. Rozhodnutie a dôkaz overené vo Windows náhľade. |
+| S02 | Should | Fotka prezradí viac | ČIASTOČNE | Hráč rozhoduje podľa GPS. Tri samostatné stopy podľa v3 zostávajú po prototype. |
 | S09 | Should | Učiteľský súhrn triedy, offline HTML | **DONE** | [Triedny súhrn](overenie/triedny-suhrn.html) spracuje viac exportov a zobrazí priemery aj počty. Overené s odpojenou sieťou. |
 
 ## Doplnky
