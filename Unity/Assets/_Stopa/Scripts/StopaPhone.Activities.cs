@@ -9,7 +9,6 @@ namespace Stopa
     {
         private const string ComicAtlasResource = "StopaUI/comic-stickers";
         private Texture2D comicAtlas;
-        private int outcomeBeatIndex;
         private SafetyDeck safetyDeck;
         private SafetyDeck storySafetyDeck;
         private bool storyCardsCompleted;
@@ -21,57 +20,74 @@ namespace Stopa
         private void DrawOutcome()
         {
             if (laptopMode)
-                LaptopHeader("story.title", "app.chat.name");
+                LaptopHeader("debrief.title", "m08.title");
             else
-                Header("story.title", "app.chat.name", () => Show(Page.Home), chatIcon, Accent);
+                Header("debrief.title", "m08.title", () => Show(Page.Home), chatIcon, Accent);
 
-            OutcomeBeat[] beats = OutcomeStoryboard.For(run.Ending);
-            OutcomeBeat beat = beats[outcomeBeatIndex];
-            bool last = outcomeBeatIndex == beats.Length - 1;
-            bool compromised = run.Ending == M08Ending.Compromised;
-            var stage = ActivityStage("Outcome stage", outcomeBeatIndex, beats.Length,
-                compromised ? ColorFrom(0x473238) : Glass);
-            AnimateOutcome(stage, beat);
-            ActivityCaption(stage, "Outcome caption", T(beat.Caption), 425, 125, Color.white);
-            string nextLabel = !last ? "story.nextScene" : storyCardsCompleted ? "story.toTraining" :
-                storySafetyDeck == null ? "ui.result.card" : "story.continueCards";
-            Action next = !last ? NextOutcome : () => OpenSafetyCards(false);
+            ActionEvaluation eval = run.Evaluation;
+            bool compromised = eval.Score == 0;
+            int x = laptopMode ? MainX : 60;
+            int width = laptopMode ? 900 : 872;
+            int listY = laptopMode ? 210 : 345;
+            int listH = laptopMode ? 700 : 1070;
 
-            if (last)
+            var list = Scroll(pageRoot, x, listY, width, listH);
+
+            var scoreRow = Row(list, 118);
+            var badge = FramedSurface(scoreRow, "Debrief score", 0, 0, width - 16, 104,
+                compromised ? ColorFrom(0x3A2D32) : Glass,
+                compromised ? Warning : Seam);
+            Label(badge, "Indicator label",
+                string.Format(T("debrief.indicator"), eval.Indicator, eval.Points, eval.MaxPoints, eval.Score),
+                28, 12, width - 72, 80, laptopMode ? 33 : 38, compromised ? ColorFrom(0xFFC3A8) : Mint, true);
+
+            DrawDebriefCard(list, width - 16, "debrief.heading.did", T(eval.Debrief.DidKey), Amber);
+            DrawDebriefCard(list, width - 16, "debrief.heading.caused", T(eval.Debrief.CausedKey),
+                compromised ? ColorFrom(0xFFC3A8) : Cream);
+            DrawDebriefCard(list, width - 16, "debrief.heading.protect", T(eval.Debrief.ProtectKey), Mint);
+
+            string summary = FormatRecordedActions(run.Core);
+            if (!string.IsNullOrEmpty(summary))
+                DrawDebriefCard(list, width - 16, "debrief.heading.actions", summary, Mist);
+
+            string nextLabel = storyCardsCompleted ? "story.toTraining"
+                : storySafetyDeck == null ? "ui.result.card" : "story.continueCards";
+            if (laptopMode)
             {
-                int x = laptopMode ? ToolsX : 60;
-                int width = laptopMode ? ToolsWidth : 872;
-                var summary = Box(pageRoot, "Account summary", x, laptopMode ? 221 : 988, width, 108);
-                SummaryStatus(summary, compromised, width);
-                Label(pageRoot, "M08 explanation", T(OutcomeExplanation()), laptopMode ? x : x + 16,
-                    laptopMode ? 323 : 1072, laptopMode ? width : width - 32, laptopMode ? 152 : 122,
-                    laptopMode ? 30 : 34, Ink);
+                firstButton = ButtonAt(pageRoot, nextLabel, ToolsX, 224, ToolsWidth, 118, () => OpenSafetyCards(false), true, fontSize: 34);
+                ButtonAt(pageRoot, "debrief.retry", ToolsX, 366, ToolsWidth, 110, RestartM08, fontSize: 34);
+                ButtonAt(pageRoot, "report.title", ToolsX, 498, ToolsWidth, 110, () => OpenReport(Page.Result), fontSize: 34);
             }
-
-            int actionY = laptopMode ? (last ? 473 : 225) : (last ? 1198 : 980);
-            firstButton = ButtonAt(pageRoot, nextLabel, laptopMode ? ToolsX : 60, actionY,
-                laptopMode ? ToolsWidth : 872, laptopMode ? 116 : 151, next, true, fontSize: laptopMode ? 36 : 45);
+            else
+            {
+                firstButton = ButtonAt(pageRoot, nextLabel, 60, 1448, 872, 126, () => OpenSafetyCards(false), true, fontSize: 40);
+                ButtonAt(pageRoot, "debrief.retry", 60, 1592, 872, 116, RestartM08, fontSize: 38);
+            }
         }
 
-        private void SummaryStatus(RectTransform summary, bool compromised, float width)
+        private void DrawDebriefCard(RectTransform list, int width, string headingKey, string bodyText, Color accent)
         {
-            var surface = Panel(summary, "Status", 0, 0, width, 80,
-                compromised ? ColorFrom(0xFFF0F2) : ColorFrom(0xE4F4E9));
-            Label(surface.rectTransform, "Account state", T(compromised ? "story.account_lost" : "story.account_safe"),
-                26, 0, width - 52, 80, 38, compromised ? Warning : Teal, true, TextAlignmentOptions.Center);
+            var probe = Label(list, "Measure", bodyText, 0, 0, width - 56, 1, laptopMode ? 30 : 37, Cream);
+            float bodyH = Mathf.Ceil(probe.GetPreferredValues(bodyText, width - 64, 10000).y) + 14;
+            Destroy(probe.gameObject);
+            float cardH = Math.Max(148f, bodyH + 84f);
+            var row = Row(list, cardH + 14f);
+            var card = FramedSurface(row, headingKey, 0, 0, width, cardH, Glass, Seam);
+            Label(card, "Heading", T(headingKey), 28, 16, width - 56, 48, laptopMode ? 28 : 34, accent, true);
+            Label(card, "Body", bodyText, 28, 68, width - 56, bodyH + 8, laptopMode ? 30 : 37, Cream,
+                alignment: TextAlignmentOptions.TopLeft);
         }
 
-        private string OutcomeExplanation() => run.Ending switch
+        private string FormatRecordedActions(ActionScenarioRun scenarioRun)
         {
-            M08Ending.Compromised => "m08.hacked.explain",
-            M08Ending.Protected => "m08.refuse.explain",
-            _ => "m08.verified.explain"
-        };
-
-        private void NextOutcome()
-        {
-            outcomeBeatIndex++;
-            Show(Page.Result);
+            var names = new System.Collections.Generic.List<string>();
+            var list = scenarioRun.Evidence;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!scenarioRun.Definition.TryGetAction(list[i].ActionId, out var def)) continue;
+                names.Add(T(def.LabelKey));
+            }
+            return string.Join(" → ", names);
         }
 
         private void AnimateOutcome(RectTransform stage, OutcomeBeat beat)

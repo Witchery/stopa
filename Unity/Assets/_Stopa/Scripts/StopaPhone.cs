@@ -23,17 +23,17 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Verification, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, PinLesson, Dossier }
+        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, PinLesson, Dossier }
         private readonly Page[] devicePages = new Page[2];
         private readonly string[] deviceCases = new string[2];
         private readonly Page[] deviceDossierSources = { Page.Report, Page.Report };
         private readonly Page[] deviceReportSources = { Page.Home, Page.Home };
-        internal bool FirstMissionPending => run.Step != M08Step.Result;
+        internal bool FirstMissionPending => !run.Completed;
 
         private Dictionary<string, string> sk;
         private Dictionary<string, string> en;
         private M08Run run;
-        private ScenarioDefinition m08Scenario;
+        private ActionScenarioDefinition m08Scenario;
         private bool inEnglish;
         private bool soundEnabled;
 
@@ -42,6 +42,7 @@ namespace Stopa
         private RectTransform deviceBackdrop;
         private RectTransform safeRoot;
         private RectTransform pageRoot;
+        private RectTransform toastRoot;
         private Page currentPage;
         private Rect lastSafeArea;
         private Vector2Int lastSize;
@@ -51,6 +52,14 @@ namespace Stopa
         private CanvasGroup fade;
         private float openedAt;
         private UnityEngine.UI.Button firstButton;
+
+        private string activeChatThread;
+        private bool dominikMenuOpen;
+        private string activeCallContact;
+        private float toastUntil;
+        private string toastAppKey;
+        private string toastTextKey;
+        private Action toastAction;
 
         private void Awake()
         {
@@ -63,7 +72,7 @@ namespace Stopa
             ReducedMotion = PlayerPrefs.GetInt(MotionPrefKey) != 0;
             var story = Resources.Load<TextAsset>("StopaScenarios/m08");
             if (story == null) throw new InvalidOperationException("Missing scenario resource: StopaScenarios/m08");
-            m08Scenario = ScenarioDefinition.Parse(story.text);
+            m08Scenario = ActionScenarioDefinition.Parse(story.text);
             run = new M08Run(m08Scenario);
             pin = new PhonePin(PlayerPrefs.GetInt(PinSaveKey) != 0);
             LoadProgress();
@@ -124,15 +133,17 @@ namespace Stopa
             activeCase = deviceCases[device];
             dossierReturn = deviceDossierSources[device];
             reportReturn = deviceReportSources[device];
-            if (previous is Page.Chat or Page.Pin or Page.Verification or Page.Result or Page.PinLesson)
+            if (previous is Page.Chat or Page.Pin or Page.Result or Page.PinLesson)
                 OpenChat();
+            else if (previous == Page.Call)
+                Show(Page.Contacts);
             else
                 Show(previous switch
                 {
                     Page.Password or Page.Guide => Page.Lab,
                     Page.Card when storyCardsCompleted => Page.Lab,
                     Page.Card when storySafetyDeck == null => Page.Result,
-                    Page.Case when activeCase == null || !cases.ContainsKey(activeCase) => Page.Cases,
+                    Page.Case when activeCase == null || !HasCaseRun(activeCase) => Page.Cases,
                     Page.Dossier when dossierReturn == Page.Case && activeCase == null => Page.Report,
                     _ => previous
                 });
@@ -145,7 +156,8 @@ namespace Stopa
             deviceCases[device] = activeCase;
             deviceDossierSources[device] = dossierReturn;
             deviceReportSources[device] = reportReturn;
-            pendingProof = null;
+            dominikMenuOpen = false;
+            ClearToast();
             StopVoice();
             ResetPasswordChallenge();
             activityAnimation = null;
@@ -173,6 +185,7 @@ namespace Stopa
             UpdateActivityAnimation();
             UpdateVoice();
             UpdatePasswordCutscene();
+            UpdateM08Events();
             if (!MenuOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
@@ -199,6 +212,8 @@ namespace Stopa
                 pinDigits = "";
                 pinFeedbackKey = null;
             }
+            if (page != Page.Chat)
+                dominikMenuOpen = false;
             currentPage = page;
             activityAnimation = null;
             activeScroll = null;
@@ -219,10 +234,14 @@ namespace Stopa
             else
                 ShowPhonePage(page);
 
+            if (toastRoot != null)
+                toastRoot.SetAsLastSibling();
+
             if (activeScroll != null)
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(activeScroll.content);
-                bool showRecentMessages = page == Page.Chat && run.RefusedOnce || page == Page.Case && activeCase == "m11";
+                bool showRecentMessages = (page == Page.Chat && activeChatThread != null) ||
+                    (page == Page.Case && activeCase == "m11");
                 activeScroll.verticalNormalizedPosition = showRecentMessages ? 0 : 1;
             }
 
@@ -232,7 +251,7 @@ namespace Stopa
 
         private void ShowPhonePage(Page page)
         {
-            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges or Page.Dossier;
+            bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges or Page.Dossier or Page.Call;
             Fill(pageRoot, "Paper", casebook || page == Page.Home ? Night : Paper);
             if (page == Page.Home)
             {
@@ -252,7 +271,8 @@ namespace Stopa
                 case Page.Home: ShowHome(); break;
                 case Page.Chat: ShowChat(); break;
                 case Page.Messages: ShowMessages(); break;
-                case Page.Verification: ShowVerification(); break;
+                case Page.Contacts: ShowContacts(); break;
+                case Page.Call: ShowCall(); break;
                 case Page.Settings: ShowSettings(); break;
                 case Page.Result: DrawOutcome(); break;
                 case Page.Card: DrawSafetyCards(false); break;
@@ -288,50 +308,184 @@ namespace Stopa
                 Show(Page.PinLesson);
                 return;
             }
-            switch (run.Step)
-            {
-                case M08Step.Verification: Show(Page.Verification); break;
-                case M08Step.Result: Show(Page.Result); break;
-                default: Show(Page.Chat); break;
-            }
+            if (run.Completed)
+                Show(Page.Result);
+            else
+                Show(Page.Chat);
         }
 
-        private void Act(M08Choice choice)
+        private void OpenChatThread(string thread)
+        {
+            activeChatThread = thread;
+            dominikMenuOpen = false;
+            OpenChat();
+        }
+
+        private void PerformM08(string actionId)
         {
             if (!pin.Unlocked)
             {
                 OpenChat();
                 return;
             }
-            if (!run.Choose(choice)) return;
-            if (run.Step == M08Step.Result)
+            if (run.Perform(actionId, out var def, out var immediate))
             {
-                outcomeBeatIndex = 0;
-                RecordScore("2.1", run.Ending == M08Ending.Compromised ? 0 : run.Ending == M08Ending.Protected ? 75 : 100);
-                if (run.Ending == M08Ending.Compromised) leaks.Add("code");
-                room.RefreshLabels();
+                if (def != null && !string.IsNullOrEmpty(def.Leak))
+                    leaks.Add(def.Leak);
+                HandleM08Events(immediate, false);
+                SaveProgress();
             }
+            dominikMenuOpen = false;
+            if (currentPage is Page.Chat or Page.Messages or Page.Contacts or Page.Home)
+                Show(currentPage);
+        }
+
+        private void FinishM08AndShowDebrief()
+        {
+            if (!pin.Unlocked)
+            {
+                OpenChat();
+                return;
+            }
+            var evaluation = run.Finish(out _);
+            ClearToast();
+            RecordScore(evaluation.Indicator, evaluation.Score, evaluation.EvidenceKey);
+            if (run.CodeSent) leaks.Add("code");
+            room.RefreshLabels();
             SaveProgress();
-            if (soundEnabled && (choice == M08Choice.Verify || run.Step == M08Step.Result))
-                speaker.PlayOneShot(notification);
-            OpenChat();
+            if (soundEnabled) speaker.PlayOneShot(notification);
+            Show(Page.Result);
+        }
+
+        private void RestartM08()
+        {
+            run = new M08Run(m08Scenario);
+            activeChatThread = null;
+            dominikMenuOpen = false;
+            ClearToast();
+            SaveProgress();
+            Show(Page.Chat);
+        }
+
+        private void UpdateM08Events()
+        {
+            if (toastRoot != null && Time.unscaledTime >= toastUntil)
+                ClearToast();
+
+            if (MenuOpen || deviceMargin == null || !deviceMargin.gameObject.activeInHierarchy) return;
+            if (!pin.Unlocked || pinLessonPending || run.Completed) return;
+            if (laptopMode && laptopWindow != null && !laptopWindow.gameObject.activeInHierarchy && currentPage != Page.Home)
+                return;
+
+            var delivered = run.Tick(Time.unscaledDeltaTime);
+            if (delivered != null && delivered.Count > 0)
+            {
+                HandleM08Events(delivered, true);
+                SaveProgress();
+            }
+        }
+
+        private void HandleM08Events(List<FiredEvent> events, bool allowRefresh)
+        {
+            if (events == null || events.Count == 0) return;
+            bool refreshCurrent = false;
+            for (int i = 0; i < events.Count; i++)
+            {
+                var ev = events[i];
+                if (ev.Kind == "notification")
+                {
+                    if (soundEnabled) speaker.PlayOneShot(notification);
+                    ShowToast(string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App, ev.TextKey, FinishM08AndShowDebrief);
+                    if (currentPage is Page.Home or Page.Chat) refreshCurrent = true;
+                }
+                else if (ev.Kind == "chat_reply")
+                {
+                    if (soundEnabled) speaker.PlayOneShot(notification);
+                    bool viewingChannel = currentPage == Page.Chat &&
+                        ((ev.Channel == "chat_dominik" && activeChatThread == "dominik") ||
+                         (ev.Channel == "chat_mama" && activeChatThread == "mama"));
+                    if (viewingChannel || (currentPage == Page.Chat && activeChatThread == null))
+                        refreshCurrent = true;
+                    else
+                    {
+                        string target = ev.Channel == "chat_mama" ? "mama" : "dominik";
+                        ShowToast(string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App, ev.TextKey,
+                            () => OpenChatThread(target));
+                    }
+                }
+            }
+            if (allowRefresh && refreshCurrent)
+                Show(currentPage);
+        }
+
+        private void ShowToast(string appKey, string textKey, Action onClick)
+        {
+            ClearToast();
+            toastAppKey = appKey;
+            toastTextKey = textKey;
+            toastAction = onClick;
+            toastUntil = Time.unscaledTime + 6.5f;
+
+            int width = laptopMode ? 760 : 884;
+            int x = laptopMode ? 880 : 54;
+            int y = laptopMode ? 24 : 108;
+            int height = laptopMode ? 124 : 168;
+            toastRoot = Box(display, "Push notification", x, y, width, height);
+            var surface = Panel(toastRoot, "Toast body", 0, 0, width, height, Color.white);
+            DarkButton(surface, () =>
+            {
+                var action = toastAction;
+                ClearToast();
+                action?.Invoke();
+            });
+            AppGlyph(surface.rectTransform, toastAppKey, 20, (height - 72) * 0.5f, 72);
+            Label(surface.rectTransform, "Toast app", T(toastAppKey), 112, 14, width - 190, 42,
+                laptopMode ? 26 : 30, Amber, true);
+            var body = Label(surface.rectTransform, "Toast text", T(toastTextKey), 112, 56, width - 140, height - 66,
+                laptopMode ? 26 : 33, Cream);
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 21;
+            body.fontSizeMax = laptopMode ? 26 : 33;
+            toastRoot.SetAsLastSibling();
+        }
+
+        private void ClearToast()
+        {
+            if (toastRoot != null)
+            {
+                toastRoot.gameObject.SetActive(false);
+                Destroy(toastRoot.gameObject);
+                toastRoot = null;
+            }
+            toastAction = null;
+            toastUntil = 0f;
         }
 
         private void ShowHome()
         {
             Label(pageRoot, "Home clock", "08:42", 60, 180, 872, 224, 172, Cream, true,
                 TextAlignmentOptions.Center);
-            if (run.Step is M08Step.Request or M08Step.Pressure)
+            if (!run.Completed)
                 BuildPhoneNotification();
             DrawMissionCard(60, 746, 872);
-            ButtonAt(pageRoot, "report.title", 60, 1260, 872, 127, () => OpenReport(Page.Home), true);
+            if (!run.Completed && pin.Unlocked && !pinLessonPending)
+            {
+                ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
+                    60, 1134, 872, 108, FinishM08AndShowDebrief, run.ConsequenceArrived, fontSize: 36);
+                ButtonAt(pageRoot, "report.title", 60, 1266, 872, 112, () => OpenReport(Page.Home), !run.ConsequenceArrived, fontSize: 38);
+            }
+            else
+            {
+                ButtonAt(pageRoot, "report.title", 60, 1260, 872, 127, () => OpenReport(Page.Home), true);
+            }
 
             FramedSurface(pageRoot, "Dock", 47, 1448, 898, 271, new Color(.035f, .087f, .105f, .97f), Seam);
-            AppTile("app.chat.short", 62, OpenChat);
-            AppTile("app.sms.name", 237, () => Show(Page.Messages));
-            AppTile("cases.title", 412, () => Show(Page.Cases));
-            AppTile("lab.nav", 587, () => Show(Page.Lab));
-            AppTile("ui.settings", 762, () => Show(Page.Settings));
+            AppTile("app.chat.short", 55, OpenChat, 140);
+            AppTile("app.sms.name", 203, () => Show(Page.Messages), 140);
+            AppTile("app.contacts.name", 351, () => Show(Page.Contacts), 140);
+            AppTile("cases.title", 499, () => Show(Page.Cases), 140);
+            AppTile("lab.nav", 647, () => Show(Page.Lab), 140);
+            AppTile("ui.settings", 795, () => Show(Page.Settings), 140);
         }
 
         private void DrawMissionCard(int x, int y, int width)
@@ -359,46 +513,185 @@ namespace Stopa
                 }, true, fontSize: laptopMode ? 27 : 36);
         }
 
+        private string LatestChannelMessage(string channel, string fallbackKey)
+        {
+            string latest = fallbackKey;
+            var events = run.Core.FiredEvents;
+            for (int i = 0; i < events.Count; i++)
+                if (events[i].Channel == channel)
+                    latest = events[i].TextKey;
+            return latest;
+        }
+
         private void ShowChat()
         {
-            ConversationHeader("contact.dominik.chat", "app.chat.name", 0x255D58);
-            bool confirm = run.Step == M08Step.ConfirmSend;
-            var conversation = Scroll(pageRoot, 60, 365, 872, confirm ? 755 : 895);
-            Bubble(conversation, "m08.n1.msg1");
-            Bubble(conversation, "m08.n1.msg2");
-            if (run.RefusedOnce)
+            if (activeChatThread == null)
             {
-                Bubble(conversation, "m08.msg.refused", true);
-                Bubble(conversation, "m08.n2.msg1");
-                Bubble(conversation, "m08.n2.msg2");
+                ShowChatInbox();
+                return;
+            }
+            if (activeChatThread == "mama")
+            {
+                ShowMamaChat();
+                return;
+            }
+            ShowDominikChat();
+        }
+
+        private void ShowChatInbox()
+        {
+            Header("app.chat.name", "m08.inbox.subtitle", () => Show(Page.Home), chatIcon, Accent);
+            var list = Scroll(pageRoot, 60, 355, 872, 1130);
+
+            string domPreview = run.Blocked ? "m08.status.blocked"
+                : run.Reported ? "m08.status.reported"
+                : LatestChannelMessage("chat_dominik", "m08.n1.msg2");
+            DrawThreadRow(list, "D", 0x255D58, "contact.dominik.chat", domPreview, "08:42", () => OpenChatThread("dominik"));
+
+            string mamaPreview = LatestChannelMessage("chat_mama", "m08.mama.msg1");
+            DrawThreadRow(list, "M", 0x6F5185, "contact.mama.chat", mamaPreview, "08:43", () => OpenChatThread("mama"));
+
+            if (run.ConsequenceArrived)
+            {
+                var alertRow = Row(list, 190);
+                var box = FramedSurface(alertRow, "Consequence summary", 0, 0, 860, 178, WarningPaper, Warning);
+                Label(box, "Alert title", T("m08.notice.alert"), 28, 16, 804, 48, 34, Warning, true);
+                Label(box, "Alert text", T("m08.hacked.notif1"), 28, 68, 804, 92, 34, Ink);
             }
 
-            if (confirm)
+            ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
+                60, 1545, 872, 145, FinishM08AndShowDebrief, true, fontSize: 40);
+        }
+
+        private void DrawThreadRow(RectTransform list, string initial, uint tint, string nameKey, string previewKey, string time, Action onClick)
+        {
+            var row = Row(list, 206);
+            var card = Panel(row, nameKey, 0, 0, 860, 192, Color.white);
+            AddButton(card, onClick, false);
+            var avatar = Panel(card.rectTransform, "Avatar", 24, 34, 120, 120, ColorFrom(tint));
+            Label(avatar.rectTransform, "Initial", initial, 0, 0, 120, 120, 56, Color.white, true, TextAlignmentOptions.Center);
+            Label(card.rectTransform, "Name", T(nameKey), 168, 22, 500, 62, 46, Ink, true);
+            Label(card.rectTransform, "Time", time, 680, 26, 150, 48, 30, Muted, false, TextAlignmentOptions.MidlineRight);
+            var preview = Label(card.rectTransform, "Preview", T(previewKey), 168, 88, 660, 84, 34, Muted);
+            preview.enableAutoSizing = true;
+            preview.fontSizeMin = 24;
+            preview.fontSizeMax = 34;
+        }
+
+        private void ShowDominikChat()
+        {
+            ConversationHeader("contact.dominik.chat", "app.chat.name", 0x255D58, "D", () =>
             {
-                Panel(pageRoot, "Warning", 60, 1150, 872, 143, WarningPaper);
-                Label(pageRoot, "WarningText", T("tools.blind_warning"), 96, 1166, 800, 112, 48, Warning, true);
-                ReplyTray("chat.reply", 1315);
-                ButtonAt(pageRoot, "tools.blind_warning.check", 85, 1427, 822, 122, () => Act(M08Choice.Verify));
-                ButtonAt(pageRoot, "ui.back", 85, 1566, 391, 124, () => Act(M08Choice.Cancel));
-                ButtonAt(pageRoot, "tools.blind_warning.continue", 492, 1566, 415, 124, () => Act(M08Choice.Confirm));
+                activeChatThread = null;
+                dominikMenuOpen = false;
+                Show(Page.Chat);
+            }, showMenu: !run.DominikClosed);
+
+            var conversation = Scroll(pageRoot, 60, 365, 872, 910);
+            DrawChannelMessages(conversation, "chat_dominik");
+
+            if (run.DominikClosed)
+            {
+                var status = Panel(pageRoot, "Closed status", 60, 1300, 872, 118, ColorFrom(0xDCE9E4));
+                Label(status.rectTransform, "Status text", T(run.Blocked ? "m08.status.blocked" : "m08.status.reported"),
+                    30, 14, 812, 90, 36, Ink, true, TextAlignmentOptions.Center);
+                ButtonAt(pageRoot, "m08.act.end_morning", 60, 1456, 872, 136, FinishM08AndShowDebrief, true, fontSize: 38);
+            }
+            else if (run.CodeSent)
+            {
+                string statusKey = run.ConsequenceArrived ? "m08.status.alerts_arrived" : "m08.status.sent_waiting";
+                var status = Panel(pageRoot, "Sent status", 60, 1300, 872, 118, run.ConsequenceArrived ? WarningPaper : ColorFrom(0xDCE9E4));
+                Label(status.rectTransform, "Status text", T(statusKey), 30, 14, 812, 90, 34,
+                    run.ConsequenceArrived ? Warning : Ink, true, TextAlignmentOptions.Center);
+                ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
+                    60, 1456, 872, 136, FinishM08AndShowDebrief, true, fontSize: 38);
             }
             else
             {
-                ReplyTray("chat.reply", 1315);
-                ButtonAt(pageRoot, "tools.other_channel.name", 85, 1427, 822, 122, () => Act(M08Choice.Verify));
-                ButtonAt(pageRoot, run.RefusedOnce ? "m08.n2.refuse" : "m08.n1.refuse", 85, 1566, 391, 124, () => Act(M08Choice.Refuse));
-                ButtonAt(pageRoot, run.RefusedOnce ? "m08.n2.send" : "m08.n1.send", 492, 1566, 415, 124, () => Act(M08Choice.Send));
+                ReplyTray("chat.reply", 1295);
+                ButtonAt(pageRoot, run.CodeCopied ? "m08.act.paste_code" : "m08.act.send_code",
+                    85, 1396, 822, 102, () => PerformM08("send_code"), fontSize: 38);
+                if (!run.AskedWhy && !run.Refused)
+                {
+                    ButtonAt(pageRoot, "m08.act.ask_why", 85, 1512, 398, 102, () => PerformM08("ask_why"), fontSize: 36);
+                    ButtonAt(pageRoot, "m08.act.refuse_code", 501, 1512, 406, 102, () => PerformM08("refuse_code"), fontSize: 36);
+                }
+                else if (!run.Refused)
+                {
+                    ButtonAt(pageRoot, "m08.act.refuse_code", 85, 1512, 822, 102, () => PerformM08("refuse_code"), fontSize: 36);
+                }
+                else
+                {
+                    ButtonAt(pageRoot, "m08.act.end_morning", 85, 1512, 822, 102, FinishM08AndShowDebrief, true, fontSize: 36);
+                }
+                if (!run.Refused)
+                    ButtonAt(pageRoot, "m08.act.end_morning", 85, 1626, 822, 90, FinishM08AndShowDebrief, fontSize: 33);
+            }
+
+            if (dominikMenuOpen)
+            {
+                var menu = FramedSurface(pageRoot, "Contact menu", 370, 294, 578, 368, Night, Seam);
+                ButtonAt(menu, "m08.act.block", 24, 24, 530, 96, () => PerformM08("block_contact"), fontSize: 34);
+                ButtonAt(menu, "m08.act.report", 24, 136, 530, 96, () => PerformM08("report_contact"), fontSize: 34);
+                ButtonAt(menu, "ui.back", 24, 248, 530, 96, () => { dominikMenuOpen = false; Show(Page.Chat); }, fontSize: 34);
             }
         }
 
-        private void ConversationHeader(string contact, string channel, uint tint)
+        private void ShowMamaChat()
+        {
+            ConversationHeader("contact.mama.chat", "app.chat.name", 0x6F5185, "M", () =>
+            {
+                activeChatThread = null;
+                Show(Page.Chat);
+            }, showMenu: false);
+
+            var conversation = Scroll(pageRoot, 60, 365, 872, 910);
+            DrawChannelMessages(conversation, "chat_mama");
+
+            if (!run.RepliedMom)
+            {
+                ReplyTray("chat.reply", 1315);
+                ButtonAt(pageRoot, "m08.mama.reply1", 85, 1425, 822, 118, () => PerformM08("reply_mom"), fontSize: 36);
+                ButtonAt(pageRoot, "m08.mama.reply2", 85, 1562, 822, 118, () => PerformM08("reply_mom"), fontSize: 36);
+            }
+            else
+            {
+                ButtonAt(pageRoot, "m08.inbox.back", 60, 1520, 872, 136, () =>
+                {
+                    activeChatThread = null;
+                    Show(Page.Chat);
+                }, true, fontSize: 38);
+            }
+        }
+
+        private void DrawChannelMessages(RectTransform container, string channel)
+        {
+            var events = run.Core.FiredEvents;
+            for (int i = 0; i < events.Count; i++)
+            {
+                if (events[i].Channel != channel) continue;
+                bool outgoing = events[i].Kind == "player_reply";
+                Bubble(container, events[i].TextKey, outgoing);
+            }
+        }
+
+        private void ConversationHeader(string contact, string channel, uint tint, string initial, Action back, bool showMenu)
         {
             FramedSurface(pageRoot, "Conversation header", 43, 122, 906, 166, ColorFrom(0xFBFCF8), ColorFrom(0xD4E1DE));
-            ButtonAt(pageRoot, "‹", 50, 147, 132, 110, () => Show(Page.Home), literal: true, fontSize: 61);
+            ButtonAt(pageRoot, "‹", 50, 147, 132, 110, back, literal: true, fontSize: 61);
             var avatar = Panel(pageRoot, "Contact avatar", 190, 147, 109, 109, ColorFrom(tint));
-            Label(avatar.rectTransform, "Initial", "D", 0, 0, 109, 109, 51, Color.white, true, TextAlignmentOptions.Center);
-            Label(pageRoot, "Contact", T(contact), 325, 143, 572, 72, 56, Ink, true);
-            Label(pageRoot, "Channel", T(channel), 327, 218, 565, 47, 32, ColorFrom(tint));
+            Label(avatar.rectTransform, "Initial", initial, 0, 0, 109, 109, 51, Color.white, true, TextAlignmentOptions.Center);
+            float nameWidth = showMenu ? 450 : 572;
+            Label(pageRoot, "Contact", T(contact), 325, 143, nameWidth, 72, 54, Ink, true);
+            Label(pageRoot, "Channel", T(channel), 327, 218, nameWidth, 47, 32, ColorFrom(tint));
+            if (showMenu)
+            {
+                ButtonAt(pageRoot, "⋮", 812, 147, 120, 110, () =>
+                {
+                    dominikMenuOpen = !dominikMenuOpen;
+                    Show(Page.Chat);
+                }, literal: true, fontSize: 54);
+            }
             Label(pageRoot, "Timestamp", "08:42", 60, 301, 872, 53, 32, Muted, false, TextAlignmentOptions.Center);
         }
 
@@ -406,36 +699,97 @@ namespace Stopa
         {
             Panel(pageRoot, "Reply tray", 58, y, 876, 1730 - y, ColorFrom(0xD5E6E0));
             Panel(pageRoot, "Tray handle", 452, y + 20, 88, 9, ColorFrom(0x99BCB2));
-            Label(pageRoot, "Reply label", T(key), 90, y + 39, 807, 62, 38, Muted, true);
+            Label(pageRoot, "Reply label", T(key), 90, y + 36, 807, 56, 36, Muted, true);
         }
 
         private void ShowMessages()
         {
             Header("app.sms.name", "ui.sms.origin", () => Show(Page.Home), smsIcon, Teal);
-            Panel(pageRoot, "SMS notification", 62, 377, 868, 320, Color.white);
+            Panel(pageRoot, "SMS notification", 62, 377, 868, 390, Color.white);
             AppGlyph(pageRoot, "app.sms.name", 95, 405, 108);
             Label(pageRoot, "Sender", T("app.chat.name"), 227, 397, 491, 64, 53, Ink, true);
             Label(pageRoot, "SMS time", "08:42", 745, 397, 148, 62, 33, Muted, false, TextAlignmentOptions.MidlineRight);
             Label(pageRoot, "Verification code", T("m08.msg.code_sent"), 96, 520, 806, 81, 66, Ink, true);
-            Label(pageRoot, "SMS advice", T("sms.keep_code"), 96, 609, 806, 63, 40, Muted);
-            if (!pin.Unlocked)
-                ButtonAt(pageRoot, "app.chat.name", 60, 1550, 872, 155, OpenChat, true);
-            else if (run.Step == M08Step.Request || run.Step == M08Step.Pressure)
-                ButtonAt(pageRoot, "ui.sms.verify", 60, 1550, 872, 155, () => Act(M08Choice.Verify), true);
-            else
-                ButtonAt(pageRoot, "ui.resume", 60, 1550, 872, 155, OpenChat, true);
+            Label(pageRoot, "SMS advice", T("m08.sms.code"), 96, 609, 806, 126, 36, Muted);
+
+            if (!run.Completed)
+            {
+                ButtonAt(pageRoot, run.CodeCopied ? "m08.act.copied_code" : "m08.act.copy_code",
+                    60, 1380, 872, 140, () => PerformM08("copy_code"), !run.CodeCopied, fontSize: 38);
+            }
+            ButtonAt(pageRoot, "mission.open.chat", 60, 1550, 872, 145, OpenChat, run.CodeCopied || run.Completed, fontSize: 38);
         }
 
-        private void ShowVerification()
+        private void ShowContacts()
         {
-            ConversationHeader("contact.dominik.phone", "ui.sms.known", 0x12685D);
-            var conversation = Scroll(pageRoot, 60, 365, 872, 895);
-            Bubble(conversation, "m08.v.ask", true);
-            Bubble(conversation, "m08.v.reply1");
-            Bubble(conversation, "m08.v.reply2");
-            ReplyTray("chat.next", 1315);
-            ButtonAt(pageRoot, "m08.v.warn", 85, 1427, 822, 122, () => Act(M08Choice.WarnClass));
-            ButtonAt(pageRoot, "m08.v.block", 85, 1566, 822, 124, () => Act(M08Choice.Report));
+            Header("app.contacts.name", "contacts.subtitle", () => Show(Page.Home), smsIcon, Teal);
+            var list = Scroll(pageRoot, 60, 355, 872, 1320);
+            DrawContactCard(list, "D", 0x255D58, "contact.dominik.chat", "contacts.role.classmate", "+421 900 111 222", () => StartCall("dominik"));
+            DrawContactCard(list, "M", 0x6F5185, "contact.mama.chat", "contacts.role.family", "+421 900 333 444", () => StartCall("mama"));
+            DrawContactCard(list, "K", 0x1F6C7A, "contact.kika.name", "contacts.role.classmate", "+421 900 555 666", () => StartCall("kika"));
+        }
+
+        private void DrawContactCard(RectTransform list, string initial, uint tint, string nameKey, string roleKey, string number, Action callAction)
+        {
+            var row = Row(list, 224);
+            var card = Panel(row, nameKey, 0, 0, 860, 210, Color.white);
+            var avatar = Panel(card.rectTransform, "Avatar", 24, 42, 118, 118, ColorFrom(tint));
+            Label(avatar.rectTransform, "Initial", initial, 0, 0, 118, 118, 52, Color.white, true, TextAlignmentOptions.Center);
+            Label(card.rectTransform, "Contact name", T(nameKey), 166, 22, 410, 60, 46, Ink, true);
+            Label(card.rectTransform, "Contact role", T(roleKey), 166, 82, 410, 44, 30, Muted);
+            Label(card.rectTransform, "Contact phone", number, 166, 128, 410, 46, 28, Teal, true);
+            ButtonAt(card.rectTransform, "contacts.call", 596, 48, 240, 114, callAction, true, fontSize: 34);
+        }
+
+        private void StartCall(string contactId)
+        {
+            activeCallContact = contactId;
+            if (!run.Completed && pin.Unlocked && !pinLessonPending)
+            {
+                if (contactId == "dominik")
+                {
+                    if (run.Perform("call_friend", out _, out _)) SaveProgress();
+                }
+                else if (contactId == "mama")
+                {
+                    if (run.Perform("call_mom", out _, out _)) SaveProgress();
+                }
+            }
+            if (soundEnabled) speaker.PlayOneShot(notification);
+            Show(Page.Call);
+        }
+
+        private void ShowCall()
+        {
+            string nameKey = activeCallContact == "mama" ? "contact.mama.chat"
+                : activeCallContact == "kika" ? "contact.kika.name" : "contact.dominik.chat";
+            string initial = activeCallContact == "mama" ? "M" : activeCallContact == "kika" ? "K" : "D";
+            uint tint = activeCallContact == "mama" ? 0x6F5185u : activeCallContact == "kika" ? 0x1F6C7Au : 0x255D58u;
+
+            var avatar = Panel(pageRoot, "Call avatar", 406, 175, 180, 180, ColorFrom(tint));
+            Label(avatar.rectTransform, "Initial", initial, 0, 0, 180, 180, 82, Color.white, true, TextAlignmentOptions.Center);
+            Label(pageRoot, "Caller name", T(nameKey), 60, 380, 872, 76, 62, Cream, true, TextAlignmentOptions.Center);
+            Label(pageRoot, "Call status", T("contacts.call.active"), 60, 460, 872, 48, 34, Mint, true, TextAlignmentOptions.Center);
+
+            var dialog = Scroll(pageRoot, 60, 550, 872, 920);
+            if (activeCallContact == "dominik")
+            {
+                Bubble(dialog, "m08.call.ask", true);
+                Bubble(dialog, "m08.v.reply1");
+                Bubble(dialog, "m08.v.reply2");
+            }
+            else if (activeCallContact == "mama")
+            {
+                Bubble(dialog, "m08.call.mama.ask", true);
+                Bubble(dialog, "m08.call.mama.reply");
+            }
+            else
+            {
+                Bubble(dialog, "m08.call.kika.ask", true);
+                Bubble(dialog, "m08.call.kika.reply");
+            }
+
+            ButtonAt(pageRoot, "contacts.call.end", 60, 1545, 872, 145, () => Show(Page.Contacts), true, fontSize: 42);
         }
 
         private void ShowSettings()
@@ -461,6 +815,5 @@ namespace Stopa
             PlayerPrefs.SetInt("Stopa.English", inEnglish ? 1 : 0);
             PlayerPrefs.Save();
         }
-
     }
 }

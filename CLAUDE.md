@@ -11,6 +11,23 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 - Kanban: Trello (Backlog → To Do → In Progress → Testing → Done), prepojené s GitHubom cez Power-Up. GitHub slúži na kód, Issues (`uloha.md`, `bug.md`), PR a Milestones Prototyp / Finál. ID kariet `STOPA-NN` sú v commitoch a PR. Do Trella nemáš prístup, karty iba navrhuješ. Export boardu je mimo repozitára v `../stopa-podklady/trello.json`.
 - Termíny od profesora: dotazník do 31. 12. 2026, v decembri online ukážka pokroku, odovzdanie cez portál v 2. polovici januára až začiatkom februára.
 
+## Princípy hrania (záväzné, detail v `Docs/GDD.md`)
+
+1. Žiak koná v telefóne (odpíše, skopíruje/pošle kód, otvorí odkaz, zavolá cez Kontakty, zablokuje/nahlási, ignoruje), nevyberá kvízovú odpoveď Dôverovať/Nahlásiť + zdôvodnenie.
+2. Nie každá správa je útok (vrátane bežných správ ako mama alebo legitímnych variantov). Opatrnosť pri bežnej správe sa netrestá.
+3. Žiadne okamžité ✓/✗ hodnotenie ani efekty po voľbe. Dôsledok príde v príbehu (oneskorené notifikácie / správy).
+4. Vysvetlenie až v 3-časťovom debriefe na konci scenára: čo si urobil, čo to spôsobilo, čo by ťa ochránilo.
+5. Body sa počítajú zo záznamu akcií (`ActionScenarioRun`) podľa pravidiel v JSON a v reporte je uvedený dôkaz.
+
+## Pravidlá kódu
+
+- Používateľské texty iba v `Unity/Assets/_Stopa/Localization/sk.json` a `en.json` (žiadny natvrdo zakódovaný SK/EN text v C#).
+- Scenáre, oneskorené udalosti, pravidlá bodovania a debrief sú v dátach (`Resources/StopaScenarios/*.json` a `Resources/StopaCases/*.json`, schéma `stopa-actions-v1`), nie v C#.
+- Kategória 1 kyberindexu sa neexportuje do telemetrie (`stopa-class-v1`).
+- Simulované útoky nikdy neodosielajú skutočné údaje.
+- Nevytváraj duplicitné triedy, scény ani dátové súbory. Nepresúvaj existujúce priečinky.
+- Ak sa správanie líši medzi Androidom, Windows a WebGL, uveď to v PR.
+
 ## Zdroje pravdy (v tomto poradí)
 
 1. `Docs/MoSCoW.md` – odovzdaná MoSCoW v3 final a matica priorít (originály `Docs/STOPA-MoSCoW-v3-final.xlsx` a `Docs/STOPA-matica-priorit-final.pdf`). ID požiadaviek nikdy nevymýšľaj ani nemeň. Zmeny po odovzdaní sú iba v sekcii *Zmeny po odovzdaní* a v `Docs/rozhodnutia.md`.

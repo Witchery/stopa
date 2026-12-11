@@ -53,8 +53,8 @@ namespace Stopa
         internal static OutcomeBeat[] For(M08Ending ending) => ending switch
         {
             M08Ending.Compromised => Compromised,
-            M08Ending.Warned => Warned,
-            M08Ending.Reported => Reported,
+            M08Ending.Verified => Warned,
+            M08Ending.Blocked => Reported,
             _ => Protected
         };
     }

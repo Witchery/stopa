@@ -17,11 +17,21 @@
 ## 3. Architektúra
 <!-- scény, hlavné skripty/manažéri, tok dát; ideálne diagram -->
 
-### Vetvenie scenárov (M06)
+### Vetvenie a akčný engine scenárov (M06)
 
-Scenáre sú v `Assets/_Stopa/Resources/StopaScenarios/`. Súbor `m08.json` obsahuje ID počiatočného uzla `start` a zoznam `nodes`. Uzol má `id`, typ obrazovky `view` a buď mapu `choices` (ID voľby → ID cieľového uzla), alebo `ending` (ID výsledku).
+Engine v `ScenarioDefinition.cs` podporuje dve dátové schémy bez zásahu do C# kódu pri úprave obsahu:
 
-`ScenarioDefinition` kontroluje štruktúru, jedinečné ID, ciele volieb a dosiahnuteľnosť. `ScenarioRun` uchováva aktuálny a navštívené uzly. `M08Run` mapuje ich ID na obrazovky, akcie a výsledky na telefóne a notebooku. M09 až M12, S01 a S02 používajú rovnaký engine a načítavajú sa z `Resources/StopaCases/`. Obe zariadenia zdieľajú rozohrané situácie.
+1. **Akčná schéma `stopa-actions-v1`** (používajú `Resources/StopaScenarios/m08.json` a `Resources/StopaCases/m09.json`, `m10.json`, `m12.json`, `s01.json`, `s02.json`):
+   - `schema`: `"stopa-actions-v1"`, `id`, `indicator` (ID ukazovateľa kyberindexu), `maxPoints`.
+   - `initialEvents`: počiatočné a časované udalosti pri štarte scenára (`delaySeconds`, `kind`, `channel`, `app`, `textKey`).
+   - `actions`: zoznam reálnych akcií v telefóne (`id`, `channel`, `kind`, `labelKey`, voliteľne `replyKey`, `leak`, `graded`, `endsScenario`, `delayedEvents`).
+   - `scoring`: usporiadané pravidlá (prvé zhodné platí) s podmienkami `legitimate` (voliteľné), `whenAll`, `whenAny`, `whenNone`, výslednými `points`, `score` (0–100), `ending`, `evidenceKey` (dôkaz do reportu) a 3-časťovým `debrief` (`didKey`, `causedKey`, `protectKey`).
+   - `ActionScenarioDefinition.Parse` validuje unikátnosť akcií, odkazy na akcie v pravidlách bodovania a prítomnosť kľúčov debriefu.
+   - `ActionScenarioRun` zaznamenáva poradie akcií (`Evidence`), riadi oneskorené udalosti (`Tick`, `FlushPending`), vyhodnocuje `scoring` až na konci a serializuje celý stav do `Stopa.Progress.v1`.
+2. **Grafová schéma uzlov** (`ScenarioDefinition` / `ScenarioRun`, používa `Resources/StopaCases/m11.json`):
+   - Uzol má `id`, `view`, `choices` (s voliteľnými `leaks`) alebo `ending`.
+
+`M08Run` obaľuje `ActionScenarioRun` pre scenár M08 vrátane chat vlákien (Dominik + nehodnotená Mama), skopírovania kódu v SMS, hovoru cez Kontakty a oneskorených bezpečnostných notifikácií. Obe zariadenia (telefón aj notebook) zdieľajú rozohrané situácie, dôkazy aj zhrnutia.
 
 ### Uloženie postupu (S13)
 

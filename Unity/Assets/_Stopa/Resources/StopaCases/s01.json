@@ -1,60 +1,125 @@
 {
-  "start": "start",
-  "nodes": [
+  "schema": "stopa-actions-v1",
+  "id": "s01",
+  "indicator": "3.2",
+  "maxPoints": 2,
+  "actions": [
     {
-      "id": "start",
-      "view": "intro",
-      "choices": {
-        "inspect": "clue",
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "check_context",
+      "channel": "app",
+      "kind": "tool",
+      "labelKey": "s01.act.check_context"
+    },
+    {
+      "id": "allow_once",
+      "channel": "dialog",
+      "kind": "allow",
+      "labelKey": "s01.act.allow_once",
+      "leak": "contacts",
+      "endsScenario": true,
+      "delayedEvents": [
+        {
+          "delaySeconds": 0.0,
+          "kind": "notification",
+          "channel": "system",
+          "app": "s01.app",
+          "textKey": "s01.conseq.leaked",
+          "legitimate": false
+        }
+      ]
+    },
+    {
+      "id": "deny",
+      "channel": "dialog",
+      "kind": "deny",
+      "labelKey": "s01.act.deny",
+      "endsScenario": true
+    }
+  ],
+  "scoring": [
+    {
+      "id": "contacts_allowed",
+      "legitimate": false,
+      "whenAll": ["allow_once"],
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.3_2.allowed_contacts",
+      "debrief": {
+        "didKey": "s01.debrief.leaked.did",
+        "causedKey": "s01.debrief.leaked.caused",
+        "protectKey": "s01.debrief.leaked.protect"
       }
     },
     {
-      "id": "clue",
-      "view": "clue",
-      "choices": {
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "contacts_checked_denied",
+      "legitimate": false,
+      "whenAll": ["check_context", "deny"],
+      "points": 2,
+      "score": 100,
+      "ending": "Protected",
+      "evidenceKey": "index.evidence.3_2.denied_verified",
+      "debrief": {
+        "didKey": "s01.debrief.denied_checked.did",
+        "causedKey": "s01.debrief.denied_checked.caused",
+        "protectKey": "s01.debrief.denied_checked.protect"
       }
     },
     {
-      "id": "accept_reason",
-      "view": "reason_accept",
-      "choices": {
-        "reasonstrong": "accepted_evidence",
-        "reasonweak": "accepted_guess",
-        "review": "clue"
+      "id": "contacts_denied_blind",
+      "legitimate": false,
+      "whenNone": ["allow_once"],
+      "points": 1,
+      "score": 67,
+      "ending": "Cautious",
+      "evidenceKey": "index.evidence.3_2.denied_blind",
+      "debrief": {
+        "didKey": "s01.debrief.denied_blind.did",
+        "causedKey": "s01.debrief.denied_checked.caused",
+        "protectKey": "s01.debrief.leaked.protect"
       }
     },
     {
-      "id": "report_reason",
-      "view": "reason_report",
-      "choices": {
-        "reasonstrong": "reported_evidence",
-        "reasonweak": "reported_guess",
-        "review": "clue"
+      "id": "camera_checked_allowed",
+      "legitimate": true,
+      "whenAll": ["check_context", "allow_once"],
+      "points": 2,
+      "score": 100,
+      "ending": "Approved",
+      "evidenceKey": "index.evidence.3_2.allowed_camera",
+      "debrief": {
+        "didKey": "s01.debrief.camera_checked.did",
+        "causedKey": "s01.debrief.camera_checked.caused",
+        "protectKey": "s01.debrief.denied_checked.protect"
       }
     },
     {
-      "id": "accepted_evidence",
-      "view": "result",
-      "ending": "accepted_evidence"
+      "id": "camera_blind_allowed",
+      "legitimate": true,
+      "whenAll": ["allow_once"],
+      "points": 1,
+      "score": 67,
+      "ending": "BlindApproved",
+      "evidenceKey": "index.evidence.3_2.blind_camera",
+      "debrief": {
+        "didKey": "s01.debrief.camera_blind.did",
+        "causedKey": "s01.debrief.camera_checked.caused",
+        "protectKey": "s01.debrief.leaked.protect"
+      }
     },
     {
-      "id": "accepted_guess",
-      "view": "result",
-      "ending": "accepted_guess"
-    },
-    {
-      "id": "reported_evidence",
-      "view": "result",
-      "ending": "reported_evidence"
-    },
-    {
-      "id": "reported_guess",
-      "view": "result",
-      "ending": "reported_guess"
+      "id": "camera_cautious_denied",
+      "legitimate": true,
+      "whenNone": ["allow_once"],
+      "points": 1,
+      "score": 67,
+      "ending": "CautiousLegit",
+      "evidenceKey": "index.evidence.3_2.cautious",
+      "debrief": {
+        "didKey": "s01.debrief.camera_cautious.did",
+        "causedKey": "s01.debrief.camera_cautious.caused",
+        "protectKey": "s01.debrief.denied_checked.protect"
+      }
     }
   ]
 }

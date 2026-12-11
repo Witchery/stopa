@@ -127,7 +127,8 @@ namespace Stopa
             if (icon != null)
             {
                 string app = title == "app.sms.name" ? "app.sms.name"
-                    : title == "ui.settings" ? "ui.settings" : title == "story.title" ? "app.chat.name" : "lab.nav";
+                    : title == "app.contacts.name" ? "app.contacts.name"
+                    : title == "ui.settings" ? "ui.settings" : title == "story.title" || title == "debrief.title" ? "app.chat.name" : "lab.nav";
                 AppGlyph(pageRoot, app, 812, 160, 94);
             }
             float titleWidth = icon == null ? 650f : 540f;
@@ -140,9 +141,9 @@ namespace Stopa
             Rule(pageRoot, "App separator", 68, 327, 856, 2, ColorFrom(0xD0DFDB));
         }
 
-        private void AppTile(string label, float x, Action action)
+        private void AppTile(string label, float x, Action action, float tileWidth = 140)
         {
-            var tile = Panel(pageRoot, label, x, 1472, 166, 208, Color.white);
+            var tile = Panel(pageRoot, label, x, 1476, tileWidth, 200, Color.white);
             AddButton(tile, action, false);
             var button = tile.GetComponent<Button>();
             var colors = button.colors;
@@ -151,12 +152,13 @@ namespace Stopa
             colors.selectedColor = new Color(.24f, .41f, .43f, .64f);
             colors.pressedColor = new Color(.18f, .32f, .33f, .7f);
             button.colors = colors;
-            AppGlyph(tile.rectTransform, label, 23, 12, 120);
-            var caption = Label(tile.rectTransform, "AppName", T(label), 3, 143, 160, 53, 29,
+            float iconSize = Mathf.Min(104, tileWidth - 28);
+            AppGlyph(tile.rectTransform, label, (tileWidth - iconSize) * 0.5f, 14, iconSize);
+            var caption = Label(tile.rectTransform, "AppName", T(label), 2, 134, tileWidth - 4, 54, 25,
                 Cream, true, TextAlignmentOptions.Center);
             caption.enableAutoSizing = true;
-            caption.fontSizeMin = 24;
-            caption.fontSizeMax = 29;
+            caption.fontSizeMin = 18;
+            caption.fontSizeMax = 25;
             caption.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
@@ -177,15 +179,20 @@ namespace Stopa
 
         private void BuildPhoneNotification()
         {
+            bool alert = run.ConsequenceArrived;
             var notice = Panel(pageRoot, "New message", 68, 474, 856, 212, Color.white);
-            DarkButton(notice, OpenChat);
+            DarkButton(notice, alert ? FinishM08AndShowDebrief : OpenChat);
             AppGlyph(notice.rectTransform, "app.chat.name", 28, 25, 74);
-            Label(notice.rectTransform, "App name", T("app.chat.name"), 122, 25, 486, 66, 34, Mint, true);
-            Label(notice.rectTransform, "Badge", T("ui.notice"), 616, 25, 211, 66, 27, Mist,
+            Label(notice.rectTransform, "App name", T("app.chat.name"), 122, 25, 486, 66, 34, alert ? Amber : Mint, true);
+            Label(notice.rectTransform, "Badge", T(alert ? "m08.notice.alert" : "m08.notice.two"), 550, 25, 277, 66, 27, Mist,
                 alignment: TextAlignmentOptions.MidlineRight);
             Rule(notice.rectTransform, "Notification divider", 30, 115, 796, 2, Seam);
-            Label(notice.rectTransform, "Sender", T("contact.dominik.chat"), 31, 123, 690, 70, 53, Cream, true);
-            Glyph(notice.rectTransform, Mark.Arrow, 774, 143, 40, Mint);
+            var preview = Label(notice.rectTransform, "Sender",
+                T(alert ? "m08.hacked.notif1" : "m08.notice.preview"), 31, 121, 718, 76, alert ? 32 : 42, Cream, true);
+            preview.enableAutoSizing = true;
+            preview.fontSizeMin = 24;
+            preview.fontSizeMax = alert ? 32 : 42;
+            Glyph(notice.rectTransform, Mark.Arrow, 774, 143, 40, alert ? Amber : Mint);
         }
 
         private void DarkButton(UnityEngine.UI.Image image, Action action)
@@ -319,7 +326,7 @@ namespace Stopa
         {
             var row = Row(parent, 1);
             const int maxWidth = 722;
-            bool conversation = !laptopMode && (currentPage is Page.Chat or Page.Verification);
+            bool conversation = !laptopMode && (currentPage is Page.Chat or Page.Call);
             var bg = Box(row, "Message", 0, 0, maxWidth, 1);
             Color tint = outgoing ? ColorFrom(0xCCE8DF) : ColorFrom(0xFCFCF7);
             Image(bg, tint, SurfaceSprite()).type = UnityEngine.UI.Image.Type.Sliced;

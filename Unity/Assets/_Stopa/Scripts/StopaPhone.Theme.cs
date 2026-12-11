@@ -14,7 +14,7 @@ namespace Stopa
         internal static readonly Color Mint = ColorFrom(0x9FE5D4);
         internal static readonly Color Amber = ColorFrom(0xF1CB8E);
 
-        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check, Badge, School, Pin, Portrait, PhotoPin, Contacts, Lock, Code }
+        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check, Badge, School, Pin, Portrait, PhotoPin, Contacts, Lock, Code, Phone }
 
         private Sprite surfaceSprite;
         private Texture2D surfaceTexture;
@@ -101,6 +101,7 @@ namespace Stopa
             "app.chat.name" or "app.chat.short" => Mark.Chat,
             "report.title" => Mark.Shield,
             "app.sms.name" => Mark.Mail,
+            "app.contacts.name" => Mark.Phone,
             "cases.title" => Mark.Shield,
             "lab.nav" => Mark.Search,
             _ => Mark.Tune
@@ -111,6 +112,7 @@ namespace Stopa
             "app.chat.name" or "app.chat.short" => ColorFrom(0x9CD3FF),
             "report.title" => Amber,
             "app.sms.name" => Mint,
+            "app.contacts.name" => ColorFrom(0x9FE5C1),
             "cases.title" => Amber,
             "lab.nav" => ColorFrom(0xD5C7F8),
             _ => Cream
@@ -262,6 +264,10 @@ namespace Stopa
                 case StopaPhone.Mark.Code:
                     Stroke(.12f,.25f,.12f,.75f,.88f,.75f,.88f,.25f,.12f,.25f);
                     for (int i = 0; i < 6; i++) Arc(mesh,.27f + i % 3 * .23f,.39f + i / 3 * .22f,.035f,0,360);
+                    break;
+                case StopaPhone.Mark.Phone:
+                    Stroke(.26f,.78f,.38f,.66f,.31f,.53f,.47f,.31f,.66f,.38f,.78f,.26f);
+                    Stroke(.26f,.78f,.18f,.67f,.22f,.42f,.42f,.22f,.67f,.18f,.78f,.26f);
                     break;
             }
         }

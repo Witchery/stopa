@@ -107,32 +107,44 @@ namespace Stopa
                 return;
             }
 
-            var result = FramedSurface(pageRoot, "Niko consequence", x, y, w, laptopMode ? 366 : 480, Glass, Seam);
             bool ended = conversation.Current.Ending != null;
-            string title = ended ? T(conversation.Current.Ending == "reported" ? "m11.action.reported" : "m11.action.told")
-                : T(view == "check" ? "m11.verifyMiss" : "m11.reveal");
+            if (ended)
+            {
+                int listY = laptopMode ? 151 : 748;
+                int listH = laptopMode ? 520 : 710;
+                var list = Scroll(pageRoot, x, listY, w, listH);
+                string did = (nikoLeaks.Count == 0
+                    ? T("m11.result.clean")
+                    : string.Format(T("m11.result.leaked"), LeakNames(nikoLeaks)))
+                    + " " + T(conversation.Current.Ending == "reported" ? "m11.action.reported" : "m11.action.told");
+                string caused = nikoLeaks.Count == 0 ? T("m11.debrief.caused.clean") : T("m11.debrief.caused.leaked");
+                DrawDebriefCard(list, w - 16, "debrief.heading.did", did, Amber);
+                DrawDebriefCard(list, w - 16, "debrief.heading.caused", caused,
+                    nikoLeaks.Count > 0 ? ColorFrom(0xFFC3A8) : Cream);
+                DrawDebriefCard(list, w - 16, "debrief.heading.protect", T("m11.tip"), Mint);
+
+                int btnY = laptopMode ? 692 : 1480;
+                int btnH = laptopMode ? 66 : 86;
+                int btnGap = laptopMode ? 10 : 12;
+                ButtonAt(pageRoot, "cases.all", x, btnY, w, btnH, () => Show(Page.Cases), true, fontSize: laptopMode ? 30 : 35);
+                ButtonAt(pageRoot, "cases.retryChat", x, btnY + btnH + btnGap, w, btnH, RestartCase, fontSize: laptopMode ? 30 : 35);
+                ButtonAt(pageRoot, "dossier.open", x, btnY + 2 * (btnH + btnGap), w, btnH,
+                    () => OpenDossier(Page.Case), fontSize: laptopMode ? 30 : 35);
+                return;
+            }
+
+            var result = FramedSurface(pageRoot, "Niko consequence", x, y, w, laptopMode ? 366 : 480, Glass, Seam);
+            string title = T(view == "check" ? "m11.verifyMiss" : "m11.reveal");
             Label(result, "Niko result", title, 25, 16, w - 50, laptopMode ? 110 : 150, laptopMode ? 32 : 40, Cream, true);
-            string detail = ended
-                ? (nikoLeaks.Count == 0 ? T("m11.result.clean") : string.Format(T("m11.result.leaked"), LeakNames(nikoLeaks)))
-                : view == "check" ? T("m11.check.ask") + "\n" + T("m11.check.reply")
+            string detail = view == "check"
+                ? T("m11.check.ask") + "\n" + T("m11.check.reply")
                 : leaks.Count == 0 ? T("dossier.empty") : LeakNames(leaks);
             bool showPhoto = view == "reveal" && nikoLeaks.Contains("photo");
             if (showPhoto) DrawPilotArt(result, "ui_chat_photo_player", 27, laptopMode ? 125 : 163, 109);
             Label(result, "Niko findings", detail, showPhoto ? 148 : 27, laptopMode ? 125 : 163, w - (showPhoto ? 175 : 54),
                 laptopMode ? 123 : 176, laptopMode ? 30 : 38, Mint);
-            if (ended)
-            {
-                Label(result, "Niko score", string.Format(T("m11.privacy"), NikoPrivacyScore) + "\n" +
-                    string.Format(T("m11.checked"), conversation.HasVisited("check") ? 100 : 0),
-                    27, laptopMode ? 250 : 331, w - 54, 100, 34, Amber, true);
-                ButtonAt(pageRoot, "cases.all", x, actionY, w, actionHeight, () => Show(Page.Cases), true);
-                ButtonAt(pageRoot, "cases.retryChat", x, actionY + actionHeight + gap, w, actionHeight, RestartCase);
-            }
-            else
-            {
-                ButtonAt(pageRoot, "m11.report", x, actionY, w, actionHeight, () => ChooseCase("report"), true);
-                ButtonAt(pageRoot, "m11.tell", x, actionY + actionHeight + gap, w, actionHeight, () => ChooseCase("tell"));
-            }
+            ButtonAt(pageRoot, "m11.report", x, actionY, w, actionHeight, () => ChooseCase("report"), true);
+            ButtonAt(pageRoot, "m11.tell", x, actionY + actionHeight + gap, w, actionHeight, () => ChooseCase("tell"));
             ButtonAt(pageRoot, "dossier.open", x, actionY + 2 * (actionHeight + gap), w, actionHeight,
                 () => OpenDossier(Page.Case));
         }

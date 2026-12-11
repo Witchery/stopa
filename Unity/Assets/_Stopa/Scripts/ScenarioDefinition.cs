@@ -99,7 +99,7 @@ namespace Stopa
             return new ScenarioDefinition(start, nodes);
         }
 
-        private static string ReadString(JToken token) => token?.Type == JTokenType.String ? (string)token : null;
+        internal static string ReadString(JToken token) => token?.Type == JTokenType.String ? (string)token : null;
     }
 
     internal sealed class ScenarioNode
@@ -163,6 +163,662 @@ namespace Stopa
             if (choice == null || !Current.Choices.TryGetValue(choice, out string next)) return false;
             current = next;
             visited.Add(current);
+            return true;
+        }
+    }
+
+    internal sealed class ActionScenarioDefinition
+    {
+        internal const string SchemaVersion = "stopa-actions-v1";
+
+        private readonly Dictionary<string, ScenarioActionDef> actionMap;
+        internal string Id { get; }
+        internal string Indicator { get; }
+        internal int MaxPoints { get; }
+        internal IReadOnlyList<ScenarioActionDef> Actions { get; }
+        internal IReadOnlyList<DelayedEventDef> InitialEvents { get; }
+        internal IReadOnlyList<ActionScoringRule> Scoring { get; }
+
+        internal bool TryGetAction(string id, out ScenarioActionDef action)
+        {
+            if (id != null && actionMap.TryGetValue(id, out action)) return true;
+            action = null;
+            return false;
+        }
+
+        private ActionScenarioDefinition(string id, string indicator, int maxPoints,
+            List<ScenarioActionDef> actions, Dictionary<string, ScenarioActionDef> actionMap,
+            List<DelayedEventDef> initialEvents, List<ActionScoringRule> scoring)
+        {
+            Id = id;
+            Indicator = indicator;
+            MaxPoints = maxPoints;
+            Actions = actions;
+            this.actionMap = actionMap;
+            InitialEvents = initialEvents;
+            Scoring = scoring;
+        }
+
+        internal static bool IsActionSchema(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return false;
+            try
+            {
+                var data = JObject.Parse(json);
+                return string.Equals(ScenarioDefinition.ReadString(data["schema"]), SchemaVersion, StringComparison.Ordinal);
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
+        internal static ActionScenarioDefinition Parse(string json)
+        {
+            JObject data;
+            try
+            {
+                var settings = new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error };
+                data = JObject.Parse(json, settings);
+            }
+            catch (JsonException exception)
+            {
+                throw new FormatException("Invalid action scenario JSON.", exception);
+            }
+
+            string schema = ScenarioDefinition.ReadString(data["schema"]);
+            if (!string.Equals(schema, SchemaVersion, StringComparison.Ordinal))
+                throw new FormatException($"Expected action scenario schema '{SchemaVersion}'.");
+
+            string id = ScenarioDefinition.ReadString(data["id"]);
+            string indicator = ScenarioDefinition.ReadString(data["indicator"]);
+            int maxPoints = ReadInt(data["maxPoints"], 3);
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(indicator) || maxPoints <= 0)
+                throw new FormatException("Action scenario requires id, indicator, and positive maxPoints.");
+
+            if (!(data["actions"] is JArray actionsArray) || actionsArray.Count == 0)
+                throw new FormatException($"Action scenario '{id}' requires a non-empty actions array.");
+
+            var actions = new List<ScenarioActionDef>(actionsArray.Count);
+            var actionMap = new Dictionary<string, ScenarioActionDef>(StringComparer.Ordinal);
+            foreach (var entry in actionsArray)
+            {
+                var obj = entry as JObject;
+                string actionId = ScenarioDefinition.ReadString(obj?["id"]);
+                string channel = ScenarioDefinition.ReadString(obj?["channel"]);
+                string kind = ScenarioDefinition.ReadString(obj?["kind"]);
+                string labelKey = ScenarioDefinition.ReadString(obj?["labelKey"]);
+                if (string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(channel) ||
+                    string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(labelKey))
+                    throw new FormatException($"Each action in scenario '{id}' requires id, channel, kind, and labelKey.");
+
+                string replyKey = ScenarioDefinition.ReadString(obj["replyKey"]);
+                string leak = ScenarioDefinition.ReadString(obj["leak"]);
+                bool graded = ReadBool(obj["graded"], true);
+                bool endsScenario = ReadBool(obj["endsScenario"], false);
+                var delayed = ParseDelayedEvents(obj["delayedEvents"], id, actionId);
+                var def = new ScenarioActionDef(actionId, channel, kind, labelKey, replyKey, leak, graded, endsScenario, delayed);
+                if (!actionMap.TryAdd(actionId, def))
+                    throw new FormatException($"Duplicate action id '{actionId}' in scenario '{id}'.");
+                actions.Add(def);
+            }
+
+            var initialEvents = ParseDelayedEvents(data["initialEvents"], id, "initialEvents");
+
+            if (!(data["scoring"] is JArray scoringArray) || scoringArray.Count == 0)
+                throw new FormatException($"Action scenario '{id}' requires a non-empty scoring array.");
+
+            var scoring = new List<ActionScoringRule>(scoringArray.Count);
+            foreach (var entry in scoringArray)
+            {
+                var obj = entry as JObject;
+                string ruleId = ScenarioDefinition.ReadString(obj?["id"]);
+                string ending = ScenarioDefinition.ReadString(obj?["ending"]);
+                string evidenceKey = ScenarioDefinition.ReadString(obj?["evidenceKey"]);
+                if (string.IsNullOrWhiteSpace(ruleId) || string.IsNullOrWhiteSpace(ending) || string.IsNullOrWhiteSpace(evidenceKey))
+                    throw new FormatException($"Each scoring rule in scenario '{id}' requires id, ending, and evidenceKey.");
+
+                int points = ReadInt(obj["points"], -1);
+                int score = ReadInt(obj["score"], -1);
+                if (points < 0 || points > maxPoints || score < 0 || score > 100)
+                    throw new FormatException($"Invalid points/score on rule '{ruleId}' in scenario '{id}'.");
+
+                bool? legitimate = ReadNullableBool(obj["legitimate"]);
+                string[] whenAll = ReadActionRefs(obj["whenAll"], actionMap, id, ruleId);
+                string[] whenAny = ReadActionRefs(obj["whenAny"], actionMap, id, ruleId);
+                string[] whenNone = ReadActionRefs(obj["whenNone"], actionMap, id, ruleId);
+
+                var debriefObj = obj["debrief"] as JObject;
+                string didKey = ScenarioDefinition.ReadString(debriefObj?["didKey"]);
+                string causedKey = ScenarioDefinition.ReadString(debriefObj?["causedKey"]);
+                string protectKey = ScenarioDefinition.ReadString(debriefObj?["protectKey"]);
+                if (string.IsNullOrWhiteSpace(didKey) || string.IsNullOrWhiteSpace(causedKey) || string.IsNullOrWhiteSpace(protectKey))
+                    throw new FormatException($"Scoring rule '{ruleId}' in scenario '{id}' requires debrief didKey, causedKey, and protectKey.");
+
+                scoring.Add(new ActionScoringRule(ruleId, legitimate, whenAll, whenAny, whenNone, points, score,
+                    ending, evidenceKey, new DebriefDef(didKey, causedKey, protectKey)));
+            }
+
+            return new ActionScenarioDefinition(id, indicator, maxPoints, actions, actionMap, initialEvents, scoring);
+        }
+
+        private static List<DelayedEventDef> ParseDelayedEvents(JToken token, string scenarioId, string owner)
+        {
+            var list = new List<DelayedEventDef>();
+            if (token == null) return list;
+            if (!(token is JArray array))
+                throw new FormatException($"delayedEvents on '{owner}' in scenario '{scenarioId}' must be an array.");
+
+            foreach (var entry in array)
+            {
+                var obj = entry as JObject;
+                string kind = ScenarioDefinition.ReadString(obj?["kind"]);
+                string textKey = ScenarioDefinition.ReadString(obj?["textKey"]);
+                if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(textKey))
+                    throw new FormatException($"Delayed event on '{owner}' in scenario '{scenarioId}' requires kind and textKey.");
+
+                float delay = ReadFloat(obj["delaySeconds"], 0f);
+                if (delay < 0f) delay = 0f;
+                string channel = ScenarioDefinition.ReadString(obj["channel"]) ?? "";
+                string app = ScenarioDefinition.ReadString(obj["app"]) ?? "";
+                bool? legitimate = ReadNullableBool(obj["legitimate"]);
+                list.Add(new DelayedEventDef(delay, kind, channel, app, textKey, legitimate));
+            }
+            return list;
+        }
+
+        private static string[] ReadActionRefs(JToken token, Dictionary<string, ScenarioActionDef> actionMap,
+            string scenarioId, string ruleId)
+        {
+            if (token == null) return Array.Empty<string>();
+            if (!(token is JArray array))
+                throw new FormatException($"Condition array on rule '{ruleId}' in scenario '{scenarioId}' must be an array.");
+            var refs = new string[array.Count];
+            for (int i = 0; i < array.Count; i++)
+            {
+                string actionId = ScenarioDefinition.ReadString(array[i]);
+                if (string.IsNullOrWhiteSpace(actionId) || !actionMap.ContainsKey(actionId))
+                    throw new FormatException($"Unknown action '{actionId}' in rule '{ruleId}' of scenario '{scenarioId}'.");
+                refs[i] = actionId;
+            }
+            return refs;
+        }
+
+        private static int ReadInt(JToken token, int fallback) =>
+            token != null && token.Type == JTokenType.Integer ? (int)token : fallback;
+
+        private static float ReadFloat(JToken token, float fallback) =>
+            token != null && (token.Type == JTokenType.Float || token.Type == JTokenType.Integer) ? (float)token : fallback;
+
+        private static bool ReadBool(JToken token, bool fallback) =>
+            token != null && token.Type == JTokenType.Boolean ? (bool)token : fallback;
+
+        private static bool? ReadNullableBool(JToken token) =>
+            token != null && token.Type == JTokenType.Boolean ? (bool?)((bool)token) : null;
+    }
+
+    internal sealed class ScenarioActionDef
+    {
+        internal string Id { get; }
+        internal string Channel { get; }
+        internal string Kind { get; }
+        internal string LabelKey { get; }
+        internal string ReplyKey { get; }
+        internal string Leak { get; }
+        internal bool Graded { get; }
+        internal bool EndsScenario { get; }
+        internal IReadOnlyList<DelayedEventDef> DelayedEvents { get; }
+
+        internal ScenarioActionDef(string id, string channel, string kind, string labelKey, string replyKey,
+            string leak, bool graded, bool endsScenario, List<DelayedEventDef> delayedEvents)
+        {
+            Id = id;
+            Channel = channel;
+            Kind = kind;
+            LabelKey = labelKey;
+            ReplyKey = replyKey;
+            Leak = leak;
+            Graded = graded;
+            EndsScenario = endsScenario;
+            DelayedEvents = delayedEvents;
+        }
+    }
+
+    internal sealed class DelayedEventDef
+    {
+        internal float DelaySeconds { get; }
+        internal string Kind { get; }
+        internal string Channel { get; }
+        internal string App { get; }
+        internal string TextKey { get; }
+        internal bool? Legitimate { get; }
+
+        internal DelayedEventDef(float delaySeconds, string kind, string channel, string app, string textKey, bool? legitimate)
+        {
+            DelaySeconds = delaySeconds;
+            Kind = kind;
+            Channel = channel;
+            App = app;
+            TextKey = textKey;
+            Legitimate = legitimate;
+        }
+    }
+
+    internal sealed class DebriefDef
+    {
+        internal string DidKey { get; }
+        internal string CausedKey { get; }
+        internal string ProtectKey { get; }
+
+        internal DebriefDef(string didKey, string causedKey, string protectKey)
+        {
+            DidKey = didKey;
+            CausedKey = causedKey;
+            ProtectKey = protectKey;
+        }
+    }
+
+    internal sealed class ActionScoringRule
+    {
+        internal string Id { get; }
+        internal bool? Legitimate { get; }
+        internal string[] WhenAll { get; }
+        internal string[] WhenAny { get; }
+        internal string[] WhenNone { get; }
+        internal int Points { get; }
+        internal int Score { get; }
+        internal string Ending { get; }
+        internal string EvidenceKey { get; }
+        internal DebriefDef Debrief { get; }
+
+        internal ActionScoringRule(string id, bool? legitimate, string[] whenAll, string[] whenAny, string[] whenNone,
+            int points, int score, string ending, string evidenceKey, DebriefDef debrief)
+        {
+            Id = id;
+            Legitimate = legitimate;
+            WhenAll = whenAll;
+            WhenAny = whenAny;
+            WhenNone = whenNone;
+            Points = points;
+            Score = score;
+            Ending = ending;
+            EvidenceKey = evidenceKey;
+            Debrief = debrief;
+        }
+
+        internal bool Matches(HashSet<string> actions, bool? isLegitimate)
+        {
+            if (Legitimate.HasValue && isLegitimate.HasValue && Legitimate.Value != isLegitimate.Value)
+                return false;
+            for (int i = 0; i < WhenAll.Length; i++)
+                if (!actions.Contains(WhenAll[i])) return false;
+            if (WhenAny.Length > 0)
+            {
+                bool any = false;
+                for (int i = 0; i < WhenAny.Length; i++)
+                    if (actions.Contains(WhenAny[i])) { any = true; break; }
+                if (!any) return false;
+            }
+            for (int i = 0; i < WhenNone.Length; i++)
+                if (actions.Contains(WhenNone[i])) return false;
+            return true;
+        }
+    }
+
+    internal readonly struct RecordedAction
+    {
+        internal readonly string ScenarioId;
+        internal readonly string ActionId;
+        internal readonly int Sequence;
+        internal readonly bool Graded;
+
+        internal RecordedAction(string scenarioId, string actionId, int sequence, bool graded)
+        {
+            ScenarioId = scenarioId;
+            ActionId = actionId;
+            Sequence = sequence;
+            Graded = graded;
+        }
+    }
+
+    internal sealed class ScheduledEvent
+    {
+        internal float DueTime { get; }
+        internal string Kind { get; }
+        internal string Channel { get; }
+        internal string App { get; }
+        internal string TextKey { get; }
+
+        internal ScheduledEvent(float dueTime, string kind, string channel, string app, string textKey)
+        {
+            DueTime = dueTime;
+            Kind = kind;
+            Channel = channel;
+            App = app;
+            TextKey = textKey;
+        }
+    }
+
+    internal readonly struct FiredEvent
+    {
+        internal readonly string Kind;
+        internal readonly string Channel;
+        internal readonly string App;
+        internal readonly string TextKey;
+
+        internal FiredEvent(string kind, string channel, string app, string textKey)
+        {
+            Kind = kind;
+            Channel = channel;
+            App = app;
+            TextKey = textKey;
+        }
+    }
+
+    internal sealed class ActionEvaluation
+    {
+        internal string RuleId { get; }
+        internal string Indicator { get; }
+        internal int Points { get; }
+        internal int MaxPoints { get; }
+        internal int Score { get; }
+        internal string Ending { get; }
+        internal string EvidenceKey { get; }
+        internal DebriefDef Debrief { get; }
+
+        internal ActionEvaluation(string ruleId, string indicator, int points, int maxPoints, int score,
+            string ending, string evidenceKey, DebriefDef debrief)
+        {
+            RuleId = ruleId;
+            Indicator = indicator;
+            Points = points;
+            MaxPoints = maxPoints;
+            Score = score;
+            Ending = ending;
+            EvidenceKey = evidenceKey;
+            Debrief = debrief;
+        }
+    }
+
+    internal sealed class ActionScenarioRun
+    {
+        private readonly ActionScenarioDefinition definition;
+        private readonly List<RecordedAction> evidence = new List<RecordedAction>();
+        private readonly HashSet<string> actionSet = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<ScheduledEvent> pending = new List<ScheduledEvent>();
+        private readonly List<FiredEvent> fired = new List<FiredEvent>();
+        private float elapsed;
+        private bool completed;
+        private ActionEvaluation evaluation;
+
+        internal ActionScenarioDefinition Definition => definition;
+        internal IReadOnlyList<RecordedAction> Evidence => evidence;
+        internal IReadOnlyList<FiredEvent> FiredEvents => fired;
+        internal bool Completed => completed;
+        internal ActionEvaluation Evaluation => evaluation;
+
+        internal ActionScenarioRun(ActionScenarioDefinition definition, bool? legitimate = null)
+        {
+            this.definition = definition;
+            ScheduleEvents(definition.InitialEvents, legitimate);
+        }
+
+        internal bool HasAction(string actionId) => actionId != null && actionSet.Contains(actionId);
+
+        internal bool HasAnyGradedAction()
+        {
+            for (int i = 0; i < evidence.Count; i++)
+                if (evidence[i].Graded) return true;
+            return false;
+        }
+
+        internal bool HasPendingKind(string kind)
+        {
+            for (int i = 0; i < pending.Count; i++)
+                if (string.Equals(pending[i].Kind, kind, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        internal bool HasFiredKind(string kind)
+        {
+            for (int i = 0; i < fired.Count; i++)
+                if (string.Equals(fired[i].Kind, kind, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        internal bool HasFiredText(string textKey)
+        {
+            for (int i = 0; i < fired.Count; i++)
+                if (string.Equals(fired[i].TextKey, textKey, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        internal bool RecordAction(string actionId, bool? legitimate, out ScenarioActionDef actionDef,
+            out List<FiredEvent> immediateEvents)
+        {
+            immediateEvents = null;
+            if (!definition.TryGetAction(actionId, out actionDef)) return false;
+            bool firstTime = actionSet.Add(actionId);
+            if (firstTime)
+            {
+                evidence.Add(new RecordedAction(definition.Id, actionId, evidence.Count + 1, actionDef.Graded));
+                if (!string.IsNullOrEmpty(actionDef.ReplyKey))
+                    fired.Add(new FiredEvent("player_reply", actionDef.Channel, "", actionDef.ReplyKey));
+                immediateEvents = ScheduleEvents(actionDef.DelayedEvents, legitimate);
+            }
+            return firstTime;
+        }
+
+        private List<FiredEvent> ScheduleEvents(IReadOnlyList<DelayedEventDef> events, bool? legitimate)
+        {
+            List<FiredEvent> immediate = null;
+            for (int i = 0; i < events.Count; i++)
+            {
+                var item = events[i];
+                if (item.Legitimate.HasValue && legitimate.HasValue && item.Legitimate.Value != legitimate.Value)
+                    continue;
+                if (AlreadyScheduledOrFired(item.Kind, item.Channel, item.TextKey))
+                    continue;
+                if (item.DelaySeconds <= 0.001f)
+                {
+                    var ev = new FiredEvent(item.Kind, item.Channel, item.App, item.TextKey);
+                    fired.Add(ev);
+                    if (immediate == null) immediate = new List<FiredEvent>();
+                    immediate.Add(ev);
+                }
+                else
+                {
+                    pending.Add(new ScheduledEvent(elapsed + item.DelaySeconds, item.Kind, item.Channel, item.App, item.TextKey));
+                }
+            }
+            return immediate;
+        }
+
+        private bool AlreadyScheduledOrFired(string kind, string channel, string textKey)
+        {
+            for (int i = 0; i < fired.Count; i++)
+                if (fired[i].Kind == kind && fired[i].Channel == channel && fired[i].TextKey == textKey)
+                    return true;
+            for (int i = 0; i < pending.Count; i++)
+                if (pending[i].Kind == kind && pending[i].Channel == channel && pending[i].TextKey == textKey)
+                    return true;
+            return false;
+        }
+
+        internal List<FiredEvent> Tick(float deltaTime)
+        {
+            if (deltaTime <= 0f || pending.Count == 0) return null;
+            elapsed += deltaTime;
+            List<FiredEvent> delivered = null;
+            for (int i = 0; i < pending.Count; )
+            {
+                if (pending[i].DueTime <= elapsed)
+                {
+                    var item = pending[i];
+                    pending.RemoveAt(i);
+                    var ev = new FiredEvent(item.Kind, item.Channel, item.App, item.TextKey);
+                    fired.Add(ev);
+                    if (delivered == null) delivered = new List<FiredEvent>();
+                    delivered.Add(ev);
+                }
+                else
+                {
+                    i++;
+                }
+            }
+            return delivered;
+        }
+
+        internal List<FiredEvent> FlushPending(string kindFilter = null)
+        {
+            if (pending.Count == 0) return null;
+            List<FiredEvent> delivered = null;
+            for (int i = 0; i < pending.Count; )
+            {
+                if (kindFilter == null || string.Equals(pending[i].Kind, kindFilter, StringComparison.Ordinal))
+                {
+                    var item = pending[i];
+                    pending.RemoveAt(i);
+                    var ev = new FiredEvent(item.Kind, item.Channel, item.App, item.TextKey);
+                    fired.Add(ev);
+                    if (delivered == null) delivered = new List<FiredEvent>();
+                    delivered.Add(ev);
+                }
+                else
+                {
+                    i++;
+                }
+            }
+            return delivered;
+        }
+
+        internal ActionEvaluation Complete(bool? legitimate = null)
+        {
+            completed = true;
+            evaluation = Evaluate(legitimate);
+            return evaluation;
+        }
+
+        internal ActionEvaluation Evaluate(bool? legitimate = null)
+        {
+            for (int i = 0; i < definition.Scoring.Count; i++)
+            {
+                var rule = definition.Scoring[i];
+                if (rule.Matches(actionSet, legitimate))
+                {
+                    return new ActionEvaluation(rule.Id, definition.Indicator, rule.Points,
+                        definition.MaxPoints, rule.Score, rule.Ending, rule.EvidenceKey, rule.Debrief);
+                }
+            }
+            var fallback = definition.Scoring[definition.Scoring.Count - 1];
+            return new ActionEvaluation(fallback.Id, definition.Indicator, fallback.Points,
+                definition.MaxPoints, fallback.Score, fallback.Ending, fallback.EvidenceKey, fallback.Debrief);
+        }
+
+        internal JObject Snapshot()
+        {
+            var actionsArray = new JArray();
+            for (int i = 0; i < evidence.Count; i++)
+                actionsArray.Add(evidence[i].ActionId);
+
+            var firedArray = new JArray();
+            for (int i = 0; i < fired.Count; i++)
+            {
+                firedArray.Add(new JObject
+                {
+                    ["kind"] = fired[i].Kind,
+                    ["channel"] = fired[i].Channel,
+                    ["app"] = fired[i].App,
+                    ["textKey"] = fired[i].TextKey
+                });
+            }
+
+            var pendingArray = new JArray();
+            for (int i = 0; i < pending.Count; i++)
+            {
+                pendingArray.Add(new JObject
+                {
+                    ["due"] = Math.Max(0f, pending[i].DueTime - elapsed),
+                    ["kind"] = pending[i].Kind,
+                    ["channel"] = pending[i].Channel,
+                    ["app"] = pending[i].App,
+                    ["textKey"] = pending[i].TextKey
+                });
+            }
+
+            return new JObject
+            {
+                ["schema"] = ActionScenarioDefinition.SchemaVersion,
+                ["completed"] = completed,
+                ["elapsed"] = elapsed,
+                ["actions"] = actionsArray,
+                ["fired"] = firedArray,
+                ["pending"] = pendingArray
+            };
+        }
+
+        internal bool Restore(JToken snapshot, bool? legitimate = null)
+        {
+            if (!(snapshot is JObject data)) return false;
+            if (!string.Equals(ScenarioDefinition.ReadString(data["schema"]), ActionScenarioDefinition.SchemaVersion, StringComparison.Ordinal))
+                return false;
+            if (!(data["actions"] is JArray actionsArray)) return false;
+
+            var restoredEvidence = new List<RecordedAction>();
+            var restoredSet = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in actionsArray)
+            {
+                string actionId = ScenarioDefinition.ReadString(item);
+                if (!definition.TryGetAction(actionId, out var def)) return false;
+                if (restoredSet.Add(actionId))
+                    restoredEvidence.Add(new RecordedAction(definition.Id, actionId, restoredEvidence.Count + 1, def.Graded));
+            }
+
+            var restoredFired = new List<FiredEvent>();
+            if (data["fired"] is JArray firedArray)
+            {
+                foreach (var item in firedArray)
+                {
+                    var obj = item as JObject;
+                    string kind = ScenarioDefinition.ReadString(obj?["kind"]);
+                    string textKey = ScenarioDefinition.ReadString(obj?["textKey"]);
+                    if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(textKey)) continue;
+                    restoredFired.Add(new FiredEvent(kind,
+                        ScenarioDefinition.ReadString(obj["channel"]) ?? "",
+                        ScenarioDefinition.ReadString(obj["app"]) ?? "",
+                        textKey));
+                }
+            }
+
+            var restoredPending = new List<ScheduledEvent>();
+            if (data["pending"] is JArray pendingArray)
+            {
+                foreach (var item in pendingArray)
+                {
+                    var obj = item as JObject;
+                    string kind = ScenarioDefinition.ReadString(obj?["kind"]);
+                    string textKey = ScenarioDefinition.ReadString(obj?["textKey"]);
+                    if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(textKey)) continue;
+                    float due = obj["due"] != null && (obj["due"].Type == JTokenType.Float || obj["due"].Type == JTokenType.Integer)
+                        ? Math.Max(0f, (float)obj["due"]) : 0f;
+                    restoredPending.Add(new ScheduledEvent(due, kind,
+                        ScenarioDefinition.ReadString(obj["channel"]) ?? "",
+                        ScenarioDefinition.ReadString(obj["app"]) ?? "",
+                        textKey));
+                }
+            }
+
+            evidence.Clear();
+            evidence.AddRange(restoredEvidence);
+            actionSet.Clear();
+            actionSet.UnionWith(restoredSet);
+            fired.Clear();
+            fired.AddRange(restoredFired);
+            pending.Clear();
+            pending.AddRange(restoredPending);
+            elapsed = 0f;
+            completed = data["completed"]?.Type == JTokenType.Boolean && (bool)data["completed"];
+            evaluation = completed ? Evaluate(legitimate) : null;
             return true;
         }
     }

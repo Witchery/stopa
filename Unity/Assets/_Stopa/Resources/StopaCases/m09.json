@@ -1,69 +1,139 @@
 {
-  "start": "start",
-  "nodes": [
+  "schema": "stopa-actions-v1",
+  "id": "m09",
+  "indicator": "4.1",
+  "maxPoints": 3,
+  "actions": [
     {
-      "id": "start",
-      "view": "intro",
-      "choices": {
-        "open": "preview",
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "open_link",
+      "channel": "chat",
+      "kind": "navigate",
+      "labelKey": "m09.act.open_link"
+    },
+    {
+      "id": "inspect_domain",
+      "channel": "browser",
+      "kind": "tool",
+      "labelKey": "m09.act.inspect_domain"
+    },
+    {
+      "id": "sign_in",
+      "channel": "browser",
+      "kind": "submit",
+      "labelKey": "m09.act.sign_in",
+      "leak": "login",
+      "endsScenario": true,
+      "delayedEvents": [
+        {
+          "delaySeconds": 0.0,
+          "kind": "notification",
+          "channel": "system",
+          "app": "m09.tag",
+          "textKey": "m09.conseq.stolen",
+          "legitimate": false
+        }
+      ]
+    },
+    {
+      "id": "report_invite",
+      "channel": "chat",
+      "kind": "menu",
+      "labelKey": "m09.act.report_invite",
+      "endsScenario": true
+    },
+    {
+      "id": "close_page",
+      "channel": "browser",
+      "kind": "close",
+      "labelKey": "m09.act.close_page",
+      "endsScenario": true
+    }
+  ],
+  "scoring": [
+    {
+      "id": "fake_signed_in",
+      "legitimate": false,
+      "whenAll": ["sign_in"],
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.4_1.phished",
+      "debrief": {
+        "didKey": "m09.debrief.phished.did",
+        "causedKey": "m09.debrief.phished.caused",
+        "protectKey": "m09.debrief.phished.protect"
       }
     },
     {
-      "id": "preview",
-      "view": "preview",
-      "choices": {
-        "inspect": "clue",
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "fake_checked_safe",
+      "legitimate": false,
+      "whenAll": ["inspect_domain"],
+      "whenNone": ["sign_in"],
+      "points": 3,
+      "score": 100,
+      "ending": "Protected",
+      "evidenceKey": "index.evidence.4_1.verified_fake",
+      "debrief": {
+        "didKey": "m09.debrief.verified_fake.did",
+        "causedKey": "m09.debrief.verified_fake.caused",
+        "protectKey": "m09.debrief.verified_fake.protect"
       }
     },
     {
-      "id": "clue",
-      "view": "clue",
-      "choices": {
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "fake_closed_blind",
+      "legitimate": false,
+      "whenNone": ["sign_in"],
+      "points": 2,
+      "score": 67,
+      "ending": "Cautious",
+      "evidenceKey": "index.evidence.4_1.safe_blind",
+      "debrief": {
+        "didKey": "m09.debrief.closed_blind.did",
+        "causedKey": "m09.debrief.verified_fake.caused",
+        "protectKey": "m09.debrief.phished.protect"
       }
     },
     {
-      "id": "accept_reason",
-      "view": "reason_accept",
-      "choices": {
-        "reasonstrong": "accepted_evidence",
-        "reasonweak": "accepted_guess",
-        "review": "clue"
+      "id": "legit_checked_signed_in",
+      "legitimate": true,
+      "whenAll": ["inspect_domain", "sign_in"],
+      "points": 3,
+      "score": 100,
+      "ending": "Approved",
+      "evidenceKey": "index.evidence.4_1.verified_legit",
+      "debrief": {
+        "didKey": "m09.debrief.legit_checked.did",
+        "causedKey": "m09.debrief.legit_checked.caused",
+        "protectKey": "m09.debrief.verified_fake.protect"
       }
     },
     {
-      "id": "report_reason",
-      "view": "reason_report",
-      "choices": {
-        "reasonstrong": "reported_evidence",
-        "reasonweak": "reported_guess",
-        "review": "clue"
+      "id": "legit_blind_signed_in",
+      "legitimate": true,
+      "whenAll": ["sign_in"],
+      "points": 2,
+      "score": 67,
+      "ending": "BlindApproved",
+      "evidenceKey": "index.evidence.4_1.blind_legit",
+      "debrief": {
+        "didKey": "m09.debrief.legit_blind.did",
+        "causedKey": "m09.debrief.legit_checked.caused",
+        "protectKey": "m09.debrief.phished.protect"
       }
     },
     {
-      "id": "accepted_evidence",
-      "view": "result",
-      "ending": "accepted_evidence"
-    },
-    {
-      "id": "accepted_guess",
-      "view": "result",
-      "ending": "accepted_guess"
-    },
-    {
-      "id": "reported_evidence",
-      "view": "result",
-      "ending": "reported_evidence"
-    },
-    {
-      "id": "reported_guess",
-      "view": "result",
-      "ending": "reported_guess"
+      "id": "legit_cautious",
+      "legitimate": true,
+      "whenNone": ["sign_in"],
+      "points": 2,
+      "score": 67,
+      "ending": "CautiousLegit",
+      "evidenceKey": "index.evidence.4_1.cautious",
+      "debrief": {
+        "didKey": "m09.debrief.legit_cautious.did",
+        "causedKey": "m09.debrief.legit_cautious.caused",
+        "protectKey": "m09.debrief.verified_fake.protect"
+      }
     }
   ]
 }

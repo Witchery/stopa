@@ -10,6 +10,7 @@ namespace Stopa
     public sealed partial class StopaPhone
     {
         private readonly Dictionary<string, int> activityScores = new Dictionary<string, int>();
+        private readonly Dictionary<string, string> activityEvidence = new Dictionary<string, string>();
         private string exportStatus;
         private Page reportReturn = Page.Home;
         private static readonly string[][] ScoreActivities =
@@ -27,7 +28,12 @@ namespace Stopa
         [DllImport("__Internal")] private static extern int StopaBrowserValue(int field);
 #endif
 
-        private void RecordScore(string activity, int score) => activityScores[activity] = Mathf.Clamp(score, 0, 100);
+        private void RecordScore(string activity, int score, string evidenceKey = null)
+        {
+            activityScores[activity] = Mathf.Clamp(score, 0, 100);
+            if (!string.IsNullOrEmpty(evidenceKey))
+                activityEvidence[activity] = evidenceKey;
+        }
 
         private int? CategoryScore(int category)
         {
@@ -116,7 +122,13 @@ namespace Stopa
             for (int i = 0; i < ScoreActivities.Length; i++)
             {
                 int rowSpacing = laptopMode ? 57 : 77;
-                int height = 152 + ScoreActivities[i].Length * rowSpacing;
+                int extraEvidenceHeight = 0;
+                for (int j = 0; j < ScoreActivities[i].Length; j++)
+                {
+                    if (activityEvidence.ContainsKey(ScoreActivities[i][j]))
+                        extraEvidenceHeight += laptopMode ? 44 : 58;
+                }
+                int height = 152 + ScoreActivities[i].Length * rowSpacing + extraEvidenceHeight;
                 var row = Row(list, height + 12);
                 var card = FramedSurface(row, "Category", 0, 0, width - 18, height, Glass, Seam);
                 var tint = ColorFrom(ReportPalette[i]);
@@ -127,16 +139,28 @@ namespace Stopa
                 string detail = i == 0 ? "report.unmeasured" : scores[i] == null ? "report.pending" :
                     frequency >= 0 && frequency < 3 ? "report.tip" + i : "report.assessed";
                 Label(card, "Category tip", T(detail), 25, 70, width - 74, 65, laptopMode ? 25 : 31, Mist);
+                int cursorY = 137;
                 for (int j = 0; j < ScoreActivities[i].Length; j++)
                 {
-                    bool played = activityScores.TryGetValue(ScoreActivities[i][j], out int score);
-                    int y = 137 + j * rowSpacing;
-                    Rule(card, "Activity divider", 23, y, width - 65, 1, Seam);
-                    Label(card, "Scored activity", T(ScoreTitles[i][j]), 25, y + 2, width - 225,
+                    string actId = ScoreActivities[i][j];
+                    bool played = activityScores.TryGetValue(actId, out int score);
+                    Rule(card, "Activity divider", 23, cursorY, width - 65, 1, Seam);
+                    Label(card, "Scored activity", T(ScoreTitles[i][j]), 25, cursorY + 2, width - 225,
                         rowSpacing - 3, 32, Cream, played);
                     Label(card, "Activity score", played ? string.Format(T("report.played"), score) : T("report.unplayed"),
-                        width - 183, y + 2, 142, rowSpacing - 3, 27, played ? tint : Mist,
+                        width - 183, cursorY + 2, 142, rowSpacing - 3, 27, played ? tint : Mist,
                         played, TMPro.TextAlignmentOptions.MidlineRight);
+                    cursorY += rowSpacing;
+                    if (activityEvidence.TryGetValue(actId, out string evKey) && (inEnglish ? en : sk).ContainsKey(evKey))
+                    {
+                        int evH = laptopMode ? 44 : 58;
+                        var evLabel = Label(card, "Activity evidence", T(evKey), 25, cursorY - 6, width - 66,
+                            evH, laptopMode ? 22 : 26, Mist);
+                        evLabel.enableAutoSizing = true;
+                        evLabel.fontSizeMin = 18;
+                        evLabel.fontSizeMax = laptopMode ? 22 : 26;
+                        cursorY += evH;
+                    }
                 }
             }
 

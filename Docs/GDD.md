@@ -5,6 +5,13 @@
 ## 1. Zmysel a filozofia hry
 Žiak skúša rozhodnutia v simulovanom telefóne a notebooku. Pri podozrivej správe sa učí spomaliť, preveriť zdroj a chrániť účet aj súkromné údaje. Dôsledok vidí priamo v príbehu a môže skúsiť inú voľbu.
 
+### Princípy rozhodovania hráča
+1. **Žiak koná, nevyberá odpoveď.** V simulovanom telefóne robí reálne akcie: odpíše prirodzenou odpoveďou, skopíruje kód z SMS, otvorí odkaz, zavolá kamarátovi cez Kontakty, zablokuje/nahlási účet alebo správu ignoruje a prejde na ďalšiu časť dňa.
+2. **Nie každá správa je útok.** Súčasťou hry sú aj bežné nehodnotené správy (napr. správa od mamy v M08) a legitímne varianty prípadov. Opatrnosť pri bežnej správe nie je trestaná nulou.
+3. **Žiadne okamžité ✓/✗ hodnotenie po voľbe.** Počas scenára sa nezobrazuje kvízová spätná väzba; dôsledok príde v príbehu (napr. oneskorená notifikácia o prihlásení z neznámeho zariadenia).
+4. **Vysvetlenie až na konci scenára (debrief).** Debrief má tri časti: *Čo si urobil*, *Čo to spôsobilo*, *Čo by ťa ochránilo*, spolu so zoznamom zaznamenaných krokov.
+5. **Body podľa dôkazov.** Hra zaznamenáva vykonané akcie a z dátových pravidiel v JSON vyhodnotí ukazovateľ kyberindexu aj dôkaz zobrazený v reporte „Tvoja STOPA“.
+
 ## 2. Cieľová skupina a väzba na ŠVP
 - Ročník: 8. ročník ZŠ, gymnázium
 - Predmet: informatika
@@ -18,9 +25,9 @@ Hráč vstúpi do izby, otvorí zariadenie a vyberie správu, prípad alebo tré
 
 ### Hrateľný prototyp M08 – Kód od kamaráta
 
-Na domovskej ploche simulovaného telefónu hráč otvorí Snapchat, SMS, tréning alebo nastavenia. V chate môže poslať fiktívny kód, odmietnuť alebo si správu overiť na známom čísle. Odmietnutie vyvolá ďalšiu správu s časovým nátlakom. Pri odoslaní sa zobrazí potvrdzujúce upozornenie s možnosťou overenia. Po overení hráč vyberie medzi varovaním spolužiakov a nahlásením účtu.
+Na domovskej ploche simulovaného telefónu (a notebooku) hráč otvorí Snapchat, Správy (SMS), Kontakty, Prípady, Tréning alebo Nastavenia. V Snapchate má zoznam konverzácií: **Dominik** pýta 6-miestny SMS kód a **Mama** píše bežnú nehodnotenú správu o príchode domov. V SMS môže kód skopírovať; v chate s Dominikom má prirodzené návrhy odpovedí („Jasné, tu je: 482 913“, „Na čo ti je?“, „Nepošlem“) a menu kontaktu (`⋮`) na zablokovanie alebo nahlásenie. V appke **Kontakty** môže priamo zavolať Dominikovi, Mame alebo Kike.
 
-Výsledok ukáže dôsledok v troch animovaných scénach. Pri poslaní kódu sa kód presunie k podvodníkovi, ten prevezme účet a z účtu odchádzajú ďalšie správy. Ostatné vetvy ukazujú ochranu účtu, varovanie spolužiakov alebo nahlásenie. Hráč si určuje tempo a môže si scénu prehrať znova, prejsť na karty ochrany alebo zopakovať príbeh. Rozhodnutia zostávajú v pamäti aktuálneho hrania.
+Počas scenára hra neukazuje okamžité ✓/✗. Po odoslaní kódu prídu s oneskorením notifikácie o prihlásení z neznámeho zariadenia, zmene hesla a spame kamarátom. Kedykoľvek môže hráč prejsť tlačidlom *Pokračovať na popoludnie* na 3-časťový debrief (*Čo si urobil*, *Čo to spôsobilo*, *Čo by ťa ochránilo*), kde sa podľa zaznamenaných akcií vyhodnotí ukazovateľ 2.1 (3/3 = zavolal a kód neposlal; 2/3 = neposlal bez overenia vrátane ignorovania či blokovania; 0/3 = poslal kód, aj keby predtým volal). Dôkaz sa uloží do reportu *Tvoja STOPA*.
 
 ### Interaktívna izba a tréning
 
@@ -40,16 +47,16 @@ M15 – Karty ochrany: každá karta ukáže ilustráciu, situáciu a dve voľby
 
 ## 5. Herné mechaniky
 
-| Prípad | Čo hráč spraví |
+| Prípad | Čo hráč spraví (akcie bez kvízových tlačidiel) |
 |---|---|
-| M09 Fotky z výletu | Otvorí simulovanú pozvánku, porovná celé domény a rozhodne, či do galérie vstúpi alebo pozvánku nahlási. |
-| M10 Zmena čísla | Prehrá hlasovku, porovná informácie z pôvodného a nového čísla a rozhodne, či kontakt uloží. |
-| M11 Stretnutie po škole | Niko_17 postupne pýta meno, školu, miesto a čas tréningu a fotku. Hráč si pri každej správe vyberie, čo prezradí, alebo profil overí. |
-| M12 Oznam zo školy | Porovná príspevok s aktuálnym oznamom školy a rozhodne, či ho prepošle. |
-| S01 Appka žiada prístup | Porovná požadované povolenie s otvorenou funkciou. Fotoaparát má zmysel pri skenovaní vstupenky, kontakty pri čítaní rozpisu odmietne. |
-| S02 Fotka prezradí viac | Otvorí detaily ukážkovej fotky. Podľa GPS stopy zdieľa pôvodnú verziu alebo pripraví kópiu bez polohy. |
+| M09 Fotky z výletu | Otvorí odkaz z pozvánky, môže skontrolovať adresu Lupou, prihlásiť sa do galérie, zavrieť stránku alebo pozvánku nahlásiť. |
+| M10 Zmena čísla | Prehrá hlasovku s titulkami, môže napísať Kike na staré číslo, uložiť nové číslo, zablokovať ho alebo ignorovať. |
+| M11 Stretnutie po škole | Niko_17 postupne pýta meno, školu, miesto a čas tréningu a fotku. Hráč pri každej správe rozhodne, čo napíše, alebo profil preverí a zakončí 3-časťovým debriefom. |
+| M12 Oznam zo školy | Môže skontrolovať oficiálny oznam školy, preposlať príspevok triede, označiť ho ako nepravdivý / AI alebo ho nezdieľať. |
+| S01 Appka žiada prístup | Môže skontrolovať, na akú funkciu appka prístup žiada, a povolenie udeliť iba teraz alebo odmietnuť. |
+| S02 Fotka prezradí viac | Môže otvoriť detaily fotky (GPS), poslať pôvodnú fotku, poslať kópiu bez polohy alebo fotku neposlať. |
 
-Päť prípadov s variantmi začína s dvomi legitímnymi a tromi rizikovými situáciami. M11 je samostatný vetvený chat. Pravidlá vysvetlia, že hráč môže najprv skontrolovať stopu. Správny verdikt s dôkazom dá 100 bodov a fajku, bez správneho dôkazu 30 bodov. Chybný verdikt má 0 bodov. Opatrné odmietnutie pri legitímnom S01 a S02 dá 50 bodov. **Nová správa** výslovne oznámi nový pokus a znovu losuje variant.
+Päť prípadov s variantmi (`m09`, `m10`, `m12`, `s01`, `s02`) používa rovnakú akčnú schému `stopa-actions-v1` ako M08: žiadny výber zdôvodnenia ani okamžité ✓/✗. Variant losuje zmes pravých a rizikových správ; opatrnosť pri bežnej/legitímnej správe sa netrestá nulou. Na konci každého prípadu nasleduje 3-časťový debrief a zápis bodov aj dôkazu do *Tvojej STOPY*. **Nová správa** vylosuje čerstvý variant.
 
 Sken prehliadača ukazuje veľkosť okna, časový posun a dotyk. Žiak zmení veľkosť okna alebo priblíženie a porovná nové meranie s prvým.
 

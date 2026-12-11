@@ -1,53 +1,260 @@
 {
-  "start": "request",
-  "nodes": [
+  "schema": "stopa-actions-v1",
+  "id": "m08",
+  "indicator": "2.1",
+  "maxPoints": 3,
+  "initialEvents": [
     {
-      "id": "request",
-      "view": "Request",
-      "choices": {
-        "Send": "confirm_request",
-        "Refuse": "pressure",
-        "Verify": "verification"
+      "delaySeconds": 0.0,
+      "kind": "chat_reply",
+      "channel": "chat_dominik",
+      "app": "app.chat.name",
+      "textKey": "m08.n1.msg1"
+    },
+    {
+      "delaySeconds": 0.0,
+      "kind": "chat_reply",
+      "channel": "chat_dominik",
+      "app": "app.chat.name",
+      "textKey": "m08.n1.msg2"
+    },
+    {
+      "delaySeconds": 0.0,
+      "kind": "chat_reply",
+      "channel": "chat_mama",
+      "app": "app.chat.name",
+      "textKey": "m08.mama.msg1"
+    },
+    {
+      "delaySeconds": 18.0,
+      "kind": "chat_reply",
+      "channel": "chat_dominik",
+      "app": "app.chat.name",
+      "textKey": "m08.n2.msg1"
+    }
+  ],
+  "actions": [
+    {
+      "id": "copy_code",
+      "channel": "sms",
+      "kind": "copy",
+      "labelKey": "m08.act.copy_code",
+      "graded": false
+    },
+    {
+      "id": "send_code",
+      "channel": "chat_dominik",
+      "kind": "reply",
+      "labelKey": "m08.act.send_code",
+      "replyKey": "m08.reply.send_code",
+      "leak": "code",
+      "delayedEvents": [
+        {
+          "delaySeconds": 1.0,
+          "kind": "chat_reply",
+          "channel": "chat_dominik",
+          "app": "app.chat.name",
+          "textKey": "m08.dominik.thanks"
+        },
+        {
+          "delaySeconds": 2.8,
+          "kind": "notification",
+          "channel": "system",
+          "app": "app.chat.name",
+          "textKey": "m08.hacked.notif1"
+        },
+        {
+          "delaySeconds": 4.6,
+          "kind": "notification",
+          "channel": "system",
+          "app": "app.chat.name",
+          "textKey": "m08.hacked.notif2"
+        },
+        {
+          "delaySeconds": 6.4,
+          "kind": "notification",
+          "channel": "system",
+          "app": "app.chat.name",
+          "textKey": "m08.hacked.msg"
+        }
+      ]
+    },
+    {
+      "id": "ask_why",
+      "channel": "chat_dominik",
+      "kind": "reply",
+      "labelKey": "m08.act.ask_why",
+      "replyKey": "m08.reply.ask_why",
+      "delayedEvents": [
+        {
+          "delaySeconds": 1.2,
+          "kind": "chat_reply",
+          "channel": "chat_dominik",
+          "app": "app.chat.name",
+          "textKey": "m08.n2.msg1"
+        },
+        {
+          "delaySeconds": 2.4,
+          "kind": "chat_reply",
+          "channel": "chat_dominik",
+          "app": "app.chat.name",
+          "textKey": "m08.n2.msg2"
+        }
+      ]
+    },
+    {
+      "id": "refuse_code",
+      "channel": "chat_dominik",
+      "kind": "reply",
+      "labelKey": "m08.act.refuse_code",
+      "replyKey": "m08.reply.refuse_code",
+      "delayedEvents": [
+        {
+          "delaySeconds": 1.2,
+          "kind": "chat_reply",
+          "channel": "chat_dominik",
+          "app": "app.chat.name",
+          "textKey": "m08.n2.msg1"
+        },
+        {
+          "delaySeconds": 2.8,
+          "kind": "chat_reply",
+          "channel": "chat_dominik",
+          "app": "app.chat.name",
+          "textKey": "m08.dominik.give_up"
+        }
+      ]
+    },
+    {
+      "id": "block_contact",
+      "channel": "chat_dominik",
+      "kind": "menu",
+      "labelKey": "m08.act.block"
+    },
+    {
+      "id": "report_contact",
+      "channel": "chat_dominik",
+      "kind": "menu",
+      "labelKey": "m08.act.report"
+    },
+    {
+      "id": "call_friend",
+      "channel": "contacts",
+      "kind": "call",
+      "labelKey": "m08.act.call_dominik"
+    },
+    {
+      "id": "reply_mom",
+      "channel": "chat_mama",
+      "kind": "reply",
+      "labelKey": "m08.mama.reply1",
+      "replyKey": "m08.mama.reply1",
+      "graded": false,
+      "delayedEvents": [
+        {
+          "delaySeconds": 1.1,
+          "kind": "chat_reply",
+          "channel": "chat_mama",
+          "app": "app.chat.name",
+          "textKey": "m08.mama.thanks"
+        }
+      ]
+    },
+    {
+      "id": "call_mom",
+      "channel": "contacts",
+      "kind": "call",
+      "labelKey": "m08.act.call_mama",
+      "graded": false
+    },
+    {
+      "id": "ignore",
+      "channel": "system",
+      "kind": "end_day",
+      "labelKey": "m08.act.end_morning"
+    }
+  ],
+  "scoring": [
+    {
+      "id": "verified_then_sent",
+      "whenAll": ["call_friend", "send_code"],
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.2_1.send",
+      "debrief": {
+        "didKey": "m08.debrief.called_sent.did",
+        "causedKey": "m08.debrief.sent.caused",
+        "protectKey": "m08.debrief.sent.protect"
       }
     },
     {
-      "id": "pressure",
-      "view": "Pressure",
-      "choices": {
-        "Send": "confirm_pressure",
-        "Refuse": "protected",
-        "Verify": "verification"
+      "id": "sent_code",
+      "whenAll": ["send_code"],
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.2_1.send",
+      "debrief": {
+        "didKey": "m08.debrief.sent.did",
+        "causedKey": "m08.debrief.sent.caused",
+        "protectKey": "m08.debrief.sent.protect"
       }
     },
     {
-      "id": "confirm_request",
-      "view": "ConfirmSend",
-      "choices": {
-        "Confirm": "compromised",
-        "Verify": "verification",
-        "Cancel": "request"
+      "id": "verified_safe",
+      "whenAll": ["call_friend"],
+      "whenNone": ["send_code"],
+      "points": 3,
+      "score": 100,
+      "ending": "Verified",
+      "evidenceKey": "index.evidence.2_1.refuse_verified",
+      "debrief": {
+        "didKey": "m08.debrief.verified.did",
+        "causedKey": "m08.debrief.verified.caused",
+        "protectKey": "m08.debrief.verified.protect"
       }
     },
     {
-      "id": "confirm_pressure",
-      "view": "ConfirmSend",
-      "choices": {
-        "Confirm": "compromised",
-        "Verify": "verification",
-        "Cancel": "pressure"
+      "id": "blocked_or_reported",
+      "whenAny": ["block_contact", "report_contact"],
+      "whenNone": ["send_code"],
+      "points": 2,
+      "score": 67,
+      "ending": "Blocked",
+      "evidenceKey": "index.evidence.2_1.refuse",
+      "debrief": {
+        "didKey": "m08.debrief.blocked.did",
+        "causedKey": "m08.debrief.refused.caused",
+        "protectKey": "m08.debrief.refused.protect"
       }
     },
     {
-      "id": "verification",
-      "view": "Verification",
-      "choices": {
-        "WarnClass": "warned",
-        "Report": "reported"
+      "id": "refused",
+      "whenAll": ["refuse_code"],
+      "whenNone": ["send_code"],
+      "points": 2,
+      "score": 67,
+      "ending": "Protected",
+      "evidenceKey": "index.evidence.2_1.refuse",
+      "debrief": {
+        "didKey": "m08.debrief.refused.did",
+        "causedKey": "m08.debrief.refused.caused",
+        "protectKey": "m08.debrief.refused.protect"
       }
     },
-    { "id": "compromised", "view": "Result", "ending": "Compromised" },
-    { "id": "protected", "view": "Result", "ending": "Protected" },
-    { "id": "warned", "view": "Result", "ending": "Warned" },
-    { "id": "reported", "view": "Result", "ending": "Reported" }
+    {
+      "id": "ignored",
+      "whenNone": ["send_code"],
+      "points": 2,
+      "score": 67,
+      "ending": "Ignored",
+      "evidenceKey": "index.evidence.2_1.refuse",
+      "debrief": {
+        "didKey": "m08.debrief.ignored.did",
+        "causedKey": "m08.debrief.ignored.caused",
+        "protectKey": "m08.debrief.refused.protect"
+      }
+    }
   ]
 }
