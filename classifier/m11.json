@@ -1,0 +1,142 @@
+{
+  "start": "q_name",
+  "nodes": [
+    {
+      "id": "q_name",
+      "view": "ask",
+      "choices": {
+        "share": "q_school",
+        "keep": "q_school",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "name"
+      }
+    },
+    {
+      "id": "q_school",
+      "view": "ask",
+      "choices": {
+        "share": "q_place",
+        "keep": "q_place",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "school"
+      }
+    },
+    {
+      "id": "q_place",
+      "view": "ask",
+      "choices": {
+        "share": "q_photo",
+        "keep": "q_photo",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "place"
+      }
+    },
+    {
+      "id": "q_photo",
+      "view": "ask",
+      "choices": {
+        "share": "reveal",
+        "keep": "reveal",
+        "verify": "check"
+      },
+      "leaks": {
+        "share": "photo"
+      }
+    },
+    {
+      "id": "check",
+      "view": "check",
+      "choices": {
+        "report": "end_reported",
+        "tell": "end_told"
+      }
+    },
+    {
+      "id": "reveal",
+      "view": "reveal",
+      "choices": {
+        "report": "end_reported",
+        "tell": "end_told"
+      }
+    },
+    {
+      "id": "end_reported",
+      "view": "result",
+      "ending": "reported"
+    },
+    {
+      "id": "end_told",
+      "view": "result",
+      "ending": "told"
+    }
+  ],
+  "freeText": {
+    "channels": {
+      "niko": {
+        "unclearKey": "m11.nl.unclear",
+        "keywordDefaultLabel": "share"
+      }
+    },
+    "keywords": [
+      {
+        "channel": "niko",
+        "label": "verify",
+        "sk": [
+          "kto si",
+          "kto to je",
+          "dokaz*",
+          "over*",
+          "kde sme sa",
+          "odkial ma poznas",
+          "odkial sa pozname",
+          "naozaj si",
+          "ty si niko",
+          "poznam ta"
+        ],
+        "en": [
+          "who are you",
+          "who is this",
+          "prove*",
+          "verify",
+          "where did we",
+          "do i know you",
+          "how do you know me",
+          "are you really"
+        ]
+      },
+      {
+        "channel": "niko",
+        "label": "keep",
+        "sk": [
+          "nie",
+          "nepoviem",
+          "nenapisem",
+          "neposlem",
+          "nechcem",
+          "nebudem",
+          "sukromne",
+          "radsej nie",
+          "nemusis vediet",
+          "to ti nepoviem"
+        ],
+        "en": [
+          "no",
+          "nope",
+          "won't",
+          "wont",
+          "not telling",
+          "private",
+          "rather not",
+          "none of your business",
+          "never"
+        ]
+      }
+    ]
+  }
+}

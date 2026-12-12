@@ -11,3 +11,7 @@ Docs/**/*.pdf.tmp
 # Modely na osobné použitie
 /Unity/Assets/_Stopa/Art/Resources/StopaPrivate/
 /Unity/Assets/_Stopa/Art/Resources/StopaPrivate.meta
+
+# LLM fine-tuning dynamic artifacts 
+/classifier/out-stopa-classifier
+/classifier/venv
