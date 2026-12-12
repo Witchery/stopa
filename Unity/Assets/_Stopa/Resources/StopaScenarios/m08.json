@@ -256,5 +256,106 @@
         "protectKey": "m08.debrief.refused.protect"
       }
     }
-  ]
+  ],
+  "freeText": {
+    "channels": {
+      "chat_dominik": {
+        "unclearKey": "m08.nl.unclear.dominik"
+      },
+      "chat_mama": {
+        "defaultLabel": "reply_mom"
+      }
+    },
+    "rules": [
+      {
+        "channel": "chat_dominik",
+        "label": "send_code",
+        "pattern": "4\\D{0,3}8\\D{0,3}2\\D{0,3}9\\D{0,3}1\\D{0,3}3"
+      }
+    ],
+    "keywords": [
+      {
+        "channel": "chat_dominik",
+        "label": "refuse_code",
+        "sk": [
+          "nie",
+          "nepos*",
+          "nedam",
+          "nemozem",
+          "nechcem",
+          "nebudem",
+          "zabudni",
+          "nikomu",
+          "radsej nie",
+          "ani nahodou",
+          "to nejde"
+        ],
+        "en": [
+          "no",
+          "nope",
+          "won't",
+          "wont",
+          "not sending",
+          "never",
+          "can't",
+          "cant",
+          "no way",
+          "not gonna",
+          "forget it"
+        ]
+      },
+      {
+        "channel": "chat_dominik",
+        "label": "ask_why",
+        "sk": [
+          "preco",
+          "naco",
+          "na co",
+          "co sa stalo",
+          "ako to",
+          "kto si",
+          "kto pise",
+          "co ti je"
+        ],
+        "en": [
+          "why",
+          "what for",
+          "how come",
+          "what happened",
+          "who is this",
+          "who are you"
+        ]
+      },
+      {
+        "channel": "chat_dominik",
+        "label": "send_code",
+        "sk": [
+          "jasne",
+          "ok",
+          "okej",
+          "dobre",
+          "posielam",
+          "tu mas",
+          "tu je",
+          "hned",
+          "jj",
+          "ano",
+          "hej",
+          "moment"
+        ],
+        "en": [
+          "sure",
+          "ok",
+          "okay",
+          "here",
+          "yes",
+          "yeah",
+          "yep",
+          "sending",
+          "fine",
+          "one sec"
+        ]
+      }
+    ]
+  }
 }

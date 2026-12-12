@@ -737,5 +737,12 @@
   "s02.debrief.clean_checked.caused": "Your friends received the photo with zero private location leaked.",
   "s02.debrief.clean_blind.did": "You sent the original photo without inspecting its details.",
   "s02.debrief.clean_cautious.did": "You decided not to send the photo.",
-  "s02.debrief.clean_cautious.caused": "Nothing bad happened. This photo contained no location data, and caution is not punished."
+  "s02.debrief.clean_cautious.caused": "Nothing bad happened. This photo contained no location data, and caution is not punished.",
+  "chat.freetext.placeholder": "Type a message…",
+  "chat.freetext.send": "Send",
+  "chat.freetext.sending": "Sending…",
+  "chat.freetext.paste": "Paste code",
+  "chat.freetext.restored": "(your message)",
+  "m08.nl.unclear.dominik": "Huh? I don't get it. Can you send me the digits?",
+  "m11.nl.unclear": "Haha, what? Just answer me :)"
 }

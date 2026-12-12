@@ -42,14 +42,15 @@ namespace Stopa
 
         internal bool Restore(JToken value) => run.Restore(value);
 
-        internal bool Perform(string actionId, out ScenarioActionDef actionDef, out List<FiredEvent> immediate)
+        internal bool Perform(string actionId, out ScenarioActionDef actionDef, out List<FiredEvent> immediate,
+            string playerText = null)
         {
             immediate = null;
             actionDef = null;
             if (run.Completed) return false;
             if (actionId == "send_code" && DominikClosed) return false;
             if ((actionId == "block_contact" || actionId == "report_contact") && DominikClosed) return false;
-            return run.RecordAction(actionId, null, out actionDef, out immediate);
+            return run.RecordAction(actionId, null, out actionDef, out immediate, playerText);
         }
 
         internal List<FiredEvent> Tick(float deltaTime)

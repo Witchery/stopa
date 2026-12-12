@@ -75,7 +75,10 @@ namespace Stopa
             }
 
             if (activeCase == "m11")
+            {
+                ClearNikoFreeText();
                 cases[activeCase] = new ScenarioRun(CaseGraph(activeCase));
+            }
             else
                 actionCases[activeCase] = new ActionScenarioRun(ActionCaseDef(activeCase), TrustedCase);
 

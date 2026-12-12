@@ -737,5 +737,12 @@
   "s02.debrief.clean_checked.caused": "Kamaráti dostali fotku bez úniku súkromných údajov.",
   "s02.debrief.clean_blind.did": "Poslal si pôvodnú fotku bez kontroly jej detailov.",
   "s02.debrief.clean_cautious.did": "Rozhodol si sa fotku neposlať.",
-  "s02.debrief.clean_cautious.caused": "Nič zlé sa nestalo. Táto fotka polohu neobsahovala, no za opatrnosť body nestrácaš."
+  "s02.debrief.clean_cautious.caused": "Nič zlé sa nestalo. Táto fotka polohu neobsahovala, no za opatrnosť body nestrácaš.",
+  "chat.freetext.placeholder": "Napíš správu…",
+  "chat.freetext.send": "Odoslať",
+  "chat.freetext.sending": "Odosiela sa…",
+  "chat.freetext.paste": "Vložiť kód",
+  "chat.freetext.restored": "(tvoja správa)",
+  "m08.nl.unclear.dominik": "Hm? Nerozumiem. Pošleš mi tie čísla?",
+  "m11.nl.unclear": "Haha, čo? Tak mi odpovedz :)"
 }

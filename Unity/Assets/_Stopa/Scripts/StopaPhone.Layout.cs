@@ -322,7 +322,7 @@ namespace Stopa
             row.GetComponent<LayoutElement>().preferredHeight = height;
         }
 
-        private void Bubble(RectTransform parent, string key, bool outgoing = false)
+        private void Bubble(RectTransform parent, string key, bool outgoing = false, string literalText = null)
         {
             var row = Row(parent, 1);
             const int maxWidth = 722;
@@ -330,7 +330,7 @@ namespace Stopa
             var bg = Box(row, "Message", 0, 0, maxWidth, 1);
             Color tint = outgoing ? ColorFrom(0xCCE8DF) : ColorFrom(0xFCFCF7);
             Image(bg, tint, SurfaceSprite()).type = UnityEngine.UI.Image.Type.Sliced;
-            var text = Label(bg, key, T(key), 38, 27, maxWidth - 76, 1, 49, Ink, false, TextAlignmentOptions.TopLeft);
+            var text = Label(bg, key, literalText ?? T(key), 38, 27, maxWidth - 76, 1, 49, Ink, false, TextAlignmentOptions.TopLeft);
             float width = conversation
                 ? Mathf.Clamp(Mathf.Ceil(text.GetPreferredValues(text.text, 10000, 10000).x) + 80, 162, maxWidth)
                 : maxWidth;

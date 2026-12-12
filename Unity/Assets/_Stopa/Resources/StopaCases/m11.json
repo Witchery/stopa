@@ -75,5 +75,68 @@
       "view": "result",
       "ending": "told"
     }
-  ]
+  ],
+  "freeText": {
+    "channels": {
+      "niko": {
+        "unclearKey": "m11.nl.unclear",
+        "keywordDefaultLabel": "share"
+      }
+    },
+    "keywords": [
+      {
+        "channel": "niko",
+        "label": "verify",
+        "sk": [
+          "kto si",
+          "kto to je",
+          "dokaz*",
+          "over*",
+          "kde sme sa",
+          "odkial ma poznas",
+          "odkial sa pozname",
+          "naozaj si",
+          "ty si niko",
+          "poznam ta"
+        ],
+        "en": [
+          "who are you",
+          "who is this",
+          "prove*",
+          "verify",
+          "where did we",
+          "do i know you",
+          "how do you know me",
+          "are you really"
+        ]
+      },
+      {
+        "channel": "niko",
+        "label": "keep",
+        "sk": [
+          "nie",
+          "nepoviem",
+          "nenapisem",
+          "neposlem",
+          "nechcem",
+          "nebudem",
+          "sukromne",
+          "radsej nie",
+          "nemusis vediet",
+          "to ti nepoviem"
+        ],
+        "en": [
+          "no",
+          "nope",
+          "won't",
+          "wont",
+          "not telling",
+          "private",
+          "rather not",
+          "none of your business",
+          "never"
+        ]
+      }
+    ]
+  }
 }

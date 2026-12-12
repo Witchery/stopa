@@ -505,13 +505,16 @@ namespace Stopa
         internal readonly string Channel;
         internal readonly string App;
         internal readonly string TextKey;
+        /// <summary>Text the player typed (free-text replies). Shown instead of TextKey; never saved or exported.</summary>
+        internal readonly string Literal;
 
-        internal FiredEvent(string kind, string channel, string app, string textKey)
+        internal FiredEvent(string kind, string channel, string app, string textKey, string literal = null)
         {
             Kind = kind;
             Channel = channel;
             App = app;
             TextKey = textKey;
+            Literal = literal;
         }
     }
 
@@ -594,7 +597,7 @@ namespace Stopa
         }
 
         internal bool RecordAction(string actionId, bool? legitimate, out ScenarioActionDef actionDef,
-            out List<FiredEvent> immediateEvents)
+            out List<FiredEvent> immediateEvents, string playerText = null)
         {
             immediateEvents = null;
             if (!definition.TryGetAction(actionId, out actionDef)) return false;
@@ -603,11 +606,25 @@ namespace Stopa
             {
                 evidence.Add(new RecordedAction(definition.Id, actionId, evidence.Count + 1, actionDef.Graded));
                 if (!string.IsNullOrEmpty(actionDef.ReplyKey))
-                    fired.Add(new FiredEvent("player_reply", actionDef.Channel, "", actionDef.ReplyKey));
+                    fired.Add(new FiredEvent("player_reply", actionDef.Channel, "", actionDef.ReplyKey, playerText));
                 immediateEvents = ScheduleEvents(actionDef.DelayedEvents, legitimate);
             }
             return firstTime;
         }
+
+        /// <summary>
+        /// Free-text message that is not a scenario action (not understood, or the action already happened).
+        /// Shows the player's bubble and optionally schedules an ungraded reply. Nothing goes into the evidence.
+        /// </summary>
+        internal void AddFreeTextExchange(string channel, string playerText, string replyKey, string app, float replyDelay)
+        {
+            fired.Add(new FiredEvent("player_reply", channel, "", FreeTextRestoredKey, playerText));
+            if (!string.IsNullOrEmpty(replyKey))
+                pending.Add(new ScheduledEvent(elapsed + Math.Max(0.1f, replyDelay), "chat_reply", channel, app ?? "", replyKey));
+        }
+
+        /// <summary>Localization key shown for an unmatched free-text bubble after a restore (typed text is not saved).</summary>
+        internal const string FreeTextRestoredKey = "chat.freetext.restored";
 
         private List<FiredEvent> ScheduleEvents(IReadOnlyList<DelayedEventDef> events, bool? legitimate)
         {

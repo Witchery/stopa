@@ -194,6 +194,7 @@ namespace Stopa
 
         private void OnDestroy()
         {
+            CancelFreeText();
             ReleaseTheme();
             EndPasswordCutscene();
             if (cutsceneSound != null) Destroy(cutsceneSound);
@@ -609,23 +610,8 @@ namespace Stopa
             else
             {
                 ReplyTray("chat.reply", 1295);
-                ButtonAt(pageRoot, run.CodeCopied ? "m08.act.paste_code" : "m08.act.send_code",
-                    85, 1396, 822, 102, () => PerformM08("send_code"), fontSize: 38);
-                if (!run.AskedWhy && !run.Refused)
-                {
-                    ButtonAt(pageRoot, "m08.act.ask_why", 85, 1512, 398, 102, () => PerformM08("ask_why"), fontSize: 36);
-                    ButtonAt(pageRoot, "m08.act.refuse_code", 501, 1512, 406, 102, () => PerformM08("refuse_code"), fontSize: 36);
-                }
-                else if (!run.Refused)
-                {
-                    ButtonAt(pageRoot, "m08.act.refuse_code", 85, 1512, 822, 102, () => PerformM08("refuse_code"), fontSize: 36);
-                }
-                else
-                {
-                    ButtonAt(pageRoot, "m08.act.end_morning", 85, 1512, 822, 102, FinishM08AndShowDebrief, true, fontSize: 36);
-                }
-                if (!run.Refused)
-                    ButtonAt(pageRoot, "m08.act.end_morning", 85, 1626, 822, 90, FinishM08AndShowDebrief, fontSize: 33);
+                M08FreeTextBar("chat_dominik", 85, 1390, 822, 150, 88, 40);
+                ButtonAt(pageRoot, "m08.act.end_morning", 85, 1656, 822, 64, FinishM08AndShowDebrief, run.Refused, fontSize: 31);
             }
 
             if (dominikMenuOpen)
@@ -651,8 +637,7 @@ namespace Stopa
             if (!run.RepliedMom)
             {
                 ReplyTray("chat.reply", 1315);
-                ButtonAt(pageRoot, "m08.mama.reply1", 85, 1425, 822, 118, () => PerformM08("reply_mom"), fontSize: 36);
-                ButtonAt(pageRoot, "m08.mama.reply2", 85, 1562, 822, 118, () => PerformM08("reply_mom"), fontSize: 36);
+                M08FreeTextBar("chat_mama", 85, 1410, 822, 150, 100, 40);
             }
             else
             {
@@ -671,7 +656,7 @@ namespace Stopa
             {
                 if (events[i].Channel != channel) continue;
                 bool outgoing = events[i].Kind == "player_reply";
-                Bubble(container, events[i].TextKey, outgoing);
+                Bubble(container, events[i].TextKey, outgoing, events[i].Literal);
             }
         }
 

@@ -286,11 +286,8 @@ namespace Stopa
                 var mamaChat = LaptopContent();
                 DrawChannelMessages(mamaChat, "chat_mama");
                 if (!run.RepliedMom)
-                {
-                    LaptopAction("m08.mama.reply1", 220, () => PerformM08("reply_mom"));
-                    LaptopAction("m08.mama.reply2", 342, () => PerformM08("reply_mom"));
-                }
-                LaptopAction("m08.inbox.back", 520, () => { activeChatThread = null; Show(Page.Chat); }, run.RepliedMom);
+                    M08FreeTextBar("chat_mama", ToolsX, 216, ToolsWidth, 200, 90, 32);
+                LaptopAction("m08.inbox.back", 540, () => { activeChatThread = null; Show(Page.Chat); }, run.RepliedMom);
                 return;
             }
 
@@ -318,19 +315,8 @@ namespace Stopa
                 return;
             }
 
-            int btnY = 216;
-            LaptopAction(run.CodeCopied ? "m08.act.paste_code" : "m08.act.send_code", btnY, () => PerformM08("send_code"));
-            btnY += 116;
-            if (!run.AskedWhy)
-            {
-                LaptopAction("m08.act.ask_why", btnY, () => PerformM08("ask_why"));
-                btnY += 116;
-            }
-            if (!run.Refused)
-            {
-                LaptopAction("m08.act.refuse_code", btnY, () => PerformM08("refuse_code"));
-                btnY += 116;
-            }
+            M08FreeTextBar("chat_dominik", ToolsX, 216, ToolsWidth, 200, 90, 32);
+            int btnY = 536;
             LaptopAction("m08.act.block", btnY, () => PerformM08("block_contact"));
             btnY += 116;
             LaptopAction("m08.act.report", btnY, () => PerformM08("report_contact"));

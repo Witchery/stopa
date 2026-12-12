@@ -92,18 +92,30 @@ namespace Stopa
                     firstY += laptopMode ? 119 : 151;
                 }
                 var transcript = Scroll(card, 24, firstY, w - 48, (laptopMode ? 354 : 475) - firstY);
+                string currentField = null;
                 for (int i = 0; i < NikoFields.Length; i++)
                 {
                     string field = NikoFields[i];
                     NikoLine(transcript, w - 48, T("m11.q." + field), false);
-                    if (conversation.Current.Id == "q_" + field) break;
+                    foreach (var unclear in nikoUnclear)
+                    {
+                        if (unclear.field != field) continue;
+                        NikoLine(transcript, w - 48, unclear.text, true);
+                        if (!string.IsNullOrEmpty(unclear.replyKey)) NikoLine(transcript, w - 48, T(unclear.replyKey), false);
+                    }
+                    if (conversation.Current.Id == "q_" + field)
+                    {
+                        currentField = field;
+                        break;
+                    }
                     bool shared = nikoLeaks.Contains(field);
-                    NikoLine(transcript, w - 48, T(shared ? "m11.a." + field : "m11.keep.reply"), true,
-                        shared && field == "photo");
+                    bool photo = shared && field == "photo";
+                    string answer = !photo && nikoTyped.TryGetValue(field, out var typed)
+                        ? typed : T(shared ? "m11.a." + field : "m11.keep.reply");
+                    NikoLine(transcript, w - 48, answer, true, photo);
                 }
-                ButtonAt(pageRoot, "m11.share", x, actionY, w, actionHeight, () => ChooseCase("share"));
-                ButtonAt(pageRoot, "m11.keep", x, actionY + actionHeight + gap, w, actionHeight, () => ChooseCase("keep"));
-                ButtonAt(pageRoot, "m11.verify", x, actionY + 2 * (actionHeight + gap), w, actionHeight, () => ChooseCase("verify"));
+                if (currentField != null)
+                    NikoFreeTextBar(currentField, x, w, actionY, actionHeight, gap);
                 return;
             }
 
@@ -156,8 +168,16 @@ namespace Stopa
             var bubble = FramedSurface(row, "Conversation bubble", inset, 0, width - 43, photo ? 190 : 93,
                 ColorFrom(reply ? 0x254842u : 0x1C373Eu), Seam);
             if (photo) DrawPilotArt(bubble, "ui_chat_photo_player", 14, 11, 164);
-            Label(bubble, reply ? "Player reply" : "Niko message", text, photo ? 189 : 14, 4, width - (photo ? 246 : 71), 84,
+            float textWidth = width - (photo ? 246 : 71);
+            var label = Label(bubble, reply ? "Player reply" : "Niko message", text, photo ? 189 : 14, 4, textWidth, 84,
                 laptopMode ? 27 : 36, Cream, reply);
+            if (photo) return;
+            // Typed answers can be longer than the scripted ones: grow the bubble to fit.
+            float textHeight = Mathf.Max(84, Mathf.Ceil(label.GetPreferredValues(text, textWidth, 10000).y) + 6);
+            label.rectTransform.sizeDelta = new Vector2(textWidth, textHeight);
+            bubble.sizeDelta = new Vector2(width - 43, textHeight + 9);
+            ((RectTransform)bubble.GetChild(0)).sizeDelta = new Vector2(width - 47, textHeight + 5);
+            row.GetComponent<LayoutElement>().preferredHeight = textHeight + 16;
         }
 
         private static bool DrawPilotArt(RectTransform parent, string key, float x, float y, float size)
