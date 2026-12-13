@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Newtonsoft.Json;
 using TMPro;
 using UnityEngine;
@@ -52,6 +53,12 @@ namespace Stopa
         private CanvasGroup fade;
         private float openedAt;
         private UnityEngine.UI.Button firstButton;
+
+        private DateTime scenarioStart = DateTime.Now;
+        private readonly Dictionary<string, DateTime> firstArrivals = new Dictionary<string, DateTime>();
+        private readonly Dictionary<string, DateTime> lastArrivals = new Dictionary<string, DateTime>();
+        private readonly List<TextMeshProUGUI> clockLabels = new List<TextMeshProUGUI>();
+        private long shownMinute = -1;
 
         private string activeChatThread;
         private bool dominikMenuOpen;
@@ -177,6 +184,34 @@ namespace Stopa
 
         private string T(string key) => (inEnglish ? en : sk)[key];
 
+        private static string Clock(DateTime time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+        private string MessageTime(string channel, bool first = false)
+        {
+            var arrivals = first ? firstArrivals : lastArrivals;
+            DateTime time = arrivals.TryGetValue(channel, out var at) ? at : scenarioStart;
+            return time.Date == DateTime.Today ? Clock(time) : T("live.day." + (int)time.DayOfWeek);
+        }
+
+        private TextMeshProUGUI LiveClock(TextMeshProUGUI label)
+        {
+            clockLabels.Add(label);
+            return label;
+        }
+
+        private void UpdateClocks()
+        {
+            DateTime now = DateTime.Now;
+            long minute = now.Ticks / TimeSpan.TicksPerMinute;
+            if (minute == shownMinute) return;
+            shownMinute = minute;
+            for (int i = clockLabels.Count - 1; i >= 0; i--)
+            {
+                if (clockLabels[i] == null) clockLabels.RemoveAt(i);
+                else clockLabels[i].text = Clock(now);
+            }
+        }
+
         private void Update()
         {
             ResizePhone();
@@ -186,6 +221,7 @@ namespace Stopa
             UpdateVoice();
             UpdatePasswordCutscene();
             UpdateM08Events();
+            UpdateClocks();
             if (!MenuOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
@@ -360,6 +396,9 @@ namespace Stopa
         private void RestartM08()
         {
             run = new M08Run(m08Scenario);
+            scenarioStart = DateTime.Now;
+            firstArrivals.Clear();
+            lastArrivals.Clear();
             activeChatThread = null;
             dominikMenuOpen = false;
             ClearToast();
@@ -392,6 +431,11 @@ namespace Stopa
             for (int i = 0; i < events.Count; i++)
             {
                 var ev = events[i];
+                if (!string.IsNullOrEmpty(ev.Channel))
+                {
+                    firstArrivals.TryAdd(ev.Channel, DateTime.Now);
+                    lastArrivals[ev.Channel] = DateTime.Now;
+                }
                 if (ev.Kind == "notification")
                 {
                     if (soundEnabled) speaker.PlayOneShot(notification);
@@ -463,8 +507,8 @@ namespace Stopa
 
         private void ShowHome()
         {
-            Label(pageRoot, "Home clock", "08:42", 60, 180, 872, 224, 172, Cream, true,
-                TextAlignmentOptions.Center);
+            LiveClock(Label(pageRoot, "Home clock", Clock(DateTime.Now), 60, 180, 872, 224, 172, Cream, true,
+                TextAlignmentOptions.Center));
             if (!run.Completed)
                 BuildPhoneNotification();
             DrawMissionCard(60, 746, 872);
@@ -546,10 +590,10 @@ namespace Stopa
             string domPreview = run.Blocked ? "m08.status.blocked"
                 : run.Reported ? "m08.status.reported"
                 : LatestChannelMessage("chat_dominik", "m08.n1.msg2");
-            DrawThreadRow(list, "D", 0x255D58, "contact.dominik.chat", domPreview, "08:42", () => OpenChatThread("dominik"));
+            DrawThreadRow(list, "D", 0x255D58, "contact.dominik.chat", domPreview, MessageTime("chat_dominik"), () => OpenChatThread("dominik"));
 
             string mamaPreview = LatestChannelMessage("chat_mama", "m08.mama.msg1");
-            DrawThreadRow(list, "M", 0x6F5185, "contact.mama.chat", mamaPreview, "08:43", () => OpenChatThread("mama"));
+            DrawThreadRow(list, "M", 0x6F5185, "contact.mama.chat", mamaPreview, MessageTime("chat_mama"), () => OpenChatThread("mama"));
 
             if (run.ConsequenceArrived)
             {
@@ -692,7 +736,7 @@ namespace Stopa
                     Show(Page.Chat);
                 }, literal: true, fontSize: 54);
             }
-            Label(pageRoot, "Timestamp", "08:42", 60, 301, 872, 53, 32, Muted, false, TextAlignmentOptions.Center);
+            Label(pageRoot, "Timestamp", MessageTime(contact == "contact.mama.chat" ? "chat_mama" : "chat_dominik", true), 60, 301, 872, 53, 32, Muted, false, TextAlignmentOptions.Center);
         }
 
         private void ReplyTray(string key, int y)
@@ -708,7 +752,7 @@ namespace Stopa
             Panel(pageRoot, "SMS notification", 62, 377, 868, 390, Color.white);
             AppGlyph(pageRoot, "app.sms.name", 95, 405, 108);
             Label(pageRoot, "Sender", T("app.chat.name"), 227, 397, 491, 64, 53, Ink, true);
-            Label(pageRoot, "SMS time", "08:42", 745, 397, 148, 62, 33, Muted, false, TextAlignmentOptions.MidlineRight);
+            Label(pageRoot, "SMS time", MessageTime("sms"), 745, 397, 148, 62, 33, Muted, false, TextAlignmentOptions.MidlineRight);
             Label(pageRoot, "Verification code", T("m08.msg.code_sent"), 96, 520, 806, 81, 66, Ink, true);
             Label(pageRoot, "SMS advice", T("m08.sms.code"), 96, 609, 806, 126, 36, Muted);
 

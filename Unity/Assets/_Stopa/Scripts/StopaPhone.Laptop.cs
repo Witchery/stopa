@@ -133,7 +133,7 @@ namespace Stopa
             AddTaskbarApp(taskbar, Page.Report, 926);
             AddTaskbarApp(taskbar, Page.Settings, 1076);
             Rule(taskbar, "Clock divider", 1488, 20, 2, 38, Seam);
-            Label(taskbar, "Clock", "08:42", 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight);
+            LiveClock(Label(taskbar, "Clock", Clock(DateTime.Now), 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight));
         }
 
         private void AddTaskbarApp(RectTransform taskbar, Page app, int x)
@@ -269,9 +269,9 @@ namespace Stopa
                 string domPreview = run.Blocked ? "m08.status.blocked"
                     : run.Reported ? "m08.status.reported"
                     : LatestChannelMessage("chat_dominik", "m08.n1.msg2");
-                DrawThreadRow(inbox, "D", 0x255D58, "contact.dominik.chat", domPreview, "08:42", () => OpenChatThread("dominik"));
+                DrawThreadRow(inbox, "D", 0x255D58, "contact.dominik.chat", domPreview, MessageTime("chat_dominik"), () => OpenChatThread("dominik"));
                 string mamaPreview = LatestChannelMessage("chat_mama", "m08.mama.msg1");
-                DrawThreadRow(inbox, "M", 0x6F5185, "contact.mama.chat", mamaPreview, "08:43", () => OpenChatThread("mama"));
+                DrawThreadRow(inbox, "M", 0x6F5185, "contact.mama.chat", mamaPreview, MessageTime("chat_mama"), () => OpenChatThread("mama"));
 
                 LaptopAction("contact.dominik.chat", 220, () => OpenChatThread("dominik"));
                 LaptopAction("contact.mama.chat", 342, () => OpenChatThread("mama"));

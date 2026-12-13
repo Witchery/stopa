@@ -737,5 +737,12 @@
   "s02.debrief.clean_checked.caused": "Kamaráti dostali fotku bez úniku súkromných údajov.",
   "s02.debrief.clean_blind.did": "Poslal si pôvodnú fotku bez kontroly jej detailov.",
   "s02.debrief.clean_cautious.did": "Rozhodol si sa fotku neposlať.",
-  "s02.debrief.clean_cautious.caused": "Nič zlé sa nestalo. Táto fotka polohu neobsahovala, no za opatrnosť body nestrácaš."
+  "s02.debrief.clean_cautious.caused": "Nič zlé sa nestalo. Táto fotka polohu neobsahovala, no za opatrnosť body nestrácaš.",
+  "live.day.0": "Ne",
+  "live.day.1": "Po",
+  "live.day.2": "Ut",
+  "live.day.3": "St",
+  "live.day.4": "Št",
+  "live.day.5": "Pi",
+  "live.day.6": "So"
 }

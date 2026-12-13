@@ -166,7 +166,7 @@ namespace Stopa
         {
             Color ink = home || dark ? Cream : Ink;
             if (!home)
-                Label(pageRoot, "Status clock", "08:42", 70, 28, 215, 64, 36, ink, true);
+                LiveClock(Label(pageRoot, "Status clock", Clock(DateTime.Now), 70, 28, 215, 64, 36, ink, true));
             Panel(pageRoot, "Camera island", 379, 31, 234, 57, ScreenInk);
             Panel(pageRoot, "Lens", 558, 49, 21, 21, ColorFrom(0x324C57));
             for (int i = 0; i < 4; i++)

@@ -737,5 +737,12 @@
   "s02.debrief.clean_checked.caused": "Your friends received the photo with zero private location leaked.",
   "s02.debrief.clean_blind.did": "You sent the original photo without inspecting its details.",
   "s02.debrief.clean_cautious.did": "You decided not to send the photo.",
-  "s02.debrief.clean_cautious.caused": "Nothing bad happened. This photo contained no location data, and caution is not punished."
+  "s02.debrief.clean_cautious.caused": "Nothing bad happened. This photo contained no location data, and caution is not punished.",
+  "live.day.0": "Sun",
+  "live.day.1": "Mon",
+  "live.day.2": "Tue",
+  "live.day.3": "Wed",
+  "live.day.4": "Thu",
+  "live.day.5": "Fri",
+  "live.day.6": "Sat"
 }
