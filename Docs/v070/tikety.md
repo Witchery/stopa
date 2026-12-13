@@ -134,6 +134,7 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - Kika a Basket sú v zozname ako staršie prečítané konverzácie.
   - Prípady `m09`–`m12`, `s01` a `s02` sa načítajú a hrajú ako vo v0.6.0 (bez zmeny ich JSON).
   - Po reštarte hry začne M08 odznova.
+  - Overenie odložené z T05: dva bannery za sebou (napr. Dominik a mama) idú postupne a neprekrývajú sa. SMS s kódom príde ako banner s tlačidlom „Kopírovať kód“, ktoré zaznamená `copy_code`.
   - Konzola je bez chýb.
 - **Dotknuté súbory:** `Scripts/ScenarioDefinition.cs`, `Scripts/M08Run.cs`, `Scripts/StopaPhone.cs` (`UpdateM08Events`, `HandleM08Events`), `Scripts/StopaPhone.Progress.cs`, `Scripts/StopaPhone.Activities.cs` (hovory), `Scripts/StopaRoom.cs` (štart času), `Resources/StopaScenarios/m08.json`, `Localization/*.json`.
 - **Odhad:** 3 h.

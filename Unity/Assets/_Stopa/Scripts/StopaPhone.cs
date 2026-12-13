@@ -162,6 +162,7 @@ namespace Stopa
             deviceDossierSources[device] = dossierReturn;
             deviceReportSources[device] = reportReturn;
             dominikMenuOpen = false;
+            shadeOpen = false;
             ClearToast();
             StopVoice();
             ResetPasswordChallenge();
@@ -251,6 +252,8 @@ namespace Stopa
             }
             if (page != Page.Chat)
                 dominikMenuOpen = false;
+            if (page != currentPage || laptopMode)
+                shadeOpen = false;
             currentPage = page;
             activityAnimation = null;
             activeScroll = null;
@@ -336,6 +339,8 @@ namespace Stopa
 
             Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
                 android || casebook ? Mist : ColorFrom(0x4F696C));
+            DrawShadeHandle();
+            if (shadeOpen) DrawShade();
         }
 
         private void OpenChat()
@@ -473,7 +478,7 @@ namespace Stopa
                 {
                     if (soundEnabled) speaker.PlayOneShot(notification);
                     QueueBanner(BannerFor(ev));
-                    if (currentPage is Page.Home or Page.Chat or Page.Lock) refreshCurrent = true;
+                    if (currentPage is Page.Home or Page.Chat or Page.Lock || shadeOpen) refreshCurrent = true;
                 }
                 else if (ev.Kind == "chat_reply")
                 {
@@ -482,7 +487,7 @@ namespace Stopa
                         refreshCurrent = true;
                     if (!ViewingChannel(ev.Channel))
                     {
-                        if (currentPage is Page.Home or Page.Lock) refreshCurrent = true;
+                        if (currentPage is Page.Home or Page.Lock || shadeOpen) refreshCurrent = true;
                         QueueBanner(BannerFor(ev));
                     }
                 }

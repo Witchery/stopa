@@ -791,5 +791,21 @@
   "live.chat.nav.chat": "Chat",
   "live.chat.nav.camera": "Kamera",
   "live.chat.nav.stories": "Príbehy",
-  "live.banner.copy": "Kopírovať kód"
+  "live.banner.copy": "Kopírovať kód",
+  "live.shade.wifi": "Wi-Fi",
+  "live.shade.wifi.on": "Doma",
+  "live.shade.wifi.off": "Vypnuté",
+  "live.shade.data": "Mobilné dáta",
+  "live.shade.data.on": "Zapnuté",
+  "live.shade.data.off": "Vypnuté",
+  "live.shade.sound": "Zvuk",
+  "live.shade.sound.on": "Vibrovanie",
+  "live.shade.sound.off": "Tichý režim",
+  "live.shade.plane": "Režim lietadlo",
+  "live.shade.plane.on": "Zapnutý",
+  "live.shade.plane.off": "Vypnutý",
+  "live.shade.conversations": "Konverzácie",
+  "live.shade.alerts": "Upozornenia",
+  "live.shade.empty": "Žiadne upozornenia",
+  "live.shade.clear": "Vymazať všetko"
 }

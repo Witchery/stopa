@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TextCore.LowLevel;
 
 namespace Stopa
@@ -31,6 +32,9 @@ namespace Stopa
             internal const char Map = '\uE55B';
             internal const char ChatBubble = '\uE0CA';
             internal const char Stories = '\uE57B';
+            internal const char MobileData = '\uE8D5';
+            internal const char Sound = '\uE050';
+            internal const char Airplane = '\uE195';
         }
 
         private const int BatteryPercent = 64;
@@ -49,6 +53,9 @@ namespace Stopa
         private readonly Dictionary<string, int> readCounts = new Dictionary<string, int>();
         private const float BannerSeconds = 4f;
         private readonly Queue<PhoneBanner> bannerQueue = new Queue<PhoneBanner>();
+        private const float ShadePullPixels = 60f;
+        private bool shadeOpen;
+        private readonly bool[] quickTiles = { true, true, true, false };
 
         private void LoadPhoneFonts()
         {
@@ -115,7 +122,7 @@ namespace Stopa
 
         private void AndroidStatusBar(Color ink)
         {
-            if (currentPage != Page.Lock)
+            if (currentPage != Page.Lock && !shadeOpen)
                 LiveClock(Label(pageRoot, "Status clock", Clock(DateTime.Now), 70, 28, 215, 64, 36, ink, true));
             IconLabel(pageRoot, "Signal", Icon.Signal, 676, 36, 46, ink);
             IconLabel(pageRoot, "Wi-Fi", Icon.Wifi, 728, 36, 46, ink);
@@ -357,7 +364,7 @@ namespace Stopa
 
         private void QueueBanner(PhoneBanner banner)
         {
-            if (laptopMode || !pin.Unlocked) return;
+            if (laptopMode || !pin.Unlocked || shadeOpen) return;
             bannerQueue.Enqueue(banner);
             if (toastRoot == null) ShowNextBanner();
         }
@@ -425,6 +432,158 @@ namespace Stopa
             toastRoot.SetAsLastSibling();
             toastUntil = Time.unscaledTime + BannerSeconds;
             activeFont = previousFont;
+        }
+
+        private void OpenChannel(string channel)
+        {
+            shadeOpen = false;
+            if (channel == "system") MarkRead("system");
+            if (channel == "sms") Show(Page.Messages);
+            else OpenChatThread(channel == "chat_dominik" ? "dominik" : channel == "chat_mama" ? "mama" : null);
+        }
+
+        private void SetShade(bool open)
+        {
+            if (open && (laptopMode || !pin.Unlocked || currentPage is Page.Lock or Page.Pin)) return;
+            shadeOpen = open;
+            if (open) ClearToast();
+            Show(currentPage);
+        }
+
+        private void PullGesture(UnityEngine.UI.Image target, bool open)
+        {
+            target.raycastTarget = true;
+            var trigger = target.gameObject.AddComponent<EventTrigger>();
+            float travel = 0;
+            AddTrigger(trigger, EventTriggerType.BeginDrag, _ => travel = 0);
+            AddTrigger(trigger, EventTriggerType.Drag, data => travel += ((PointerEventData)data).delta.y);
+            AddTrigger(trigger, EventTriggerType.EndDrag, _ =>
+            {
+                if (open ? travel < -ShadePullPixels : travel > ShadePullPixels) SetShade(open);
+            });
+            if (open) AddTrigger(trigger, EventTriggerType.PointerClick, _ => SetShade(true));
+        }
+
+        private static void AddTrigger(EventTrigger trigger, EventTriggerType type, Action<BaseEventData> action)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(data => action(data));
+            trigger.triggers.Add(entry);
+        }
+
+        private void DrawShadeHandle()
+        {
+            if (shadeOpen || !pin.Unlocked || currentPage is Page.Lock or Page.Pin) return;
+            PullGesture(Panel(pageRoot, "Shade pull zone", 0, 0, 992, 100, new Color(1, 1, 1, 0)), true);
+        }
+
+        private void DrawShade()
+        {
+            var shade = Panel(pageRoot, "Notification shade", 0, 0, 992, 1800, ColorFrom(0x0C1416));
+            shade.type = UnityEngine.UI.Image.Type.Simple;
+            shade.sprite = null;
+            PullGesture(shade, false);
+            var root = shade.rectTransform;
+            AndroidStatusBarOn(root);
+
+            var clock = LiveClock(Label(root, "Shade clock", Clock(DateTime.Now), 56, 112, 300, 120, 104, Cream));
+            if (phoneLightFont != null) clock.font = phoneLightFont;
+            clock.textWrappingMode = TextWrappingModes.NoWrap;
+            clock.ForceMeshUpdate();
+            float dateX = 56 + clock.preferredWidth + 32;
+            Label(root, "Shade date", DateText(DateTime.Now, false), dateX, 150, 936 - dateX, 60, 36, ColorFrom(0xC9D3D1));
+
+            string[] names = { "live.shade.wifi", "live.shade.data", "live.shade.sound", "live.shade.plane" };
+            char[] icons = { Icon.Wifi, Icon.MobileData, Icon.Sound, Icon.Airplane };
+            for (int i = 0; i < 4; i++)
+            {
+                int index = i;
+                bool on = quickTiles[i];
+                Color ink = on ? ColorFrom(0x0C1F1C) : ColorFrom(0xE5ECEB);
+                var tile = Panel(root, names[i], 41 + (i % 2) * 465, 267 + (i / 2) * 183, 445, 163,
+                    on ? ColorFrom(0xA3D9D0) : ColorFrom(0x1C2729));
+                tile.pixelsPerUnitMultiplier = 26f / 81f;
+                AddButton(tile, () =>
+                {
+                    quickTiles[index] = !quickTiles[index];
+                    Show(currentPage);
+                }, false);
+                IconLabel(tile.rectTransform, "Icon", icons[i], 36, 51, 60, ink);
+                Label(tile.rectTransform, "Name", T(names[i]), 128, 30, 300, 54, 37, ink, true).textWrappingMode = TextWrappingModes.NoWrap;
+                Label(tile.rectTransform, "State", T(names[i] + (on ? ".on" : ".off")), 128, 84, 300, 46, 31, ink)
+                    .textWrappingMode = TextWrappingModes.NoWrap;
+            }
+            Rule(root, "Brightness", 56, 650, 880, 14, ColorFrom(0x2A3A3D));
+            Rule(root, "Brightness level", 56, 650, 545, 14, ColorFrom(0xA3D9D0));
+
+            var notices = LockNotices();
+            float y = 712;
+            if (notices.Count == 0)
+                Label(root, "Empty", T("live.shade.empty"), 60, y + 60, 872, 60, 35, ColorFrom(0x8FA3A0), false, TextAlignmentOptions.Center);
+            y = ShadeSection(root, notices, true, "live.shade.conversations", y);
+            ShadeSection(root, notices, false, "live.shade.alerts", y);
+
+            var clear = Panel(root, "Clear all", 330, 1588, 332, 92, ColorFrom(0x1C2729));
+            clear.pixelsPerUnitMultiplier = 26f / 46f;
+            AddButton(clear, () =>
+            {
+                foreach (var channel in new[] { "chat_dominik", "chat_mama", "sms", "system" }) MarkRead(channel);
+                SetShade(false);
+            }, false);
+            Label(clear.rectTransform, "Caption", T("live.shade.clear"), 0, 0, 332, 92, 35, ColorFrom(0xE5ECEB), false,
+                TextAlignmentOptions.Center);
+            var handle = Panel(root, "Close shade", 346, 1730, 300, 60, new Color(1, 1, 1, 0));
+            AddButton(handle, () => SetShade(false), false);
+            Panel(handle.rectTransform, "Handle", 48, 24, 204, 12, ColorFrom(0x8FA3A0));
+        }
+
+        private float ShadeSection(RectTransform root, List<LockNotice> notices, bool conversations, string titleKey, float y)
+        {
+            bool title = false;
+            foreach (var notice in notices)
+            {
+                bool chat = notice.Channel.StartsWith("chat_", StringComparison.Ordinal);
+                if (chat != conversations) continue;
+                bool more = notice.Count > 1;
+                float height = more ? 236 : 192;
+                if (y + (title ? 0 : 66) + height > 1570) break;
+                if (!title)
+                {
+                    Label(root, titleKey, T(titleKey), 51, y, 880, 56, 32, ColorFrom(0xA9B6B4));
+                    y += 66;
+                    title = true;
+                }
+                var card = Panel(root, "Notification " + notice.Channel, 36, y, 920, height, ColorFrom(0x1C2729));
+                card.pixelsPerUnitMultiplier = 26f / 46f;
+                string channel = notice.Channel;
+                AddButton(card, () => OpenChannel(channel), false);
+                var surface = card.rectTransform;
+                var avatar = Circle(surface, "Avatar", 41, 36, 92, ColorFrom(notice.Tint)).rectTransform;
+                if (chat)
+                    Label(avatar, "Initial", notice.Initial, 0, 0, 92, 92, 40, Color.white, false, TextAlignmentOptions.Center);
+                else
+                    IconLabel(avatar, "Icon", channel == "sms" ? Icon.Messages : Icon.Chat, 21, 21, 50, Color.white);
+                var origin = Label(surface, "Origin", T(notice.AppKey) + " · " + T(notice.NameKey) + " · " + AgoText(channel),
+                    164, 28, 720, 44, 31, ColorFrom(0xA9B6B4));
+                origin.textWrappingMode = TextWrappingModes.NoWrap;
+                origin.overflowMode = TextOverflowModes.Ellipsis;
+                string key = LatestIncomingKey(channel);
+                var body = Label(surface, "Text", key != null ? T(key) : "", 164, 76, 720, 92, 36, ColorFrom(0xE5ECEB),
+                    alignment: TextAlignmentOptions.TopLeft);
+                body.overflowMode = TextOverflowModes.Ellipsis;
+                if (more)
+                    Label(surface, "More", MoreText(notice.Count - 1), 164, 176, 720, 42, 31, ColorFrom(0xA9B6B4));
+                y += height + 16;
+            }
+            return title ? y + 24 : y;
+        }
+
+        private void AndroidStatusBarOn(RectTransform root)
+        {
+            var page = pageRoot;
+            pageRoot = root;
+            AndroidStatusBar(Cream);
+            pageRoot = page;
         }
     }
 }

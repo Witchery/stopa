@@ -791,5 +791,21 @@
   "live.chat.nav.chat": "Chat",
   "live.chat.nav.camera": "Camera",
   "live.chat.nav.stories": "Stories",
-  "live.banner.copy": "Copy code"
+  "live.banner.copy": "Copy code",
+  "live.shade.wifi": "Wi-Fi",
+  "live.shade.wifi.on": "Home",
+  "live.shade.wifi.off": "Off",
+  "live.shade.data": "Mobile data",
+  "live.shade.data.on": "On",
+  "live.shade.data.off": "Off",
+  "live.shade.sound": "Sound",
+  "live.shade.sound.on": "Vibrate",
+  "live.shade.sound.off": "Silent",
+  "live.shade.plane": "Airplane mode",
+  "live.shade.plane.on": "On",
+  "live.shade.plane.off": "Off",
+  "live.shade.conversations": "Conversations",
+  "live.shade.alerts": "Alerts",
+  "live.shade.empty": "No notifications",
+  "live.shade.clear": "Clear all"
 }
