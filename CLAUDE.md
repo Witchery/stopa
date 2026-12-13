@@ -13,11 +13,12 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 
 ## Princípy hrania (záväzné, detail v `Docs/GDD.md`)
 
-1. Žiak koná v telefóne (odpíše, skopíruje/pošle kód, otvorí odkaz, zavolá cez Kontakty, zablokuje/nahlási, ignoruje), nevyberá kvízovú odpoveď Dôverovať/Nahlásiť + zdôvodnenie.
+1. Žiak koná v telefóne (napíše vlastnú odpoveď – žiadne navrhované odpovede, skopíruje/pošle kód, otvorí odkaz, zavolá cez Kontakty, zablokuje/nahlási, ignoruje), nevyberá kvízovú odpoveď Dôverovať/Nahlásiť + zdôvodnenie.
 2. Nie každá správa je útok (vrátane bežných správ ako mama alebo legitímnych variantov). Opatrnosť pri bežnej správe sa netrestá.
 3. Žiadne okamžité ✓/✗ hodnotenie ani efekty po voľbe. Dôsledok príde v príbehu (oneskorené notifikácie / správy).
 4. Vysvetlenie až v 3-časťovom debriefe na konci scenára: čo si urobil, čo to spôsobilo, čo by ťa ochránilo.
 5. Body sa počítajú zo záznamu akcií (`ActionScenarioRun`) podľa pravidiel v JSON a v reporte je uvedený dôkaz.
+6. Nič neprezrádza hru: na obrazovke telefónu nie sú misie, úlohy, body ani nápovedy. Útočník používa pozornosť, pozorovanie a sociálne inžinierstvo, nie hádanky (žiadny lístok s PIN-om ani otáčanie modelu). Telefón sa správa ako Android.
 
 ## Pravidlá kódu
 
@@ -55,7 +56,7 @@ Pri rozpore medzi zdrojmi nič potichu neopravuj. Zapíš rozpor ako **Otvorená
 Existujúce priečinky neprenášaj a nevytváraj nové mimo `Docs/` bez súhlasu PM. Pozor: `Docs/` s veľkým D.
 
 - `Unity/` – Unity projekt. `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Builds/` nikdy needituj ani necommituj.
-- `Unity/Assets/_Stopa/Scripts/` – kód (zodpovednosť Matúša), `Resources/StopaScenarios/` a `Resources/StopaCases/` – scenáre v JSON.
+- `Unity/Assets/_Stopa/Scripts/` – kód (zodpovednosť programátora; na vetvách `feature/…` schválených PM aj PM), `Resources/StopaScenarios/` a `Resources/StopaCases/` – scenáre v JSON.
 - `Unity/Assets/_Stopa/Art/Resources/StopaPrivate/` je mimo gitu (modely s licenciou na osobné použitie).
 - `Grafika-zdroje/` – pracovné grafické zdroje a `LICENSES.md`.
 - `Docs/` – GDD, ADD, TDD, MoSCoW-stav, AI log, `testovanie/`, `overenie/` (dotazník a pilot), `zapisnice/`, `odovzdanie/`.
@@ -65,7 +66,7 @@ Existujúce priečinky neprenášaj a nevytváraj nové mimo `Docs/` bez súhlas
 ## Git
 
 - Nikdy nerob `push`, `merge`, `reset --hard`, `clean`, force operácie ani zmeny v `main`.
-- Pracuj na vetve `docs/<tema>`. Commit správa: `STOPA-NN: …` alebo `docs: …`. PR mergeuje PM.
+- Dokumentácia na vetve `docs/<tema>`, kód na vetve `feature/<tema>`, ktorú schválila PM (napr. `feature/v070-zivy-telefon`). Commit správa: `STOPA-NN: …`, `feat: …`, `fix: …` alebo `docs: …`. PR mergeuje PM.
 - `README.md` meníš iba so súhlasom PM.
 
 

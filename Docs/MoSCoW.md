@@ -101,4 +101,6 @@ Matica priorít: prínos × náročnosť (skóre 1–10), hranice kvadrantov pr�
 | Dátum | ID | Zmena | Dôvod | Schválila |
 |---|---|---|---|---|
 | [doplní PM] | M26 | Kanban zostáva v Trelle (vývoj); GitHub = kód, Issues (uloha.md, bug.md), PR, Milestones. Trello karty prepojené s GitHubom cez Power-Up. | Programátor pokračuje v Trelle; PM používa oba nástroje. | [na schválenie PM] |
-
+| 12. 12. 2026 | M01 | Kritérium doplnené: telefón sa správa ako Android – zamknutá obrazovka so skutočným časom a notifikáciami, notifikačná lišta, odznaky neprečítaných správ, animácie a gestá; na obrazovke telefónu nie sú misie, body ani nápovedy. PIN sa zistí pozorovaním (odtlačky na displeji, osobný údaj v izbe), bez lístka a otáčania modelu. Päť appiek z pôvodného kritéria ostáva cieľom. | Audit realizmu (Top 5, bod 2); R18, R20, R21 | Zuzka |
+| 12. 12. 2026 | M06 | Kritérium preformulované: scenár = udalosti v čase, akcie žiaka v telefóne vrátane vlastnej textovej odpovede, oneskorené dôsledky a 3-časťový debrief; pravidlá bodovania v JSON (`stopa-actions-v1`); nový scenár bez zásahu do kódu. Pôvodné „uzly so 2–3 voľbami“ platí iba pre staršie scenáre. | v0.6.0 (AI-026), princípy hrania v GDD; R19 | Zuzka |
+| 12. 12. 2026 | M08 | Kritérium preformulované: správa na chat-klone, žiak odpovedá vlastným textom a hra neponúka odpovede. Kód v správe = 0 b, iná odpoveď alebo žiadna = 2 b, overenie hovorom cez Kontakty bez poslania kódu = 3 b (ukazovateľ 2.1). „Over iným kanálom“ je akcia v telefóne, nie uzol s voľbou. | Pilotné testovanie, princíp 1; R19 | Zuzka |
