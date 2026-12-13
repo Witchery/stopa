@@ -34,6 +34,7 @@ Každé rozhodnutie, ktoré mení rozsah, technológiu, architektúru alebo spô
 | R28 | 13. 12. 2026 | Rozhodnutia z grilovania sa zapisujú do tohto denníka; `GLOSSARY.md` a `Docs/adr/` sa nezakladajú | Denník rozhodnutí už plní úlohu ADR | `Docs/agents/domain.md` | grilovanie PM s Claude Code 13. 12. 2026 (AI-028) | Zuzka |
 | R29 | 13. 12. 2026 | Debrief M08 sa zobrazí ako panel cez celú obrazovku nad izbou (ako v prototype), nie na telefóne. Karty ochrany (M15) sa presúvajú z telefónu do Tréningu na notebooku | R27: na Tomášovom telefóne nič herné | M08, M15, `StopaPhone.Activities.cs`, `StopaPhone.Lab.cs` | grilovanie PM s Claude Code 13. 12. 2026 (AI-028) | Zuzka |
 | R30 | 13. 12. 2026 | Ráno M08 sa ukončuje iba tlačidlom v HUD izby. Ťuknutie na systémovú notifikáciu (banner, lišta, zámka) otvorí zoznam chatov, debrief neotvorí. Spec §10 sa zarovnáva s R27 | R27: na Tomášovom telefóne nič herné | M08, `StopaPhone.cs`, `StopaPhone.Android.cs`, `Docs/v070/spec-v070.md` | otvorená otázka z T07, rozhodla PM 13. 12. 2026 | Zuzka |
+| R31 | 13. 12. 2026 | Slovenské texty debriefu M08 (3 časti, nadpis prvej časti a odsek k PIN-u) sú rodovo neutrálne, aby sedeli pre chlapcov aj dievčatá. Nadpis „Čo si urobil“ sa mení na „Tvoj postup“ (spoločný kľúč `debrief.heading.did`, platí aj pre debrief prípadov). EN sa nemení | Hra pre 8. ročník ZŠ a gymnázium, hrajú chlapci aj dievčatá | M08, `sk.json` | požiadavka PM pri schválení T09, 13. 12. 2026 | Zuzka |
  
 ## Otvorené rozhodnutia
  
