@@ -28,6 +28,7 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 - Simulované útoky nikdy neodosielajú skutočné údaje.
 - Nevytváraj duplicitné triedy, scény ani dátové súbory. Nepresúvaj existujúce priečinky.
 - Ak sa správanie líši medzi Androidom, Windows a WebGL, uveď to v PR.
+- Ak je dostupný Unity MCP, po každej zmene kódu skontroluj Unity Console a chyby oprav skôr, než povieš, že je tiket hotový. `Main.unity`, prefaby a `ProjectSettings/` meň iba vtedy, keď to tiket vyžaduje.
 
 ## Zdroje pravdy (v tomto poradí)
 
@@ -36,6 +37,8 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 3. `Docs/rozhodnutia.md` – denník rozhodnutí a otvorené otázky.
 4. Kód v `Unity/Assets/_Stopa/` a git história – čo je reálne implementované. Stav je v `Docs/MoSCoW-stav.md`.
 5. Ostatné dokumenty v `Docs/`.
+
+Pre verziu v0.7.0 platí navyše: `Docs/v070/plan-v070.md` (špecifikácie A, A11, C a akceptačné kritériá), `Docs/v070/prototyp/` (záväzný vzor správania a časovania, návod v `README.md`) a `Grafika-zdroje/mockupy-v070/` (vzor vzhľadu). Prototyp je referencia, nie kód na kopírovanie.
 
 Pri rozpore medzi zdrojmi nič potichu neopravuj. Zapíš rozpor ako **Otvorená otázka pre PM** (čo, kde, návrh riešenia) a pokračuj.
 
@@ -65,7 +68,9 @@ Existujúce priečinky neprenášaj a nevytváraj nové mimo `Docs/` bez súhlas
 
 ## Git
 
-- Nikdy nerob `push`, `merge`, `reset --hard`, `clean`, force operácie ani zmeny v `main`.
+- Commit rob po každom dokončenom tikete. Pridávaj iba konkrétne súbory, nikdy `git add .` ani `git add -A`. `Unity/Packages/manifest.json` a `packages-lock.json` (lokálny Unity MCP) nikdy necommituj.
+- `push` a `merge` iba po výslovnom súhlase PM v aktuálnej session. Pred požiadaním ukáž, čo sa pošle alebo zlúči (`git status`, `git log --oneline origin/<vetva>..HEAD`), a počkaj na „áno“. Do vetvy sa zlučuje `merge`, nikdy `rebase`.
+- Nikdy nerob force push, `reset --hard`, `clean`, `rebase`, mazanie vetiev ani priamy commit či push do `main`. Do `main` ide kód iba cez PR, ktorý zlučuje PM.
 - Dokumentácia na vetve `docs/<tema>`, kód na vetve `feature/<tema>`, ktorú schválila PM (napr. `feature/v070-zivy-telefon`). Commit správa: `STOPA-NN: …`, `feat: …`, `fix: …` alebo `docs: …`. PR mergeuje PM.
 - `README.md` meníš iba so súhlasom PM.
 
