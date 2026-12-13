@@ -16,7 +16,7 @@ Záväzný je stav v hre na vetve `feature/v070-zivy-telefon`. Prototyp neobsahu
 | Banner (A2) | `tick()`, `banner`, `bannerQ` | 4 s, ďalší čaká vo fronte, nezobrazí sa v otvorenej konverzácii |
 | „píše…“ (A5) | funkcia `typDur()`, `isTyping()` | 0,8 s + 0,03 s na znak, max. 3 s pred správou |
 | Odznaky (A3) | `unreadOf()`, `readUntil` | počet neprečítaných na ikone, vynuluje sa otvorením konverzácie |
-| Zamknutá obrazovka, PIN (A0b, C) | `lockNotifs`, `pressKey()`, `keys` | obsah SMS skrytý na zámke, PIN 1904, odtlačky na 1, 9, 0, 4 iba pri zapnutej lampe, 5 zlých pokusov → 30 s |
+| Zamknutá obrazovka, PIN (A0b, C) | `lockNotifs`, `pressKey()`, `keys` | obsah SMS skrytý na zámke, PIN 1904, odtlačky na 1, 9, 0, 4 vždy jemne viditeľné, pri zapnutej lampe zreteľné (R32), 5 zlých pokusov → 30 s |
 | Notifikačná lišta (A0h) | `shadeOpen`, `tiles`, `shadeNotifs` | rýchle prepínače iba vizuálne, ťuk na notifikáciu otvorí konverzáciu |
 | Hovor (overenie) | `call`, `tick()` | Kontakty → Dominik → po 2,5 s spojenie a jeho reakcia; hovor cez Snapchat nikto nezdvihne |
 | Debrief | `dbWhat`, `dbEffect`, `dbPin` | 3 časti + otočenie pohľadu pri PIN-e, text žiaka ako dôkaz |

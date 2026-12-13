@@ -30,7 +30,7 @@ Prakticky v0.7.0 pridala:
 | Špecifikácia | `Docs/v070/spec-v070.md` (§13: rozdiely medzi platformami a podklady pre PR) |
 | Tikety T01–T11 a ich stav | `Docs/v070/tikety.md` |
 | Vzhľad (mockupy) | `Grafika-zdroje/mockupy-v070/` |
-| Rozhodnutia | `Docs/rozhodnutia.md`, pre v0.7.0 R17 až R36, otvorené otázky O2, O5, O6, O9 |
+| Rozhodnutia | `Docs/rozhodnutia.md`, pre v0.7.0 R17 až R37, otvorené otázky O2, O5, O6 |
 | Architektúra v0.7.0 | `Docs/TDD.md` §10 **[Návrh]** |
 | Testovacie prípady | `Docs/testovanie/testovacie-pripady.md`: TC-V07-01 až TC-V07-18 a TC-PIN-01 až TC-PIN-04. Prípady označené **Zrušené** sa netestujú (R35) |
 | Stav práce, riziká | `Docs/v070/handoff-2026-12-13.md` |

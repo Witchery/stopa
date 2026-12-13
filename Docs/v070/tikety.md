@@ -224,3 +224,19 @@ Stav **Implementované** znamená: kód je na vetve `feature/v070-zivy-telefon` 
   - ~~Po zavedení gesta späť sa znova posúdi dočasná šípka späť v zozname konverzácií (T04).~~ Uzavreté R33: šípka ostáva.
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`Show`, `Update`), `Scripts/StopaPhone.Layout.cs`.
 - **Odhad:** 2 h.
+
+---
+
+## Úlohy pre v0.8.0
+
+### V08-01 – Zovšeobecniť živý telefón (R37)
+
+- **Čo:** Odstrániť napojenie živého telefónu na M08, aby nový scenár s vlastnou odpoveďou nepotreboval zmenu v C#:
+  - vlákna konverzácií (`ChatThreads` v `Scripts/StopaPhone.Android.cs`) brať z dát scenára,
+  - text z textového poľa smerovať na akciu `kind: "message"` podľa jej `channel` v JSON, nie natvrdo v `SubmitComposer` (`chat_dominik` → `reply_dominik`, `chat_mama` → `reply_mom`),
+  - scenár načítať podľa ID namiesto pevného `Resources.Load<TextAsset>("StopaScenarios/m08")` v `Scripts/StopaPhone.cs` a zovšeobecniť `M08Run`.
+- **Pre koho:** programátor, autori ďalších scenárov.
+- **Výsledok:** Nový scenár s vlastnou odpoveďou vznikne iba z JSON a textov v `sk.json` / `en.json` (TDD §10.5, kroky 1–4).
+- **Kedy je hotové:** M08 sa hrá rovnako ako vo v0.7.0 (TC-V07-01 až TC-V07-18 prejdú). Skúšobný scenár s vlastným vláknom a akciou `message` funguje bez zmeny C#. Console je bez chýb.
+- **Dotknuté súbory:** `Scripts/StopaPhone.Android.cs`, `Scripts/StopaPhone.cs`, `Scripts/M08Run.cs`, `Scripts/ScenarioDefinition.cs`, `Docs/TDD.md` §10.5.
+- **Odhad:** [doplní programátor].

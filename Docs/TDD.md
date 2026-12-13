@@ -172,7 +172,7 @@ Dátová časť funguje bez C#, ale živý telefón (vlákna, smerovanie textu, 
 2. Do `initialEvents` dať časovú os (`delaySeconds`, `kind: "chat_reply"`, `channel`, `app`, `textKey`; staršie správy s `ageSeconds` a `read`; nátlak s `tag`).
 3. Do `actions` pridať akciu `kind: "message"` na kanáli útočníka s `match.digits`, `onMatch` (`records` + reťaz následkov), `onPartial`, `onOther` a `cancelTags`. Akciu, ktorú zapíše `onMatch.records`, pridať tiež (napr. `send_code`). Bežné kontakty dostanú `graded: false` (princíp 2). Pridať hovor (`kind: "call"`), blokovanie a nahlásenie (`cancelChannels`).
 4. Do `scoring` dať pravidlá od najhoršieho po najlepšie, s `evidenceKey` a 3 kľúčmi debriefu. Všetky texty pridať na koniec `sk.json` a `en.json`.
-5. **[Návrh]** V C#: pridať vlákna do `ChatThreads` (`StopaPhone.Android.cs`), smerovanie kanál → akcia v `SubmitComposer` a načítanie scenára namiesto pevného `Resources.Load<TextAsset>("StopaScenarios/m08")` v `StopaPhone.cs`. Lepšie je zovšeobecniť `M08Run` a smerovanie podľa `channel` akcie `message` v JSON, aby ďalší scenár už C# nepotreboval.
+5. **[Návrh]** V C#: pridať vlákna do `ChatThreads` (`StopaPhone.Android.cs`), smerovanie kanál → akcia v `SubmitComposer` a načítanie scenára namiesto pevného `Resources.Load<TextAsset>("StopaScenarios/m08")` v `StopaPhone.cs`. Lepšie je zovšeobecniť `M08Run` a smerovanie podľa `channel` akcie `message` v JSON, aby ďalší scenár už C# nepotreboval. Je to úloha V08-01 pre v0.8.0 v `Docs/v070/tikety.md` (R37).
 6. Overiť: `Parse` nesmie hodiť výnimku, Console je bez chýb, a pripraviť testovacie prípady podľa vzoru TC-V07-08 až TC-V07-12.
 
 ### 10.6 Čo sa neukladá a neexportuje (M04)
