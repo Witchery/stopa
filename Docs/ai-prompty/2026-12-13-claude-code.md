@@ -227,3 +227,69 @@ Push 48d4011 schvaľujem. R34 nechaj spolu. Tým dnešnú prácu končíme.
 ## 23:02 · witchery · relácia 6968bd0f
 
 Pokračuj podľa Docs/v070/handoff-2026-12-13.md. Najprv commitni Docs/ai-prompty/2026-12-13-claude-code.md.
+
+## 23:05 · witchery · relácia 6968bd0f
+
+<task-notification>
+<task-id>bfgg4fhee</task-id>
+<tool-use-id>toolu_018E1XLj3j3MgVojeQaoNSD8</tool-use-id>
+<output-file>C:\Users\regis\AppData\Local\Temp\claude\3935ac30e4bacee9\6968bd0f-3dc1-4f83-9fbb-e5bbccf1be81\tasks\bfgg4fhee.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for Unity build result in Editor log" completed (exit code 0)</summary>
+</task-notification>
+
+## 23:19 · witchery · relácia 6968bd0f
+
+<pasted_content id="3e1a">
+Odovzdávací balík pre tím robíme ešte dnes. Postupuj v tomto poradí, každý bod samostatný commit, push na konci po mojom súhlase.
+
+0. Prototyp: v Docs/v070/prototyp/ som pridala prototyp.html (samostatný klikací prototyp, otvára sa dvojklikom v prehliadači) a aktualizovala README.md a Prototyp.dc.html (neutrálny debrief, odtlačky podľa R32). Design plátno zdieľať nebudeme: všade, kde by bol odkaz naň, uveď Docs/v070/prototyp/prototyp.html s vetou „otvor dvojklikom v prehliadači“. Tieto súbory commitni ako prvé.
+
+1. Rozhodnutia (rozhodnutia.md):
+   - O8: zastarané prípady (TC-M08-01 až 08, TC-T01-01, TC-IZBA-04, TC-M15-02, TC-TRÉNING-01) označ ako zrušené s odkazom na príslušné R, nemaž ich. O8 uzavri.
+   - O3: koncept architektúry v0.7.0 v TDD pripravuješ ty ako [Návrh], programátor ho skontroluje a zodpovedá za obsah. Zapíš ako R, O3 uzavri.
+
+2. TDD (Docs/TDD.md): nová časť „Architektúra v0.7.0 [Návrh]“:
+   - prehľad komponentov a súborov, ktoré v0.7.0 zmenila alebo pridala (telefón, zámka a PIN, banner, lišta, časová os, HUD, debrief, notebook),
+   - časová os scenára (kedy beží, ako sa plánujú a rušia udalosti),
+   - rozšírenie schémy stopa-actions-v1 (všetky nové voliteľné polia s príkladom z m08.json),
+   - akcia message: rozpoznanie kódu, onMatch/onPartial/onOther, bodovanie 2.1,
+   - návod „Ako pridať nový scenár s vlastnou odpoveďou“ v krokoch,
+   - čo sa neukladá a neexportuje (text žiaka, M04),
+   - rozdiely medzi platformami (odkaz na §13 v spec),
+   - známe riziká a otvorené body (WebGL textové pole, Android, dočasná grafika).
+   Píš iba to, čo je v kóde, ostatné označ [Návrh] alebo [Predpoklad].
+
+3. README.md: pridaj iba sekciu „Ako spustiť v0.7.0“ (vetva feature/v070-zivy-telefon, Unity 6000.3.29f1, git lfs pull, scéna Main.unity, Windows build z GitHub Release, klikací prototyp Docs/v070/prototyp/prototyp.html, podklady v Docs/v070/). Inak README nemeň.
+
+4. Docs/v070/odovzdanie-timu.md: rozcestník pre tím:
+   - čo je vo v0.7.0 nové a prečo (princípy 1–6, stručne),
+   - kde čo nájdu (klikací prototyp, plán, spec, tikety, mockupy, rozhodnutia R17 a ďalšie, TDD, testovacie prípady, handoff),
+   - úlohy podľa rolí s termínom pred ukážkou 21. 12.:
+     • programátor: kontrola TDD, WebGL build a textové pole na mobile (piatok), Android APK, code review vetvy pred PR,
+     • grafik: pohľadnica (predná a zadná strana) a odtlačky na displeji ako náhrada dočasných súborov, presné cesty, názvy, rozmery a formát,
+     • tester: TC-V07-01 až 18 a TC-PIN-01 až 04 na Windows builde, protokol do Docs/testovanie/protokoly/, chyby podľa šablóny bug,
+     • PM: test s deťmi (TC-PIN-04), rozhodnutie o PR do main.
+   - ako hlásiť chyby a pripomienky.
+
+5. Windows build ako GitHub pre-release:
+   - zabaľ Unity/Builds/Windows-v070/ do STOPA-v0.7.0-telefon-rc1-windows.zip (bez StopaPrivate, over),
+   - priprav príkaz na vytvorenie pre-release v0.7.0-telefon-rc1 z vetvy feature/v070-zivy-telefon s týmto zip-om a krátkym popisom (čo je nové, ako spustiť, známe obmedzenia, odkaz na odovzdanie-timu.md a na prototyp.html),
+   - tag aj release vytvor až po mojom súhlase.
+
+6. Na konci mi do chatu (nie do repa) napíš návrh krátkej správy pre tím: čo je hotové, kde to nájdu, čo od koho čakám a do kedy.
+
+Ukáž git status a zoznam commitov, potom čakaj na môj súhlas s pushom a releasom.
+</pasted_content id="3e1a">
+
+## 23:27 · witchery · relácia 6968bd0f
+
+<pasted_content id="3e1a">
+Rozhodnutia PM:
+- antiAliasing: možnosť b. QualitySettings.asset vráť (git restore), zostav Windows build znova a zabaľ nový zip rovnako ako predtým (bez StopaPrivate a BurstDebugInformation_DoNotShip). Over, že po builde QualitySettings.asset v git status nie je.
+- O9: oprav tabuľku v Docs/v070/prototyp/README.md podľa R32 (odtlačky jemne viditeľné vždy, pri lampe zreteľné). O9 uzavri.
+- Do tikety.md doplň úlohu pre v0.8.0: zovšeobecniť živý telefón (ChatThreads, SubmitComposer, načítanie scenára), aby nový scenár s vlastnou odpoveďou nepotreboval zmenu v C#. Odkáž na ňu v TDD §10 pri kroku 5.
+- Commitni aj Docs/ai-prompty/2026-12-13-claude-code.md.
+
+Potom ukáž git status a zoznam commitov. Push a pre-release v0.7.0-telefon-rc1 s novým zip-om schvaľujem, ak git status ukáže iba manifest.json a packages-lock.json.
+</pasted_content id="3e1a">
