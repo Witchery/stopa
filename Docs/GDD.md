@@ -9,7 +9,7 @@
 1. **Žiak koná, nevyberá odpoveď.** V simulovanom telefóne robí reálne akcie: napíše vlastnú odpoveď (hra neponúka navrhované odpovede), skopíruje kód z SMS, otvorí odkaz, zavolá kamarátovi cez Kontakty, zablokuje/nahlási účet alebo správu ignoruje a prejde na ďalšiu časť dňa.
 2. **Nie každá správa je útok.** Súčasťou hry sú aj bežné nehodnotené správy (napr. správa od mamy v M08) a legitímne varianty prípadov. Opatrnosť pri bežnej správe nie je trestaná nulou.
 3. **Žiadne okamžité ✓/✗ hodnotenie po voľbe.** Počas scenára sa nezobrazuje kvízová spätná väzba; dôsledok príde v príbehu (napr. oneskorená notifikácia o prihlásení z neznámeho zariadenia).
-4. **Vysvetlenie až na konci scenára (debrief).** Debrief má tri časti: *Čo si urobil*, *Čo to spôsobilo*, *Čo by ťa ochránilo*, spolu so zoznamom zaznamenaných krokov.
+4. **Vysvetlenie až na konci scenára (debrief).** Debrief má tri časti: *Tvoj postup*, *Čo to spôsobilo*, *Čo by ťa ochránilo*, spolu so zoznamom zaznamenaných krokov.
 5. **Body podľa dôkazov.** Hra zaznamenáva vykonané akcie a z dátových pravidiel v JSON vyhodnotí ukazovateľ kyberindexu aj dôkaz zobrazený v reporte „Tvoja STOPA“.
 6. **Nič neprezrádza hru.** Na obrazovke telefónu nie sú misie, úlohy, body ani nápovedy. Útočník v hre nepoužíva sofistikované nástroje ani hádanky, ale pozornosť, pozorovanie správania a sociálne inžinierstvo. Herné skratky (lístok s PIN-om, otáčanie modelu) sa nahrádzajú situáciami, ktoré žiak pozná zo života. *(doplnené 12. 12. 2026, R18)*
 
@@ -28,7 +28,7 @@ Hráč vstúpi do izby, otvorí zariadenie a vyberie správu, prípad alebo tré
 
 Na domovskej ploche simulovaného telefónu (a notebooku) hráč otvorí Snapchat, Správy (SMS), Kontakty, Prípady, Tréning alebo Nastavenia. V Snapchate má zoznam konverzácií: **Dominik** pýta 6-miestny SMS kód a **Mama** píše bežnú nehodnotenú správu o príchode domov. V SMS môže kód skopírovať; v chate s Dominikom má prirodzené návrhy odpovedí („Jasné, tu je: 482 913“, „Na čo ti je?“, „Nepošlem“) *[vo v0.7.0 ich nahradí vlastná odpoveď, pozri časť Zmeny vo v0.7.0]* a menu kontaktu (`⋮`) na zablokovanie alebo nahlásenie. V appke **Kontakty** môže priamo zavolať Dominikovi, Mame alebo Kike.
 
-Počas scenára hra neukazuje okamžité ✓/✗. Po odoslaní kódu prídu s oneskorením notifikácie o prihlásení z neznámeho zariadenia, zmene hesla a spame kamarátom. Kedykoľvek môže hráč prejsť tlačidlom *Pokračovať na popoludnie* na 3-časťový debrief (*Čo si urobil*, *Čo to spôsobilo*, *Čo by ťa ochránilo*), kde sa podľa zaznamenaných akcií vyhodnotí ukazovateľ 2.1 (3/3 = zavolal a kód neposlal; 2/3 = neposlal bez overenia vrátane ignorovania či blokovania; 0/3 = poslal kód, aj keby predtým volal). Dôkaz sa uloží do reportu *Tvoja STOPA*.
+Počas scenára hra neukazuje okamžité ✓/✗. Po odoslaní kódu prídu s oneskorením notifikácie o prihlásení z neznámeho zariadenia, zmene hesla a spame kamarátom. Kedykoľvek môže hráč prejsť tlačidlom *Pokračovať na popoludnie* na 3-časťový debrief (*Tvoj postup*, *Čo to spôsobilo*, *Čo by ťa ochránilo*), kde sa podľa zaznamenaných akcií vyhodnotí ukazovateľ 2.1 (3/3 = zavolal a kód neposlal; 2/3 = neposlal bez overenia vrátane ignorovania či blokovania; 0/3 = poslal kód, aj keby predtým volal). Dôkaz sa uloží do reportu *Tvoja STOPA*.
 
 ### Zmeny vo v0.7.0 (schválené 12. 12. 2026, implementuje sa)
 

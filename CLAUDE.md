@@ -16,7 +16,7 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 1. Žiak koná v telefóne (napíše vlastnú odpoveď – žiadne navrhované odpovede, skopíruje/pošle kód, otvorí odkaz, zavolá cez Kontakty, zablokuje/nahlási, ignoruje), nevyberá kvízovú odpoveď Dôverovať/Nahlásiť + zdôvodnenie.
 2. Nie každá správa je útok (vrátane bežných správ ako mama alebo legitímnych variantov). Opatrnosť pri bežnej správe sa netrestá.
 3. Žiadne okamžité ✓/✗ hodnotenie ani efekty po voľbe. Dôsledok príde v príbehu (oneskorené notifikácie / správy).
-4. Vysvetlenie až v 3-časťovom debriefe na konci scenára: čo si urobil, čo to spôsobilo, čo by ťa ochránilo.
+4. Vysvetlenie až v 3-časťovom debriefe na konci scenára: tvoj postup, čo to spôsobilo, čo by ťa ochránilo.
 5. Body sa počítajú zo záznamu akcií (`ActionScenarioRun`) podľa pravidiel v JSON a v reporte je uvedený dôkaz.
 6. Nič neprezrádza hru: na obrazovke telefónu nie sú misie, úlohy, body ani nápovedy. Útočník používa pozornosť, pozorovanie a sociálne inžinierstvo, nie hádanky (žiadny lístok s PIN-om ani otáčanie modelu). Telefón sa správa ako Android.
 

@@ -606,8 +606,10 @@ namespace Stopa
             var threads = new List<(string Channel, string Thread, string Initial, uint Tint, string Name)>();
             foreach (var chat in ChatThreads)
                 threads.Add(("chat_" + chat.Thread, chat.Thread, chat.Initial, chat.Tint, chat.NameKey));
-            threads.RemoveAll(t => !lastArrivals.ContainsKey(t.Channel));
-            threads.Sort((a, b) => lastArrivals[b.Channel].CompareTo(lastArrivals[a.Channel]));
+            // Konverzácia, v ktorej niekto píše prvú správu, sa ukáže hneď s „píše…“ (prototyp, A5).
+            threads.RemoveAll(t => !lastArrivals.ContainsKey(t.Channel) && !IsTyping(t.Channel));
+            DateTime Latest(string channel) => lastArrivals.TryGetValue(channel, out var at) ? at : DateTime.MaxValue;
+            threads.Sort((a, b) => Latest(b.Channel).CompareTo(Latest(a.Channel)));
 
             var list = Scroll(pageRoot, 0, 262, 992, 1330);
             list.GetComponent<VerticalLayoutGroup>().spacing = 0;
@@ -618,8 +620,9 @@ namespace Stopa
                     : ThreadPreview(thread.Channel);
                 string target = thread.Thread;
                 bool typing = IsTyping(thread.Channel);
+                string time = lastArrivals.ContainsKey(thread.Channel) ? MessageTime(thread.Channel) : "";
                 DrawThreadRow(list, thread.Initial, thread.Tint, thread.Name, typing ? T("live.chat.typing") : preview,
-                    MessageTime(thread.Channel), Unread(thread.Channel), () => OpenChatThread(target), typing);
+                    time, Unread(thread.Channel), () => OpenChatThread(target), typing);
             }
 
             Rule(pageRoot, "Navigation separator", 0, 1606, 992, 2, ChatRule);
