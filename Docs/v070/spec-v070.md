@@ -126,7 +126,7 @@ Všetky polia sú voliteľné. Scenár bez nich sa správa presne ako doteraz, t
 
 ## 10. Debrief M08
 
-Debrief má 3 časti (čo si urobil, čo to spôsobilo, čo by ťa ochránilo) podľa pravidla `scoring`, dôkaz (text žiaka) a odsek k PIN-u. Otvorí sa cez *Pokračovať na popoludnie*. Ak už prišli následky úniku, otvorí sa aj ťuknutím na poslednú systémovú notifikáciu, ako vo v0.6.0.
+Debrief má 3 časti (čo si urobil, čo to spôsobilo, čo by ťa ochránilo) podľa pravidla `scoring`, dôkaz (text žiaka) a odsek k PIN-u. Otvorí sa iba cez *Pokračovať na popoludnie* v HUD izby (R27, R30). Ťuknutie na systémovú notifikáciu otvorí zoznam chatov, nie debrief.
 
 Debrief sa zobrazí ako panel cez celú obrazovku nad izbou, ako v prototype, nie na telefóne. Karty ochrany (M15, dnes `Page.Card` po `Page.Result`) sa presúvajú do Tréningu na notebooku (R29).
 

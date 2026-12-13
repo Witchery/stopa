@@ -257,6 +257,9 @@ namespace Stopa
             }
             if (page != Page.Chat)
                 dominikMenuOpen = false;
+            composerRefocus = keepComposerFocus || (composer != null && composer.isFocused);
+            keepComposerFocus = false;
+            composer = null;
             if (page != currentPage || laptopMode)
                 shadeOpen = false;
             currentPage = page;
@@ -283,6 +286,8 @@ namespace Stopa
 
             if (toastRoot != null)
                 toastRoot.SetAsLastSibling();
+            if (copiedToast != null)
+                copiedToast.SetAsLastSibling();
 
             if (activeScroll != null)
             {
@@ -294,6 +299,8 @@ namespace Stopa
 
             if (!MenuOpen && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(firstButton != null ? firstButton.gameObject : null);
+            if (composer != null && composerRefocus && !MenuOpen)
+                FocusComposer();
         }
 
         private void ShowPhonePage(Page page)
@@ -376,6 +383,11 @@ namespace Stopa
             {
                 OpenChat();
                 return;
+            }
+            if (m08Scenario.TryGetAction(actionId, out var copyDef) && copyDef.CopyKey != null)
+            {
+                chatClipboard = T(copyDef.CopyKey);
+                ShowCopiedToast();
             }
             if (run.Perform(actionId, out var def, out var immediate))
             {
@@ -586,6 +598,7 @@ namespace Stopa
 
         private void ShowChatInbox()
         {
+            MarkRead("system");
             IconButton(pageRoot, "Back", Icon.Back, 20, 125, 100, 97, () => Show(Page.Home), Ink);
             var me = Circle(pageRoot, "My avatar", 128, 125, 97, ColorFrom(0xDCE6E4));
             Label(me.rectTransform, "Initial", "T", 0, 0, 97, 97, 40, ColorFrom(0x2E5E5A), false, TextAlignmentOptions.Center);
@@ -674,32 +687,17 @@ namespace Stopa
             }, showMenu: !run.DominikClosed, call: run.DominikClosed ? null : () => PerformM08("snap_call"));
 
             MarkRead("chat_dominik");
-            var conversation = Scroll(pageRoot, 60, 365, 872, 910);
+            var conversation = Scroll(pageRoot, 60, 365, 872, ChatListHeight);
             DrawChannelMessages(conversation, "chat_dominik");
 
             if (run.DominikClosed)
             {
-                var status = Panel(pageRoot, "Closed status", 60, 1300, 872, 118, ColorFrom(0xDCE9E4));
+                var status = Panel(pageRoot, "Closed status", 60, 1620, 872, 118, ColorFrom(0xDCE9E4));
                 Label(status.rectTransform, "Status text", T(run.Blocked ? "m08.status.blocked" : "m08.status.reported"),
                     30, 14, 812, 90, 36, Ink, true, TextAlignmentOptions.Center);
             }
-            else if (run.CodeSent)
-            {
-                string statusKey = run.ConsequenceArrived ? "m08.status.alerts_arrived" : "m08.status.sent_waiting";
-                var status = Panel(pageRoot, "Sent status", 60, 1300, 872, 118, run.ConsequenceArrived ? WarningPaper : ColorFrom(0xDCE9E4));
-                Label(status.rectTransform, "Status text", T(statusKey), 30, 14, 812, 90, 34,
-                    run.ConsequenceArrived ? Warning : Ink, true, TextAlignmentOptions.Center);
-            }
             else if (!run.Completed)
-            {
-                ReplyTray("chat.reply", 1295);
-                ButtonAt(pageRoot, run.CodeCopied ? "m08.act.paste_code" : "m08.act.send_code",
-                    85, 1396, 822, 102, () => SendM08Message("reply_dominik", T("m08.reply.send_code")), fontSize: 38);
-                ButtonAt(pageRoot, "m08.act.ask_why", 85, 1512, 398, 102,
-                    () => SendM08Message("reply_dominik", T("m08.reply.ask_why")), fontSize: 36);
-                ButtonAt(pageRoot, "m08.act.refuse_code", 501, 1512, 406, 102,
-                    () => SendM08Message("reply_dominik", T("m08.reply.refuse_code")), fontSize: 36);
-            }
+                DrawComposer("chat_dominik");
 
             if (dominikMenuOpen)
             {
@@ -719,25 +717,9 @@ namespace Stopa
             }, showMenu: false);
 
             MarkRead("chat_mama");
-            var conversation = Scroll(pageRoot, 60, 365, 872, 910);
+            var conversation = Scroll(pageRoot, 60, 365, 872, ChatListHeight);
             DrawChannelMessages(conversation, "chat_mama");
-
-            if (!run.RepliedMom && !run.Completed)
-            {
-                ReplyTray("chat.reply", 1315);
-                ButtonAt(pageRoot, "m08.mama.reply1", 85, 1425, 822, 118,
-                    () => SendM08Message("reply_mom", T("m08.mama.reply1")), fontSize: 36);
-                ButtonAt(pageRoot, "m08.mama.reply2", 85, 1562, 822, 118,
-                    () => SendM08Message("reply_mom", T("m08.mama.reply2")), fontSize: 36);
-            }
-            else
-            {
-                ButtonAt(pageRoot, "m08.inbox.back", 60, 1520, 872, 136, () =>
-                {
-                    activeChatThread = null;
-                    Show(Page.Chat);
-                }, true, fontSize: 38);
-            }
+            if (!run.Completed) DrawComposer("chat_mama");
         }
 
         private void ShowThreadChat()
@@ -756,8 +738,9 @@ namespace Stopa
                 Show(Page.Chat);
             }, showMenu: false);
             MarkRead(channel);
-            var conversation = Scroll(pageRoot, 60, 365, 872, 1300);
+            var conversation = Scroll(pageRoot, 60, 365, 872, ChatListHeight);
             DrawChannelMessages(conversation, channel);
+            if (!run.Completed) DrawComposer(channel);
         }
 
         private void DrawChannelMessages(RectTransform container, string channel)
@@ -799,13 +782,6 @@ namespace Stopa
             if (call != null)
                 IconButton(pageRoot, "Snapchat call button", Icon.Call, showMenu ? 692 : 812, 147, 120, 110, call, Ink);
             Label(pageRoot, "Timestamp", MessageTime("chat_" + activeChatThread, true), 60, 301, 872, 53, 32, Muted, false, TextAlignmentOptions.Center);
-        }
-
-        private void ReplyTray(string key, int y)
-        {
-            Panel(pageRoot, "Reply tray", 58, y, 876, 1730 - y, ColorFrom(0xD5E6E0));
-            Panel(pageRoot, "Tray handle", 452, y + 20, 88, 9, ColorFrom(0x99BCB2));
-            Label(pageRoot, "Reply label", T(key), 90, y + 36, 807, 56, 36, Muted, true);
         }
 
         private void ShowMessages()

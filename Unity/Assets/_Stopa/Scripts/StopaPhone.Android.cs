@@ -35,6 +35,8 @@ namespace Stopa
             internal const char MobileData = '\uE8D5';
             internal const char Sound = '\uE050';
             internal const char Airplane = '\uE195';
+            internal const char Send = '\uE5C8';
+            internal const char Paste = '\uE14F';
         }
 
         private const int BatteryPercent = 64;
@@ -66,6 +68,14 @@ namespace Stopa
             channel != null && channel.StartsWith("chat_", StringComparison.Ordinal) ? channel.Substring(5) : null;
 
         private const float BannerSeconds = 4f;
+        private const float CopiedToastSeconds = 2.5f;
+        private const float ChatListHeight = 1225f;
+        private readonly Dictionary<string, string> drafts = new Dictionary<string, string>();
+        private string chatClipboard;
+        private TMP_InputField composer;
+        private bool composerRefocus;
+        private bool keepComposerFocus;
+        private RectTransform copiedToast;
         private readonly Queue<PhoneBanner> bannerQueue = new Queue<PhoneBanner>();
         private const float ShadePullPixels = 60f;
         private bool shadeOpen;
@@ -186,7 +196,7 @@ namespace Stopa
             {
                 int count = 0;
                 foreach (var chat in ChatThreads) count += Unread("chat_" + chat.Thread);
-                return count;
+                return count + Unread("system");
             }
         }
 
@@ -543,11 +553,14 @@ namespace Stopa
             Rule(root, "Brightness level", 56, 650, 545, 14, ColorFrom(0xA3D9D0));
 
             var notices = LockNotices();
-            float y = 712;
             if (notices.Count == 0)
-                Label(root, "Empty", T("live.shade.empty"), 60, y + 60, 872, 60, 35, ColorFrom(0x8FA3A0), false, TextAlignmentOptions.Center);
-            y = ShadeSection(root, notices, true, "live.shade.conversations", y);
-            ShadeSection(root, notices, false, "live.shade.alerts", y);
+                Label(root, "Empty", T("live.shade.empty"), 60, 772, 872, 60, 35, ColorFrom(0x8FA3A0), false, TextAlignmentOptions.Center);
+            var pageScroll = activeScroll;
+            var list = Scroll(root, 36, 700, 920, 870);
+            list.GetComponent<UnityEngine.UI.VerticalLayoutGroup>().spacing = 16;
+            ShadeSection(list, notices, true, "live.shade.conversations");
+            ShadeSection(list, notices, false, "live.shade.alerts");
+            activeScroll = pageScroll;
 
             var clear = Panel(root, "Clear all", 330, 1588, 332, 92, ColorFrom(0x1C2729));
             clear.pixelsPerUnitMultiplier = 26f / 46f;
@@ -563,7 +576,7 @@ namespace Stopa
             Panel(handle.rectTransform, "Handle", 48, 24, 204, 12, ColorFrom(0x8FA3A0));
         }
 
-        private float ShadeSection(RectTransform root, List<LockNotice> notices, bool conversations, string titleKey, float y)
+        private void ShadeSection(RectTransform list, List<LockNotice> notices, bool conversations, string titleKey)
         {
             bool title = false;
             foreach (var notice in notices)
@@ -572,14 +585,12 @@ namespace Stopa
                 if (chat != conversations) continue;
                 bool more = notice.Count > 1;
                 float height = more ? 236 : 192;
-                if (y + (title ? 0 : 66) + height > 1570) break;
                 if (!title)
                 {
-                    Label(root, titleKey, T(titleKey), 51, y, 880, 56, 32, ColorFrom(0xA9B6B4));
-                    y += 66;
+                    Label(Row(list, 56), titleKey, T(titleKey), 15, 0, 880, 56, 32, ColorFrom(0xA9B6B4));
                     title = true;
                 }
-                var card = Panel(root, "Notification " + notice.Channel, 36, y, 920, height, ColorFrom(0x1C2729));
+                var card = Panel(Row(list, height), "Notification " + notice.Channel, 0, 0, 920, height, ColorFrom(0x1C2729));
                 card.pixelsPerUnitMultiplier = 26f / 46f;
                 string channel = notice.Channel;
                 AddButton(card, () => OpenChannel(channel), false);
@@ -599,9 +610,97 @@ namespace Stopa
                 body.overflowMode = TextOverflowModes.Ellipsis;
                 if (more)
                     Label(surface, "More", MoreText(notice.Count - 1), 164, 176, 720, 42, 31, ColorFrom(0xA9B6B4));
-                y += height + 16;
             }
-            return title ? y + 24 : y;
+        }
+
+        private void DrawComposer(string channel)
+        {
+            drafts.TryGetValue(channel, out string draft);
+            draft ??= "";
+            Rule(pageRoot, "Composer separator", 0, 1604, 992, 2, ChatRule);
+            if (!string.IsNullOrEmpty(chatClipboard) && !draft.Contains(chatClipboard))
+            {
+                var paste = Panel(pageRoot, "Paste", 31, 1508, 330, 80, ColorFrom(0xEDF1F0));
+                paste.pixelsPerUnitMultiplier = 26f / 40f;
+                AddButton(paste, () => PasteClipboard(channel), false);
+                IconLabel(paste.rectTransform, "Icon", Icon.Paste, 24, 16, 48, ChatInk);
+                var caption = Label(paste.rectTransform, "Caption", T("live.chat.paste") + " " + chatClipboard, 84, 0, 236, 80, 32, ChatInk);
+                caption.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+
+            var panel = Panel(pageRoot, "Message input", 31, 1626, 790, 110, ColorFrom(0xEDF1F0));
+            panel.pixelsPerUnitMultiplier = 26f / 55f;
+            panel.raycastTarget = true;
+            var viewport = Box(panel.rectTransform, "Input viewport", 40, 10, 710, 90);
+            viewport.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var field = panel.gameObject.AddComponent<TMP_InputField>();
+            field.targetGraphic = panel;
+            field.textViewport = viewport;
+            field.textComponent = Label(viewport, "Characters", "", 0, 0, 710, 90, 38, ChatInk);
+            field.textComponent.textWrappingMode = TextWrappingModes.NoWrap;
+            field.placeholder = Label(viewport, "Prompt", T("live.chat.placeholder"), 0, 0, 710, 90, 38, ChatMuted);
+            field.lineType = TMP_InputField.LineType.SingleLine;
+            field.richText = false;
+            field.restoreOriginalTextOnEscape = false;
+            field.characterLimit = 200;
+            field.customCaretColor = true;
+            field.caretColor = ColorFrom(0x1F7A6C);
+            field.SetTextWithoutNotify(draft);
+            field.onValueChanged.AddListener(value => drafts[channel] = value);
+            field.onSubmit.AddListener(_ => SubmitComposer(channel));
+
+            var send = Circle(pageRoot, "Send", 844, 1626, 110, ColorFrom(0x1F7A6C));
+            AddButton(send, () => SubmitComposer(channel), false);
+            IconLabel(send.rectTransform, "Icon", Icon.Send, 27, 27, 56, Color.white);
+            composer = field;
+        }
+
+        private void FocusComposer()
+        {
+            EventSystem.current?.SetSelectedGameObject(composer.gameObject);
+            composer.ActivateInputField();
+            composer.MoveTextEnd(false);
+        }
+
+        private void SubmitComposer(string channel)
+        {
+            drafts.TryGetValue(channel, out string text);
+            if (string.IsNullOrWhiteSpace(text)) return;
+            drafts[channel] = "";
+            keepComposerFocus = true;
+            if (channel == "chat_dominik") SendM08Message("reply_dominik", text);
+            else if (channel == "chat_mama") SendM08Message("reply_mom", text);
+            else
+            {
+                run.Note(channel, text);
+                lastArrivals[channel] = DateTime.Now;
+                Show(currentPage);
+            }
+        }
+
+        private void PasteClipboard(string channel)
+        {
+            drafts.TryGetValue(channel, out string draft);
+            draft ??= "";
+            drafts[channel] = draft.Length > 0 && !draft.EndsWith(" ", StringComparison.Ordinal) ? draft + " " + chatClipboard : draft + chatClipboard;
+            keepComposerFocus = true;
+            Show(currentPage);
+        }
+
+        private void ShowCopiedToast()
+        {
+            if (laptopMode || !deviceMargin.gameObject.activeInHierarchy) return;
+            var previousFont = activeFont;
+            activeFont = phoneFont;
+            var toast = Panel(display, "Copied toast", 236, 1460, 520, 84, ColorFrom(0x2B3436));
+            toast.pixelsPerUnitMultiplier = 26f / 42f;
+            Label(toast.rectTransform, "Text", T("live.toast.copied"), 0, 0, 520, 84, 32, ColorFrom(0xF1F4F3), false,
+                TextAlignmentOptions.Center);
+            if (copiedToast != null) Destroy(copiedToast.gameObject);
+            copiedToast = toast.rectTransform;
+            copiedToast.SetAsLastSibling();
+            Destroy(toast.gameObject, CopiedToastSeconds);
+            activeFont = previousFont;
         }
 
         private void AndroidStatusBarOn(RectTransform root)

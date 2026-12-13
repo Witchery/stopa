@@ -58,6 +58,15 @@ namespace Stopa
             return run.SubmitMessage(actionId, text, out recorded, out immediate);
         }
 
+        internal void Note(string channel, string text) => run.AddPlayerText(channel, text);
+
+        internal IEnumerable<string> PlayerTexts(string channel)
+        {
+            var events = run.FiredEvents;
+            for (int i = 0; i < events.Count; i++)
+                if (events[i].Channel == channel && events[i].Text != null) yield return events[i].Text;
+        }
+
         internal List<FiredEvent> Tick(float deltaTime)
         {
             if (run.Completed) return null;

@@ -66,7 +66,8 @@
       "channel": "sms",
       "kind": "copy",
       "labelKey": "m08.act.copy_code",
-      "graded": false
+      "graded": false,
+      "copyKey": "live.m08.clipboard"
     },
     {
       "id": "reply_dominik",

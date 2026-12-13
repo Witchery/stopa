@@ -317,6 +317,7 @@ namespace Stopa
             def.LineKey = ScenarioDefinition.ReadString(obj["lineKey"]);
             def.LineAfterKey = ScenarioDefinition.ReadString(obj["lineAfterKey"]);
             def.LineAfterAction = ScenarioDefinition.ReadString(obj["lineAfterAction"]);
+            def.CopyKey = ScenarioDefinition.ReadString(obj["copyKey"]);
             def.MatchDigits = ScenarioDefinition.ReadString((obj["match"] as JObject)?["digits"]);
             if (obj["onMatch"] is JObject onMatch)
             {
@@ -430,6 +431,7 @@ namespace Stopa
         internal string LineKey { get; set; }
         internal string LineAfterKey { get; set; }
         internal string LineAfterAction { get; set; }
+        internal string CopyKey { get; set; }
 
         internal ScenarioActionDef(string id, string channel, string kind, string labelKey, string replyKey,
             string leak, bool graded, bool endsScenario, List<DelayedEventDef> delayedEvents)
@@ -684,6 +686,12 @@ namespace Stopa
                 immediateEvents = ScheduleEvents(actionDef.DelayedEvents, legitimate);
             }
             return firstTime;
+        }
+
+        internal void AddPlayerText(string channel, string text)
+        {
+            if (!completed && !string.IsNullOrWhiteSpace(text))
+                fired.Add(new FiredEvent("player_text", channel, "", null, text.Trim()));
         }
 
         internal bool SubmitMessage(string actionId, string text, out ScenarioActionDef recorded,

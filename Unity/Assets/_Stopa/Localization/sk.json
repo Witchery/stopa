@@ -832,5 +832,10 @@
   "live.m08.act.reply": "Napísať Dominikovi",
   "live.m08.act.reply_mom": "Napísať mame",
   "live.m08.act.snap_call": "Hovor cez Snapchat",
-  "live.m08.act.call_kika": "Zavolať Kike"
+  "live.m08.act.call_kika": "Zavolať Kike",
+  "live.chat.placeholder": "Napíš správu",
+  "live.chat.paste": "Vložiť",
+  "live.toast.copied": "Skopírované do schránky",
+  "live.m08.clipboard": "482 913",
+  "live.debrief.messages": "Tvoje správy Dominikovi"
 }

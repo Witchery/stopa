@@ -832,5 +832,10 @@
   "live.m08.act.reply": "Message Dominik",
   "live.m08.act.reply_mom": "Message Mom",
   "live.m08.act.snap_call": "Snapchat call",
-  "live.m08.act.call_kika": "Call Kika"
+  "live.m08.act.call_kika": "Call Kika",
+  "live.chat.placeholder": "Write a message",
+  "live.chat.paste": "Paste",
+  "live.toast.copied": "Copied to clipboard",
+  "live.m08.clipboard": "482 913",
+  "live.debrief.messages": "Your messages to Dominik"
 }

@@ -104,6 +104,10 @@ namespace Stopa
                 compromised ? ColorFrom(0xFFC3A8) : Cream);
             DrawDebriefCard(list, width - 16, "debrief.heading.protect", T(eval.Debrief.ProtectKey), Mint);
 
+            string messages = string.Join(" / ", run.PlayerTexts("chat_dominik"));
+            if (messages.Length > 0)
+                DrawDebriefCard(list, width - 16, "live.debrief.messages", messages, Amber);
+
             string summary = FormatRecordedActions(run.Core);
             if (!string.IsNullOrEmpty(summary))
                 DrawDebriefCard(list, width - 16, "debrief.heading.actions", summary, Mist);
