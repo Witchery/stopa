@@ -1,6 +1,6 @@
 # STOPA v0.7.0 – tikety
 
-13. 12. 2026 · podľa `Docs/v070/spec-v070.md` · stav: **Navrhnuté**, čaká na schválenie PM · GitHub Issues zatiaľ nezaložené
+13. 12. 2026 · podľa `Docs/v070/spec-v070.md` · stav: T01–T11 **Implementované** na vetve `feature/v070-zivy-telefon` (pozri Stav k 13. 12. 2026) · GitHub Issues zatiaľ nezaložené
 
 Formát podľa zadania PM: Čo, Pre koho, Výsledok, Kedy je hotové, Dotknuté súbory, Odhad. Šablóna `uloha.md` v repozitári chýba (O6). ID `STOPA-NN` doplní PM pri založení kariet v Trelle; dovtedy sa používa `T01`–`T11`. Cesty sú relatívne k `Unity/Assets/_Stopa/`.
 
@@ -22,6 +22,24 @@ Položky plánu, ktoré nie sú v poradí PM, sú zaradené takto: A0c a A0g do 
 | **Spolu** | | **26,5 h** | |
 
 Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa „čiary“ v pláne: najprv P2, potom T11, potom T10, potom 30 s čakanie v T09.
+
+### Stav k 13. 12. 2026
+
+Stav **Implementované** znamená: kód je na vetve `feature/v070-zivy-telefon` (pushnutý), PM ho overila v Unity Editore a AI cez Unity MCP (kompilácia, Console, testy v engine). Žiadny tiket nie je **Otestované**, lebo v `Docs/testovanie/protokoly/` zatiaľ nie je protokol v0.7.0. Windows, WebGL ani Android build v0.7.0 zatiaľ nie je.
+
+| Tiket | Stav | Commit | Ostáva overiť |
+| --- | --- | --- | --- |
+| T01 | Implementované | `c8b9988` | čas vo Windows builde; WebGL (čas prehliadača) v piatok |
+| T02 | Implementované | `c42d736` | Windows build |
+| T03 | Implementované | `51bdac0` | Windows build; zhoda s mockupmi 01 a 03 (Alex) |
+| T04 | Implementované | `ed2f773` | Windows build; šípka späť ostáva (R33) |
+| T05 | Implementované | `7b8ed2c` | Windows build |
+| T06 | Implementované | `f5a3e64` | ovládanie dotykom (WebGL na mobile, Android) |
+| T07 | Implementované | `5a18dfc` | Windows build; dohranie všetkých prípadov m09–m12, s01, s02 testerom |
+| T08 | Implementované | `3397465`, `6b34b58`, `6e8fef1` | virtuálna klávesnica pri `TMP_InputField` vo WebGL na mobile a na Androide |
+| T09 | Implementované | `6c9d31d`, `88136e6` | TC-PIN-01 až TC-PIN-03 testerom; TC-PIN-04 pri teste s deťmi; finálna grafika od Alexa |
+| T10 | Implementované | `95a7dac`, `6e8fef1` | Windows build |
+| T11 | Implementované | `e3c0213` | plynulosť animácií vo Windows builde (v editore bez fokusu ju AI overiť nevedela); gestá dotykom |
 
 ---
 
@@ -203,6 +221,6 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
 - **Kedy je hotové:**
   - Animácie bežia plynulo vo Windows builde.
   - Gestá fungujú myšou aj dotykom. `ReducedMotion` ich vypne.
-  - Po zavedení gesta späť sa znova posúdi dočasná šípka späť v zozname konverzácií (T04).
+  - ~~Po zavedení gesta späť sa znova posúdi dočasná šípka späť v zozname konverzácií (T04).~~ Uzavreté R33: šípka ostáva.
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`Show`, `Update`), `Scripts/StopaPhone.Layout.cs`.
 - **Odhad:** 2 h.
