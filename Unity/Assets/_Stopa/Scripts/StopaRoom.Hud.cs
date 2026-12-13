@@ -63,7 +63,6 @@ namespace Stopa
             reportLabel = RoomButton(actions, "report.title", 352, 0, 240, 61, phone.OpenReportFromRoom);
             backLabel = RoomButton(hud, "room.return", 40, 35, 284, 61, ReturnToRoom, true);
             returnButton = backLabel.transform.parent.gameObject;
-            flipLabel = RoomButton(hud, "room.phone.flip", 40, 107, 284, 56, FlipPhone, icon: StopaPhone.Mark.Rotate);
 
             var night = StopaPhone.Child(hud, "Night");
             StopaPhone.Stretch(night);
@@ -121,7 +120,6 @@ namespace Stopa
             continueLabel.text = phone.TextForRoom(phone.ContinueKey);
             reportLabel.text = phone.TextForRoom("report.title");
             backLabel.text = phone.TextForRoom("room.return");
-            SyncFlipButton();
             stepBackLabel.text = phone.TextForRoom("room.stepback");
             stepBackButton.gameObject.SetActive(stationHistory.Count > 0);
             sleepLabel.text = phone.TextForRoom("room.sleep");

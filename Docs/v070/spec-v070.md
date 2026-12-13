@@ -155,3 +155,19 @@ Debrief sa zobrazí ako panel cez celú obrazovku nad izbou, ako v prototype, ni
 - [ ] Debrief zobrazí text žiaka. Po reštarte hry sa text nikde neobjaví.
 - [ ] Prípady `m09`–`m12`, `s01` a `s02` fungujú ako vo v0.6.0.
 - [ ] Všetko funguje v SK aj EN a vo Windows builde.
+
+## 13. Podklady pre PR
+
+Rozdiely medzi platformami a dočasné riešenia, ktoré sa uvedú v PR vetvy `feature/v070-zivy-telefon`. Overené je iba správanie v editore a vo Windows; WebGL sa overí v piatok, Android build zatiaľ nie je.
+
+| Tiket | Windows | WebGL | Android |
+| --- | --- | --- | --- |
+| T01 hodiny | Miestny čas systému (`DateTime.Now`). | Čas prehliadača. **[Predpoklad]**, overí sa v piatok. | Systémový čas. **[Predpoklad]**, nie je build. |
+| T06 notifikačná lišta | Potiahnutie myšou zo stavového riadku alebo kliknutie naň. | Myšou aj dotykom. Overí sa v piatok. | Dotykom. **[Predpoklad]** |
+| T08 vlastná odpoveď | Tlačidlo Vložiť používa simulovanú schránku v hre, nie systémovú. Ctrl+V v poli funguje so systémovou schránkou. | Virtuálna klávesnica pri `TMP_InputField` na mobile je riziko zo §8, overí sa v piatok. | Virtuálna klávesnica systému. **[Predpoklad]** |
+| T09 PIN | Číslice z klávesnice aj numerického bloku a Backspace. Lampa a pohľadnica sa zapínajú alebo otvárajú kliknutím. | Ako Windows, na mobile iba ťuknutie. Overí sa v piatok. | Iba ťuknutie. **[Predpoklad]** |
+
+Ďalšie poznámky k PR:
+
+- 30 s čakanie po 5. zlom PIN-e beží v reálnom čase (`Time.unscaledTime`), aj keď je otvorené menu hry.
+- **[Predpoklad]** Dočasná grafika T09: odtlačok `Art/Resources/StopaUI/ui_pin_smudge.png` a predná strana pohľadnice `Art/Resources/StopaRoom/postcard-front.png`. Vygeneroval ich skript pri implementácii, nejde o cudzie assety. Finálnu grafiku dodá Alex a nahradí ich pod rovnakým názvom.

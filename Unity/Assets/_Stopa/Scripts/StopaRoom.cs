@@ -18,7 +18,7 @@ namespace Stopa
         private enum Target
         {
             Phone, Laptop, Window, Curtains, Lamp, Bed, WalkEntrance, WalkDesk, WalkWindow, WalkBed, Door,
-            Wardrobe, WalkWardrobe, WardrobeEnvelope, WardrobePhoto
+            Wardrobe, WalkWardrobe, WardrobeEnvelope, WardrobePhoto, Postcard
         }
         private enum Mode { Room, Approaching, Device, Returning, Sleeping, Walking }
         private readonly Dictionary<Collider, Target> interactive = new();
@@ -65,7 +65,7 @@ namespace Stopa
         private Target focused;
         private bool windowOpen;
         private bool curtainsClosed;
-        private bool lampOn = true;
+        private bool lampOn;
         private CameraPose from;
         private CameraPose to;
         private float transitionStart;
@@ -109,7 +109,6 @@ namespace Stopa
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Rgb(0x88717C);
             BuildRoom();
-            BuildPhoneInspection();
             BuildHud(parent);
             Apply(RoomPose());
             SyncHud();
@@ -198,9 +197,6 @@ namespace Stopa
                 case Mode.Returning:
                 case Mode.Walking:
                     UpdateTravel();
-                    break;
-                case Mode.Device:
-                    if (focused == Target.Phone) UpdatePhoneInspection();
                     break;
             }
         }
@@ -307,6 +303,7 @@ namespace Stopa
                 case Target.Lamp:
                     lampOn = !lampOn;
                     Status(lampOn ? "room.lamp.on" : "room.lamp.off");
+                    phone.RefreshPinSmudges();
                     break;
                 case Target.Bed:
                     CloseWardrobeClue();
@@ -327,6 +324,9 @@ namespace Stopa
                 case Target.WardrobePhoto:
                     if (wardrobeOpen) InspectWardrobeClue(target);
                     break;
+                case Target.Postcard:
+                    InspectPostcard();
+                    break;
                 case Target.WalkEntrance:
                 case Target.WalkDesk:
                 case Target.WalkWindow:
@@ -342,7 +342,7 @@ namespace Stopa
             if (mode == Mode.Device)
             {
                 callPreviewReady = false;
-                ClosePhoneInspection();
+                RestorePhoneProp();
                 phone.CloseDevice();
                 mode = Mode.Room;
             }
@@ -354,7 +354,7 @@ namespace Stopa
         {
             if (mode != Mode.Device) return;
             callPreviewReady = false;
-            ClosePhoneInspection();
+            RestorePhoneProp();
             phone.CloseDevice();
             Begin(Mode.Returning, RoomPose());
         }
@@ -426,7 +426,10 @@ namespace Stopa
             statusUntil = Time.unscaledTime + 2.15f;
         }
 
-        private static string Key(Target target) => "room." + target.ToString().ToLowerInvariant();
+        private static string Key(Target target) =>
+            target == Target.Postcard ? "live.room.postcard" : "room." + target.ToString().ToLowerInvariant();
+
+        internal bool LampOn => lampOn;
 
         private void OnDestroy()
         {

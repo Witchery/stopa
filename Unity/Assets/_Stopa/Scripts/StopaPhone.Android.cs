@@ -37,6 +37,7 @@ namespace Stopa
             internal const char Airplane = '\uE195';
             internal const char Send = '\uE5C8';
             internal const char Paste = '\uE14F';
+            internal const char Backspace = '\uE14A';
         }
 
         private const int BatteryPercent = 64;
@@ -251,11 +252,6 @@ namespace Stopa
 
         private void OpenAfterUnlock()
         {
-            if (pinLessonPending)
-            {
-                Show(Page.PinLesson);
-                return;
-            }
             Page target = pinTarget;
             string thread = pinTargetThread;
             pinTarget = Page.Home;

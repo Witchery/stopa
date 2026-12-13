@@ -102,6 +102,24 @@ namespace Stopa
             close.text = phone.TextForRoom("room.clue.close");
         }
 
+        // 2D náhľad zadnej strany pohľadnice; používa rovnaké miesto ako karty v skrini.
+        private void InspectPostcard()
+        {
+            CloseWardrobeClue();
+            Color ink = Rgb(0x4A3324);
+            var card = phone.FramedSurface(hud, "Postcard back", 0, 0, 640, 372, Rgb(0xF3E6D0), Rgb(0xC9B08E));
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(1, .5f);
+            card.anchoredPosition = new Vector2(-51, 35);
+            wardrobeClueCard = card.gameObject;
+            phone.Label(card, "Postcard side", phone.TextForRoom("live.postcard.side"), 34, 20, 572, 40, 24, Rgb(0x7A5C46));
+            phone.Label(card, "Postcard wish", phone.TextForRoom("live.postcard.wish"), 34, 66, 572, 120, 34, ink,
+                alignment: TextAlignmentOptions.TopLeft);
+            phone.Label(card, "Postcard signature", phone.TextForRoom("live.postcard.sign"), 34, 196, 572, 80, 29, ink,
+                alignment: TextAlignmentOptions.TopLeft);
+            var close = RoomButton(card, "room.clue.close", 34, 296, 572, 53, CloseWardrobeClue);
+            close.text = phone.TextForRoom("room.clue.close");
+        }
+
         private void CloseWardrobeClue()
         {
             if (wardrobeClueCard == null) return;

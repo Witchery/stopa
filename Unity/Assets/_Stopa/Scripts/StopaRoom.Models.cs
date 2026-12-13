@@ -98,7 +98,7 @@ namespace Stopa
             keyLight.shadows = LightShadows.Soft;
             windowFill = MakeLight("Cool window bounce", LightType.Point, V(-1.3f, 2.7f, 2.5f), Rgb(0xB3CDFF), 3.5f, 5.5f);
             MakeLight("Soft front fill", LightType.Point, V(2, 3.2f, -1.8f), Rgb(0xFFE4DF), 3.4f, 8);
-            deskLight = MakeLight("Desk lamp glow", LightType.Point, V(-3.22f, 2.04f, 2.08f), Rgb(0xFFD394), 3.25f, 4.1f);
+            deskLight = MakeLight("Desk lamp glow", LightType.Point, V(-3.22f, 2.04f, 2.08f), Rgb(0xFFD394), lampOn ? 3.25f : 0, 4.1f);
         }
 
         private void BuildWindow()
@@ -171,9 +171,33 @@ namespace Stopa
                 AddImportedModel("project-book-leather", "Leather book on desk", V(-2.65f, 1.175f, 1.89f), 10, 0.32f, 0.39f);
             AddImportedModel("desk_lamp_arm_01", "Articulated Desk Lamp", V(-3.22f, 1.12f, 2.32f), -15, 0.53f, 0.61f);
             Clickable(Target.Lamp, V(-3.22f, 1.68f, 2.31f), V(0.57f, 0.99f, 0.58f));
+            BuildPostcard(V(-3.02f, 1.176f, 1.80f));
             if (AddImportedModel("fil-chair", "Fil Noir Chair", V(-2.05f, 0.045f, 0.88f), 0, 0.80f, 0.76f, personal: true) == null &&
                 AddImportedModel("modern-chair", "Modern fabric chair", V(-2.05f, 0.045f, 0.88f), 0, 0.84f, 0.79f, personal: true) == null)
                 AddImportedModel("gallinera_chair", "Gallinera Chair", V(-2.05f, 0.045f, 0.92f), 180, 0.82f, 0.76f);
+        }
+
+        // Pohľadnica k narodeninám (C, R23). Predná strana je dočasná textúra, finálnu grafiku dodá Alex.
+        private void BuildPostcard(Vector3 position)
+        {
+            var card = Group("Birthday postcard", position);
+            card.localRotation = Quaternion.Euler(0, 14, 0);
+            Model("Postcard stock", PrimitiveType.Cube, V(0, .001f, 0), V(.16f, .002f, .113f), 0xF3E6D0, card);
+            var front = Resources.Load<Texture2D>("StopaRoom/postcard-front");
+            if (front != null)
+            {
+                var picture = Model("Postcard picture", PrimitiveType.Quad, V(0, .0026f, 0),
+                    V(.156f, .156f * front.height / front.width, 1), 0xFFFFFF, card);
+                picture.localRotation = Quaternion.Euler(90, 0, 0);
+                var print = new Material(surface);
+                print.SetTexture("_BaseMap", front);
+                print.SetColor("_BaseColor", Color.white);
+                interiorFinishes.Add(print);
+                var renderer = picture.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = print;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Clickable(Target.Postcard, V(0, .02f, 0), V(.22f, .06f, .17f), card);
         }
 
         private void BuildBed()

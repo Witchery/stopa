@@ -24,7 +24,7 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, PinLesson, Dossier, Lock }
+        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, Dossier, Lock }
         private readonly Page[] devicePages = new Page[2];
         private readonly string[] deviceCases = new string[2];
         private readonly Page[] deviceDossierSources = { Page.Report, Page.Report };
@@ -142,7 +142,7 @@ namespace Stopa
             activeCase = deviceCases[device];
             dossierReturn = deviceDossierSources[device];
             reportReturn = deviceReportSources[device];
-            if (!laptop && previous is Page.Chat or Page.Pin or Page.Result or Page.PinLesson)
+            if (!laptop && previous is Page.Chat or Page.Pin or Page.Result)
                 OpenChat();
             else if (!laptop && previous == Page.Call)
                 Show(Page.Contacts);
@@ -172,7 +172,6 @@ namespace Stopa
             ResetPasswordChallenge();
             activityAnimation = null;
             pinDigits = "";
-            pinFeedbackKey = null;
             if (pageRoot != null) pageRoot.gameObject.SetActive(false);
             deviceMargin.gameObject.SetActive(false);
             deviceBackdrop.gameObject.SetActive(false);
@@ -226,6 +225,7 @@ namespace Stopa
             UpdateM08Events();
             UpdateCall();
             UpdateClocks();
+            UpdatePin();
             if (!MenuOpen && !DebriefOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
@@ -251,10 +251,7 @@ namespace Stopa
             if (!laptopMode && !pin.Unlocked && page is not (Page.Lock or Page.Pin))
                 page = Page.Lock;
             if (page != Page.Pin)
-            {
                 pinDigits = "";
-                pinFeedbackKey = null;
-            }
             if (page != Page.Chat)
                 dominikMenuOpen = false;
             composerRefocus = keepComposerFocus || (composer != null && composer.isFocused);
@@ -308,7 +305,8 @@ namespace Stopa
             bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges or Page.Dossier or Page.Call;
             bool android = page is Page.Home or Page.Lock;
             bool chatList = page == Page.Chat && activeChatThread == null;
-            Fill(pageRoot, "Paper", casebook || android ? Night : chatList ? Color.white : Paper);
+            bool pinPad = page == Page.Pin;
+            Fill(pageRoot, "Paper", pinPad ? PinNight : casebook || android ? Night : chatList ? Color.white : Paper);
             if (android)
             {
                 if (landscape != null)
@@ -317,10 +315,10 @@ namespace Stopa
                     Picture(pageRoot, "Wallpaper", wallpaper, 0, 0, 992, 1800);
                 Wash(pageRoot, "Wallpaper shade", new Color(.02f, .06f, .08f, .67f), new Color(.03f, .08f, .11f, .16f));
             }
-            else if (!casebook && !chatList)
+            else if (!casebook && !chatList && !pinPad)
                 Wash(pageRoot, "App paper", new Color(.98f, .98f, .91f, .35f), new Color(.36f, .64f, .62f, .19f));
 
-            AndroidStatusBar(android || casebook ? Cream : Ink);
+            AndroidStatusBar(android || casebook || pinPad ? Cream : Ink);
 
             switch (page)
             {
@@ -338,7 +336,6 @@ namespace Stopa
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Pin: ShowPin(); break;
-                case Page.PinLesson: DrawPinLesson(); break;
                 case Page.Dossier: DrawDossier(); break;
                 case Page.Cases: DrawCases(); break;
                 case Page.Case: DrawCase(); break;
@@ -350,7 +347,7 @@ namespace Stopa
             }
 
             Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
-                android || casebook ? Mist : ColorFrom(0x4F696C));
+                android || casebook || pinPad ? Mist : ColorFrom(0x4F696C));
             DrawShadeHandle();
             if (shadeOpen) DrawShade();
         }
@@ -360,11 +357,6 @@ namespace Stopa
             if (!pin.Unlocked)
             {
                 Show(Page.Lock);
-                return;
-            }
-            if (pinLessonPending)
-            {
-                Show(Page.PinLesson);
                 return;
             }
             Show(Page.Chat);

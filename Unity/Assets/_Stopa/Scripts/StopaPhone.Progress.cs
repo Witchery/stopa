@@ -24,7 +24,6 @@ namespace Stopa
                 ["chat"] = run.Completed ? run.Snapshot() : null,
                 ["mixed"] = caseMixReady,
                 ["rulesSeen"] = rulesSeen,
-                ["pinLesson"] = pinLessonPending,
                 ["storyCardsCompleted"] = storyCardsCompleted,
                 ["leaks"] = new JArray(leaks),
                 ["nikoLeaks"] = new JArray(nikoLeaks),
@@ -66,7 +65,6 @@ namespace Stopa
             }
             started = Flag(progress["started"]);
             rulesSeen = Flag(progress["rulesSeen"]);
-            pinLessonPending = Flag(progress["pinLesson"]);
             foreach (var entry in DossierEntries)
                 if (Includes(progress["leaks"], entry.id)) leaks.Add(entry.id);
             foreach (var field in NikoFields)

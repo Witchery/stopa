@@ -112,6 +112,10 @@ namespace Stopa
             if (!string.IsNullOrEmpty(summary))
                 DrawDebriefCard(list, width - 16, "debrief.heading.actions", summary, Mist);
 
+            string pinStory = string.Format(T(pin.Unlocked ? "live.debrief.pin.unlocked" : "live.debrief.pin.locked"),
+                pin.Attempts);
+            DrawDebriefCard(list, width - 16, "live.debrief.pin.title", pinStory + "\n\n" + T("live.debrief.pin.protect"), Mist);
+
             string nextLabel = storyCardsCompleted ? "story.toTraining"
                 : storySafetyDeck == null ? "ui.result.card" : "story.continueCards";
             if (laptopMode)
