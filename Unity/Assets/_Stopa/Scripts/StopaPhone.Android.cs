@@ -47,6 +47,8 @@ namespace Stopa
         private Page pinTarget = Page.Home;
         private string pinTargetThread;
         private readonly Dictionary<string, int> readCounts = new Dictionary<string, int>();
+        private const float BannerSeconds = 4f;
+        private readonly Queue<PhoneBanner> bannerQueue = new Queue<PhoneBanner>();
 
         private void LoadPhoneFonts()
         {
@@ -298,6 +300,131 @@ namespace Stopa
             if (badge <= 0) return;
             var dot = Circle(pageRoot, labelKey + " badge", centerX + 30, centerY - 92, 56, BadgeRed).rectTransform;
             Label(dot, "Count", badge.ToString(), 0, 0, 56, 56, 32, Color.white, true, TextAlignmentOptions.Center);
+        }
+
+        private sealed class PhoneBanner
+        {
+            public string Channel;
+            public string AppKey;
+            public string SenderKey;
+            public string Initial;
+            public char Glyph;
+            public uint Tint;
+            public string TextKey;
+            public Action Open;
+        }
+
+        private bool ViewingChannel(string channel) =>
+            (currentPage == Page.Chat &&
+             ((channel == "chat_dominik" && activeChatThread == "dominik") ||
+              (channel == "chat_mama" && activeChatThread == "mama"))) ||
+            (currentPage == Page.Messages && channel == "sms");
+
+        private PhoneBanner BannerFor(FiredEvent ev)
+        {
+            string app = string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App;
+            var banner = new PhoneBanner { Channel = ev.Channel, AppKey = app, TextKey = ev.TextKey };
+            switch (ev.Channel)
+            {
+                case "chat_dominik":
+                    banner.SenderKey = "contact.dominik.chat";
+                    banner.Initial = "D";
+                    banner.Tint = 0x2E5E5A;
+                    banner.Open = () => OpenChatThread("dominik");
+                    break;
+                case "chat_mama":
+                    banner.SenderKey = "contact.mama.chat";
+                    banner.Initial = "M";
+                    banner.Tint = 0x6B4E7A;
+                    banner.Open = () => OpenChatThread("mama");
+                    break;
+                case "sms":
+                    banner.AppKey = "app.sms.name";
+                    banner.SenderKey = "app.chat.name";
+                    banner.Glyph = Icon.Messages;
+                    banner.Tint = 0x3A4F6B;
+                    banner.Open = () => Show(Page.Messages);
+                    break;
+                default:
+                    banner.SenderKey = "app.chat.name";
+                    banner.Glyph = Icon.Chat;
+                    banner.Tint = 0x4C5B5D;
+                    banner.Open = () => OpenChatThread(null);
+                    break;
+            }
+            return banner;
+        }
+
+        private void QueueBanner(PhoneBanner banner)
+        {
+            if (laptopMode || !pin.Unlocked) return;
+            bannerQueue.Enqueue(banner);
+            if (toastRoot == null) ShowNextBanner();
+        }
+
+        private void ShowNextBanner()
+        {
+            PhoneBanner banner = null;
+            while (bannerQueue.Count > 0 && banner == null)
+            {
+                banner = bannerQueue.Dequeue();
+                if (banner.Channel != null && ViewingChannel(banner.Channel)) banner = null;
+            }
+            if (banner == null || laptopMode || !pin.Unlocked) return;
+
+            var previousFont = activeFont;
+            activeFont = phoneFont;
+            const float width = 942, textX = 164, textWidth = width - textX - 41;
+            bool copy = banner.Channel == "sms" && !run.Completed && !run.CodeCopied;
+            toastRoot = Box(display, "Notification banner", 25, 107, width, 10);
+            var surface = Panel(toastRoot, "Banner body", 0, 0, width, 10, ColorFrom(0x233436));
+            surface.pixelsPerUnitMultiplier = 26f / 56f;
+            AddButton(surface, () =>
+            {
+                var open = banner.Open;
+                HideBanner();
+                open?.Invoke();
+            }, false);
+
+            var avatar = Circle(surface.rectTransform, "Avatar", 41, 36, 92, ColorFrom(banner.Tint));
+            if (banner.Initial != null)
+                Label(avatar.rectTransform, "Initial", banner.Initial, 0, 0, 92, 92, 40, Color.white, false,
+                    TextAlignmentOptions.Center);
+            else
+                IconLabel(avatar.rectTransform, "Icon", banner.Glyph, 21, 21, 50, Color.white);
+
+            var origin = Label(surface.rectTransform, "Origin",
+                T(banner.AppKey) + " · " + T(banner.SenderKey) + " · " + T("live.time.now"),
+                textX, 30, textWidth, 44, 31, ColorFrom(0xA9B6B4));
+            origin.textWrappingMode = TextWrappingModes.NoWrap;
+            origin.overflowMode = TextOverflowModes.Ellipsis;
+            var body = Label(surface.rectTransform, "Text", T(banner.TextKey), textX, 80, textWidth, 10, 37,
+                ColorFrom(0xF1F4F3), alignment: TextAlignmentOptions.TopLeft);
+            body.maxVisibleLines = 3;
+            body.overflowMode = TextOverflowModes.Ellipsis;
+            float bodyHeight = Mathf.Min(Mathf.Ceil(body.GetPreferredValues(body.text, textWidth, 10000).y), 3 * 50);
+            body.rectTransform.sizeDelta = new Vector2(textWidth, bodyHeight);
+            float height = 80 + bodyHeight + 36;
+
+            if (copy)
+            {
+                var button = Panel(surface.rectTransform, "Copy code", textX, 80 + bodyHeight + 22, 300, 81, ColorFrom(0x34494B));
+                button.pixelsPerUnitMultiplier = 26f / 40f;
+                AddButton(button, () =>
+                {
+                    HideBanner();
+                    PerformM08("copy_code");
+                }, false);
+                Label(button.rectTransform, "Caption", T("live.banner.copy"), 0, 0, 300, 81, 33, ColorFrom(0xDCE3E1), false,
+                    TextAlignmentOptions.Center);
+                height += 22 + 81;
+            }
+
+            toastRoot.sizeDelta = new Vector2(width, height);
+            surface.rectTransform.sizeDelta = new Vector2(width, height);
+            toastRoot.SetAsLastSibling();
+            toastUntil = Time.unscaledTime + BannerSeconds;
+            activeFont = previousFont;
         }
     }
 }

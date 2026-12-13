@@ -152,6 +152,7 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - „482 913“, „482913“, „482-913“ aj „482“ + „913“ dajú 2.1 = 0. Iná odpoveď dá 2, hovor cez Kontakty bez kódu dá 3.
   - „482“ samo vyvolá „A zvyšok?“.
   - Debrief ukáže text. V PlayerPrefs a v exporte text nie je.
+  - Číslo na ikone Snapchatu počíta aj systémové upozornenia Snapchatu z reťaze následkov (napr. „Nové prihlásenie do tvojho účtu“), ako na Androide a v prototype.
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`ShowChat`, `PerformM08`), `Scripts/StopaPhone.Layout.cs`, `Scripts/StopaPhone.Activities.cs` (debrief), `Scripts/StopaPhone.Report.cs` (kontrola exportu), `Localization/*.json`.
 - **Odhad:** 3 h.
 
@@ -196,6 +197,9 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - Pri *Obmedziť pohyb* bez animácií.
 - **Pre koho:** žiak.
 - **Výsledok:** Telefón sa ovláda ako Android.
-- **Kedy je hotové:** Animácie bežia plynulo vo Windows builde. Gestá fungujú myšou aj dotykom. `ReducedMotion` ich vypne.
+- **Kedy je hotové:**
+  - Animácie bežia plynulo vo Windows builde.
+  - Gestá fungujú myšou aj dotykom. `ReducedMotion` ich vypne.
+  - Po zavedení gesta späť sa znova posúdi dočasná šípka späť v zozname konverzácií (T04).
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`Show`, `Update`), `Scripts/StopaPhone.Layout.cs`.
 - **Odhad:** 2 h.

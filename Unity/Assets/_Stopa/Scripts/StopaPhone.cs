@@ -64,9 +64,6 @@ namespace Stopa
         private bool dominikMenuOpen;
         private string activeCallContact;
         private float toastUntil;
-        private string toastAppKey;
-        private string toastTextKey;
-        private Action toastAction;
 
         private void Awake()
         {
@@ -442,7 +439,9 @@ namespace Stopa
         private void UpdateM08Events()
         {
             if (toastRoot != null && Time.unscaledTime >= toastUntil)
-                ClearToast();
+                HideBanner();
+            if (toastRoot == null && bannerQueue.Count > 0)
+                ShowNextBanner();
 
             if (MenuOpen || deviceMargin == null || !deviceMargin.gameObject.activeInHierarchy) return;
             if (pinLessonPending || run.Completed) return;
@@ -473,23 +472,18 @@ namespace Stopa
                 if (ev.Kind == "notification")
                 {
                     if (soundEnabled) speaker.PlayOneShot(notification);
-                    ShowToast(string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App, ev.TextKey, FinishM08AndShowDebrief);
+                    QueueBanner(BannerFor(ev));
                     if (currentPage is Page.Home or Page.Chat or Page.Lock) refreshCurrent = true;
                 }
                 else if (ev.Kind == "chat_reply")
                 {
                     if (soundEnabled) speaker.PlayOneShot(notification);
-                    bool viewingChannel = currentPage == Page.Chat &&
-                        ((ev.Channel == "chat_dominik" && activeChatThread == "dominik") ||
-                         (ev.Channel == "chat_mama" && activeChatThread == "mama"));
-                    if (viewingChannel || (currentPage == Page.Chat && activeChatThread == null))
+                    if (ViewingChannel(ev.Channel) || (currentPage == Page.Chat && activeChatThread == null))
                         refreshCurrent = true;
-                    else
+                    if (!ViewingChannel(ev.Channel))
                     {
                         if (currentPage is Page.Home or Page.Lock) refreshCurrent = true;
-                        string target = ev.Channel == "chat_mama" ? "mama" : "dominik";
-                        ShowToast(string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App, ev.TextKey,
-                            () => OpenChatThread(target));
+                        QueueBanner(BannerFor(ev));
                     }
                 }
             }
@@ -497,39 +491,17 @@ namespace Stopa
                 Show(currentPage);
         }
 
-        private void ShowToast(string appKey, string textKey, Action onClick)
-        {
-            ClearToast();
-            if (laptopMode || !pin.Unlocked) return;
-            toastAppKey = appKey;
-            toastTextKey = textKey;
-            toastAction = onClick;
-            toastUntil = Time.unscaledTime + 6.5f;
-
-            int width = laptopMode ? 760 : 884;
-            int x = laptopMode ? 880 : 54;
-            int y = laptopMode ? 24 : 108;
-            int height = laptopMode ? 124 : 168;
-            toastRoot = Box(display, "Push notification", x, y, width, height);
-            var surface = Panel(toastRoot, "Toast body", 0, 0, width, height, Color.white);
-            DarkButton(surface, () =>
-            {
-                var action = toastAction;
-                ClearToast();
-                action?.Invoke();
-            });
-            AppGlyph(surface.rectTransform, toastAppKey, 20, (height - 72) * 0.5f, 72);
-            Label(surface.rectTransform, "Toast app", T(toastAppKey), 112, 14, width - 190, 42,
-                laptopMode ? 26 : 30, Amber, true);
-            var body = Label(surface.rectTransform, "Toast text", T(toastTextKey), 112, 56, width - 140, height - 66,
-                laptopMode ? 26 : 33, Cream);
-            body.enableAutoSizing = true;
-            body.fontSizeMin = 21;
-            body.fontSizeMax = laptopMode ? 26 : 33;
-            toastRoot.SetAsLastSibling();
-        }
+        private void ShowToast(string appKey, string textKey, Action onClick) =>
+            QueueBanner(new PhoneBanner { AppKey = appKey, SenderKey = appKey, TextKey = textKey, Glyph = Icon.Chat,
+                Tint = 0x4C5B5D, Open = onClick });
 
         private void ClearToast()
+        {
+            bannerQueue.Clear();
+            HideBanner();
+        }
+
+        private void HideBanner()
         {
             if (toastRoot != null)
             {
@@ -537,7 +509,6 @@ namespace Stopa
                 Destroy(toastRoot.gameObject);
                 toastRoot = null;
             }
-            toastAction = null;
             toastUntil = 0f;
         }
 
