@@ -171,7 +171,7 @@ namespace Stopa
                 AddImportedModel("project-book-leather", "Leather book on desk", V(-2.65f, 1.175f, 1.89f), 10, 0.32f, 0.39f);
             AddImportedModel("desk_lamp_arm_01", "Articulated Desk Lamp", V(-3.22f, 1.12f, 2.32f), -15, 0.53f, 0.61f);
             Clickable(Target.Lamp, V(-3.22f, 1.68f, 2.31f), V(0.57f, 0.99f, 0.58f));
-            BuildPostcard(V(-3.02f, 1.176f, 1.80f));
+            BuildPostcard(V(-2.48f, 1.176f, 1.68f));
             if (AddImportedModel("fil-chair", "Fil Noir Chair", V(-2.05f, 0.045f, 0.88f), 0, 0.80f, 0.76f, personal: true) == null &&
                 AddImportedModel("modern-chair", "Modern fabric chair", V(-2.05f, 0.045f, 0.88f), 0, 0.84f, 0.79f, personal: true) == null)
                 AddImportedModel("gallinera_chair", "Gallinera Chair", V(-2.05f, 0.045f, 0.92f), 180, 0.82f, 0.76f);
@@ -183,7 +183,7 @@ namespace Stopa
             var card = Group("Birthday postcard", position);
             card.localRotation = Quaternion.Euler(0, 14, 0);
             Model("Postcard stock", PrimitiveType.Cube, V(0, .001f, 0), V(.16f, .002f, .113f), 0xF3E6D0, card);
-            var front = Resources.Load<Texture2D>("StopaRoom/postcard-front");
+            var front = postcardFront = Resources.Load<Texture2D>("StopaRoom/postcard-front");
             if (front != null)
             {
                 var picture = Model("Postcard picture", PrimitiveType.Quad, V(0, .0026f, 0),

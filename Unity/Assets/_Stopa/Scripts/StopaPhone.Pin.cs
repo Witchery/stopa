@@ -28,8 +28,19 @@ namespace Stopa
         private TextMeshProUGUI pinTitle;
         private RectTransform pinDots;
         private CanvasGroup pinPad;
-        private readonly List<GameObject> pinSmudges = new List<GameObject>();
         private Sprite smudgeSprite;
+
+        // Odtlačky sú na skle, nie v appke (C, R32): na klávesnici PIN jemne (25 %), pri zapnutej lampe zreteľne,
+        // na stmavnutom displeji zreteľne aj bez lampy. Po 20 s bez dotyku displej stmavne, ťuknutie ho rozsvieti.
+        private const float SmudgeFaint = .25f;
+        private const float ScreenDimSeconds = 20f;
+        private const float ScreenDimAlpha = .82f;
+        private RectTransform glassLayer;
+        private UnityEngine.UI.Image dimLayer;
+        private readonly List<UnityEngine.UI.Image> glassSmudges = new List<UnityEngine.UI.Image>();
+        private float lastPhoneInput;
+        private bool screenDimmed;
+        private bool wokeThisFrame;
 
         private static readonly Key[] DigitKeys =
         {
@@ -50,7 +61,6 @@ namespace Stopa
             IconLabel(pageRoot, "Lock icon", Icon.Lock, 456, 262, 80, Cream);
             pinTitle = Label(pageRoot, "PIN title", "", 60, 360, 872, 76, 46, Cream, false, TextAlignmentOptions.Center);
             pinDots = Box(pageRoot, "PIN dots", 0, 462, 992, 44);
-            pinSmudges.Clear();
 
             var pad = Box(pageRoot, "PIN pad", 0, 0, 992, 1800);
             pinPad = pad.gameObject.AddComponent<CanvasGroup>();
@@ -76,7 +86,6 @@ namespace Stopa
             firstButton = null;
             pinShownSeconds = -1;
             RefreshPin();
-            RefreshPinSmudges();
         }
 
         private Image PinKey(RectTransform pad, string label, float centerX, float centerY, Action action)
@@ -88,16 +97,6 @@ namespace Stopa
                 if (!PinWaiting) action();
             }, false);
             key.GetComponent<Button>().navigation = new Navigation { mode = Navigation.Mode.None };
-            if (char.IsDigit(label[0]) && PhonePin.Code.IndexOf(label[0]) >= 0)
-            {
-                smudgeSprite ??= LoadSmudge();
-                if (smudgeSprite != null)
-                {
-                    var smudge = Image(Box(key.rectTransform, "Smudge", 8, 4, 164, 132), Color.white, smudgeSprite);
-                    smudge.raycastTarget = false;
-                    pinSmudges.Add(smudge.gameObject);
-                }
-            }
             var digit = Label(key.rectTransform, "Digit", label, 0, 0, PinKeySize, PinKeySize, 76, Cream, false,
                 TextAlignmentOptions.Center);
             if (phoneLightFont != null && char.IsDigit(label[0])) digit.font = phoneLightFont;
@@ -112,12 +111,95 @@ namespace Stopa
                 : Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f));
         }
 
-        // Odtlačky sú vidieť iba pri zapnutej lampe v izbe (R23).
-        internal void RefreshPinSmudges()
+        internal void RefreshPinSmudges() => SyncGlass();
+
+        internal RectTransform PhoneFrame => fittedSurface;
+
+        private void EnsureGlass()
         {
-            bool visible = room != null && room.LampOn;
-            foreach (var smudge in pinSmudges)
-                if (smudge != null) smudge.SetActive(visible);
+            if (glassLayer != null) return;
+            dimLayer = Image(Box(phoneDisplay, "Screen dim", 0, 0, 992, 1800), new Color(0, 0, 0, 0));
+            dimLayer.raycastTarget = false;
+            glassLayer = Box(phoneDisplay, "Glass", 0, 0, 992, 1800);
+            smudgeSprite ??= LoadSmudge();
+            if (smudgeSprite == null) return;
+            foreach (char digit in PhonePin.Code)
+            {
+                int value = digit - '0';
+                float centerX = value == 0 ? PinColumns[1] : PinColumns[(value - 1) % 3];
+                float centerY = value == 0 ? PinRows[3] : PinRows[(value - 1) / 3];
+                var smudge = Image(Box(glassLayer, "Smudge " + digit, centerX - 86, centerY - 90, 164, 132),
+                    new Color(1, 1, 1, 0), smudgeSprite);
+                smudge.raycastTarget = false;
+                glassSmudges.Add(smudge);
+            }
+        }
+
+        // Vrstvy skla idú nad stránku, ale pod banner a hlásenia.
+        private void LayerGlass()
+        {
+            if (laptopMode) return;
+            EnsureGlass();
+            dimLayer.rectTransform.SetAsLastSibling();
+            glassLayer.SetAsLastSibling();
+            SyncGlass();
+        }
+
+        private void WakeScreen()
+        {
+            lastPhoneInput = Time.unscaledTime;
+            screenDimmed = false;
+        }
+
+        private void UpdateScreenDim()
+        {
+            wokeThisFrame = false;
+            bool phoneOpen = !laptopMode && deviceMargin.gameObject.activeInHierarchy && fittedSurface.gameObject.activeInHierarchy;
+            if (!phoneOpen || MenuOpen || DebriefOpen)
+            {
+                WakeScreen();
+            }
+            else if (TouchedPhone())
+            {
+                wokeThisFrame = screenDimmed;
+                WakeScreen();
+            }
+            else if (Time.unscaledTime - lastPhoneInput >= ScreenDimSeconds)
+                screenDimmed = true;
+            SyncGlass();
+        }
+
+        private bool TouchedPhone()
+        {
+            if (Keyboard.current?.anyKey.wasPressedThisFrame == true) return true;
+            var touch = Touchscreen.current?.primaryTouch;
+            Vector2? point = null;
+            if (touch?.press.wasPressedThisFrame == true) point = touch.position.ReadValue();
+            else if (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.scroll.ReadValue().y != 0))
+                point = Mouse.current.position.ReadValue();
+            if (point == null) return false;
+            var canvas = fittedSurface.GetComponentInParent<Canvas>();
+            Camera eye = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            return RectTransformUtility.RectangleContainsScreenPoint(fittedSurface, point.Value, eye);
+        }
+
+        private void SyncGlass()
+        {
+            if (glassLayer == null) return;
+            bool phoneOpen = !laptopMode && deviceMargin.gameObject.activeInHierarchy;
+            float dimTarget = phoneOpen && screenDimmed ? ScreenDimAlpha : 0;
+            var dim = dimLayer.color;
+            dim.a = ReducedMotion ? dimTarget : Mathf.MoveTowards(dim.a, dimTarget, Time.unscaledDeltaTime * 2f);
+            dimLayer.color = dim;
+            dimLayer.raycastTarget = screenDimmed;
+            float onPin = currentPage == Page.Pin ? (room != null && room.LampOn ? 1f : SmudgeFaint) : 0f;
+            float smudgeAlpha = !phoneOpen || pin.Unlocked ? 0 : Mathf.Max(onPin, dim.a / ScreenDimAlpha);
+            foreach (var smudge in glassSmudges)
+            {
+                var color = smudge.color;
+                color.a = smudgeAlpha;
+                smudge.color = color;
+            }
         }
 
         private void RefreshPin()

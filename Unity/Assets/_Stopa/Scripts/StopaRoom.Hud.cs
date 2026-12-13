@@ -11,6 +11,8 @@ namespace Stopa
         private GameObject gameActions;
         private TextMeshProUGUI continueLabel;
         private TextMeshProUGUI reportLabel;
+        private RectTransform actionsBox;
+        private float hudMinWidth = 1050f;
 
         private void BuildHud(RectTransform parent)
         {
@@ -59,6 +61,7 @@ namespace Stopa
             actions.pivot = new Vector2(1, 1);
             actions.anchoredPosition = new Vector2(-240, -35);
             gameActions = actions.gameObject;
+            actionsBox = actions;
             continueLabel = RoomButton(actions, "m08.act.end_morning", 0, 0, 340, 61, phone.ContinueFromRoom, true);
             reportLabel = RoomButton(actions, "report.title", 352, 0, 240, 61, phone.OpenReportFromRoom);
             backLabel = RoomButton(hud, "room.return", 40, 35, 284, 61, ReturnToRoom, true);
@@ -103,7 +106,7 @@ namespace Stopa
         {
             Vector2 bounds = hudParent.rect.size;
             if (bounds.x <= 0 || bounds.y <= 0) return;
-            float scale = Mathf.Clamp(Mathf.Min(bounds.y / 1080f, bounds.x / 1050f), 0.16f, 2f);
+            float scale = Mathf.Clamp(Mathf.Min(bounds.y / 1080f, bounds.x / Mathf.Max(1050f, hudMinWidth)), 0.16f, 2f);
             hud.localScale = Vector3.one * scale;
             hud.sizeDelta = bounds / scale;
         }
@@ -119,6 +122,7 @@ namespace Stopa
             gameActions.SetActive(mode != Mode.Sleeping);
             continueLabel.text = phone.TextForRoom(phone.ContinueKey);
             reportLabel.text = phone.TextForRoom("report.title");
+            LayoutGameActions();
             backLabel.text = phone.TextForRoom("room.return");
             stepBackLabel.text = phone.TextForRoom("room.stepback");
             stepBackButton.gameObject.SetActive(stationHistory.Count > 0);
@@ -130,5 +134,36 @@ namespace Stopa
         }
 
         internal void RefreshLabels() => SyncHud();
+
+        // Tlačidlá vpravo hore sa rozšíria podľa textu (SK/EN), aby sa text neorezal. HUD sa zmenší tak,
+        // aby sa panel izby vľavo a tlačidlá vpravo zmestili vedľa seba pri každom pomere strán.
+        private void LayoutGameActions()
+        {
+            float next = ButtonWidth(continueLabel, 340, 640);
+            float report = ButtonWidth(reportLabel, 240, 420);
+            PlaceButton(continueLabel, 0, next);
+            PlaceButton(reportLabel, next + 12, report);
+            actionsBox.sizeDelta = new Vector2(next + 12 + report, actionsBox.sizeDelta.y);
+            hudMinWidth = 40 + 550 + 32 + next + 12 + report + 14 + 186 + 40;
+            ResizeHud();
+        }
+
+        private static float ButtonWidth(TextMeshProUGUI label, float min, float max)
+        {
+            bool autoSize = label.enableAutoSizing;
+            label.enableAutoSizing = false;
+            label.fontSize = label.fontSizeMax;
+            float width = label.GetPreferredValues(label.text, 10000, 100).x;
+            label.enableAutoSizing = autoSize;
+            return Mathf.Clamp(Mathf.Ceil(width) + 60, min, max);
+        }
+
+        private static void PlaceButton(TextMeshProUGUI label, float x, float width)
+        {
+            var button = (RectTransform)label.transform.parent;
+            button.anchoredPosition = new Vector2(x, button.anchoredPosition.y);
+            button.sizeDelta = new Vector2(width, button.sizeDelta.y);
+            label.rectTransform.sizeDelta = new Vector2(width - 21, label.rectTransform.sizeDelta.y);
+        }
     }
 }

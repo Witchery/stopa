@@ -467,6 +467,7 @@ namespace Stopa
             toastRoot.sizeDelta = new Vector2(width, height);
             surface.rectTransform.sizeDelta = new Vector2(width, height);
             bannerShownAt = Time.unscaledTime;
+            WakeScreen();
             AnimateBanner();
             toastRoot.SetAsLastSibling();
             toastUntil = Time.unscaledTime + BannerSeconds;

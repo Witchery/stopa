@@ -99,7 +99,7 @@ namespace Stopa
             gameInput = game.gameObject.AddComponent<CanvasGroup>();
             deviceBackdrop = Child(game, "Device backdrop");
             Stretch(deviceBackdrop);
-            Image(deviceBackdrop, new Color(0.04f, 0.025f, 0.07f, 0.32f));
+            Image(deviceBackdrop, new Color(0.04f, 0.025f, 0.07f, 0.32f)).raycastTarget = false;
             deviceBackdrop.gameObject.SetActive(false);
             var margin = Child(game, "Margin");
             deviceMargin = margin;
@@ -229,7 +229,8 @@ namespace Stopa
             UpdatePin();
             AnimateTyping();
             AnimatePhoneMotion();
-            if (!MenuOpen && !DebriefOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
+            UpdateScreenDim();
+            if (!wokeThisFrame && !MenuOpen && !DebriefOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
                 fade.alpha = ReducedMotion ? 1 : Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.14f);
@@ -288,6 +289,8 @@ namespace Stopa
                 ShowPhonePage(page);
             activeFont = null;
             BeginAppMotion(previousPage, page, closeToIcon);
+            if (!quietRefresh) WakeScreen();
+            LayerGlass();
 
             if (toastRoot != null)
                 toastRoot.SetAsLastSibling();
