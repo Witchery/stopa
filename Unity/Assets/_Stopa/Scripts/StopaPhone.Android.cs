@@ -79,6 +79,11 @@ namespace Stopa
         private RectTransform copiedToast;
         private readonly Queue<PhoneBanner> bannerQueue = new Queue<PhoneBanner>();
         private const float ShadePullPixels = 60f;
+        private static readonly Color TypingInk = ColorFrom(0x1F7A6F);
+        private bool quietRefresh;
+        private int pageShows;
+        private string typingState = "";
+        private readonly List<UnityEngine.UI.Image> typingDots = new List<UnityEngine.UI.Image>();
         private bool shadeOpen;
         private readonly bool[] quickTiles = { true, true, true, false };
 
@@ -705,6 +710,65 @@ namespace Stopa
             pageRoot = root;
             AndroidStatusBar(Cream);
             pageRoot = page;
+        }
+
+        // „píše…“ (A5): odvodené z naplánovanej chat_reply, bez nového typu udalosti. Zrušená udalosť
+        // (blokovanie, nahlásenie, cancelTags) z fronty zmizne, takže sa „píše…“ pri nej neukáže.
+        private float TypingSeconds(string textKey) => Mathf.Min(3f, .8f + .03f * T(textKey).Length);
+
+        private bool IsTyping(string channel)
+        {
+            if (run.Completed || !scenarioClockStarted || channel == null) return false;
+            var core = run.Core;
+            var pending = core.PendingEvents;
+            for (int i = 0; i < pending.Count; i++)
+            {
+                var item = pending[i];
+                if (item.Kind != "chat_reply" || item.Channel != channel) continue;
+                if (core.Elapsed >= item.DueTime - TypingSeconds(item.TextKey)) return true;
+            }
+            return false;
+        }
+
+        private void RefreshTyping(bool alreadyShown)
+        {
+            string state = "";
+            foreach (var chat in ChatThreads)
+                if (IsTyping("chat_" + chat.Thread)) state += chat.Thread + ";";
+            if (state == typingState) return;
+            typingState = state;
+            if (alreadyShown || laptopMode || currentPage != Page.Chat || shadeOpen || !deviceMargin.gameObject.activeInHierarchy)
+                return;
+            quietRefresh = true;
+            try { Show(Page.Chat); }
+            finally { quietRefresh = false; }
+        }
+
+        private void TypingBubble(RectTransform container)
+        {
+            typingDots.Clear();
+            var row = Row(container, 104);
+            var bubble = Image(Box(row, "Typing", 0, 0, 190, 104), ColorFrom(0xFCFCF7), SurfaceSprite());
+            bubble.type = UnityEngine.UI.Image.Type.Sliced;
+            for (int i = 0; i < 3; i++)
+                typingDots.Add(Circle(bubble.rectTransform, "Typing dot", 48 + i * 36, 41, 22, ColorFrom(0x8A9997)));
+            AnimateTyping();
+        }
+
+        // Bodky blikajú postupne ako v prototype (1,1 s, posun 0,18 s); pri Obmedziť pohyb stoja.
+        private void AnimateTyping()
+        {
+            for (int i = 0; i < typingDots.Count; i++)
+            {
+                var dot = typingDots[i];
+                if (dot == null) continue;
+                float phase = Mathf.Repeat((Time.unscaledTime - i * .18f) / 1.1f, 1f);
+                float alpha = ReducedMotion ? .6f : phase < .4f ? Mathf.Lerp(.25f, 1f, phase / .4f)
+                    : phase < .8f ? Mathf.Lerp(1f, .25f, (phase - .4f) / .4f) : .25f;
+                var color = dot.color;
+                color.a = alpha;
+                dot.color = color;
+            }
         }
     }
 }

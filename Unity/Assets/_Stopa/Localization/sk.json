@@ -831,5 +831,6 @@
   "live.debrief.pin.title": "A teraz z druhej strany",
   "live.debrief.pin.unlocked": "Tomášov telefón sa dal odomknúť bez hackovania: PIN 1904 prezradili mastné odtlačky na displeji a dátum narodenín na pohľadnici (19. 4.). Pokusov: {0}.",
   "live.debrief.pin.locked": "Tomášov telefón zostal zamknutý. PIN 1904 sa dal zistiť z mastných odtlačkov na displeji proti svetlu lampy a z dátumu narodenín na pohľadnici (19. 4.). Pokusov: {0}.",
-  "live.debrief.pin.protect": "Presne takto môže niekto odomknúť tvoj telefón. Ochráni ťa dlhší PIN alebo heslo, odomknutie tvárou či odtlačkom prsta, utieranie displeja a žiadne dátumy narodenia."
+  "live.debrief.pin.protect": "Presne takto môže niekto odomknúť tvoj telefón. Ochráni ťa dlhší PIN alebo heslo, odomknutie tvárou či odtlačkom prsta, utieranie displeja a žiadne dátumy narodenia.",
+  "live.chat.typing": "píše…"
 }

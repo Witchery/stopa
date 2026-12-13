@@ -632,6 +632,8 @@ namespace Stopa
         internal ActionScenarioDefinition Definition => definition;
         internal IReadOnlyList<RecordedAction> Evidence => evidence;
         internal IReadOnlyList<FiredEvent> FiredEvents => fired;
+        internal IReadOnlyList<ScheduledEvent> PendingEvents => pending;
+        internal float Elapsed => elapsed;
         internal bool Completed => completed;
         internal ActionEvaluation Evaluation => evaluation;
 

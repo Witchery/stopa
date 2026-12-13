@@ -226,6 +226,7 @@ namespace Stopa
             UpdateCall();
             UpdateClocks();
             UpdatePin();
+            AnimateTyping();
             if (!MenuOpen && !DebriefOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
@@ -271,8 +272,9 @@ namespace Stopa
             pageRoot = Child(display, page.ToString());
             Stretch(pageRoot);
             fade = pageRoot.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = ReducedMotion ? 1 : 0;
-            openedAt = Time.unscaledTime;
+            fade.alpha = ReducedMotion || quietRefresh ? 1 : 0;
+            openedAt = quietRefresh ? Time.unscaledTime - 1f : Time.unscaledTime;
+            pageShows++;
             firstButton = null;
             activeFont = laptopMode ? null : phoneFont;
             if (laptopMode)
@@ -503,12 +505,14 @@ namespace Stopa
             if (run.Completed) return;
 
             var delivered = run.Tick(Time.unscaledDeltaTime);
+            int shownBefore = pageShows;
             if (delivered != null && delivered.Count > 0)
             {
                 HandleM08Events(delivered, true);
                 SaveProgress();
                 room.RefreshLabels();
             }
+            RefreshTyping(pageShows != shownBefore);
         }
 
         private void HandleM08Events(List<FiredEvent> events, bool allowRefresh)
@@ -613,8 +617,9 @@ namespace Stopa
                     : thread.Thread == "dominik" && run.Reported ? T("m08.status.reported")
                     : ThreadPreview(thread.Channel);
                 string target = thread.Thread;
-                DrawThreadRow(list, thread.Initial, thread.Tint, thread.Name, preview, MessageTime(thread.Channel),
-                    Unread(thread.Channel), () => OpenChatThread(target));
+                bool typing = IsTyping(thread.Channel);
+                DrawThreadRow(list, thread.Initial, thread.Tint, thread.Name, typing ? T("live.chat.typing") : preview,
+                    MessageTime(thread.Channel), Unread(thread.Channel), () => OpenChatThread(target), typing);
             }
 
             Rule(pageRoot, "Navigation separator", 0, 1606, 992, 2, ChatRule);
@@ -646,7 +651,7 @@ namespace Stopa
         }
 
         private void DrawThreadRow(RectTransform list, string initial, uint tint, string nameKey, string preview, string time,
-            int unread, Action onClick)
+            int unread, Action onClick, bool typing = false)
         {
             bool bold = unread > 0;
             var row = Row(list, 191);
@@ -663,6 +668,7 @@ namespace Stopa
                 bold ? ChatInk : ChatMuted, bold);
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Ellipsis;
+            if (typing) text.color = TypingInk;
             Rule(card.rectTransform, "Divider", 0, 189, 992, 2, ChatRule);
             if (!bold) return;
             var badge = Circle(card.rectTransform, "Unread", 890, 98, 56, BadgeRed);
@@ -751,6 +757,7 @@ namespace Stopa
                 bool outgoing = ev.Kind is "player_reply" or "player_text";
                 Bubble(container, ev.Text ?? ev.TextKey, outgoing, ev.Text != null);
             }
+            if (IsTyping(channel)) TypingBubble(container);
         }
 
         private void ConversationHeader(string contact, string channel, uint tint, string initial, Action back, bool showMenu,
@@ -762,7 +769,9 @@ namespace Stopa
             Label(avatar.rectTransform, "Initial", initial, 0, 0, 109, 109, 51, Color.white, true, TextAlignmentOptions.Center);
             float nameWidth = (showMenu ? 450 : 572) - (call != null ? 120 : 0);
             Label(pageRoot, "Contact", T(contact), 325, 143, nameWidth, 72, 54, Ink, true);
-            Label(pageRoot, "Channel", T(channel), 327, 218, nameWidth, 47, 32, ColorFrom(tint));
+            bool typing = IsTyping("chat_" + activeChatThread);
+            Label(pageRoot, "Channel", T(typing ? "live.chat.typing" : channel), 327, 218, nameWidth, 47, 32,
+                typing ? TypingInk : ColorFrom(tint));
             if (showMenu)
             {
                 IconButton(pageRoot, "Contact menu button", Icon.MoreVert, 812, 147, 120, 110, () =>

@@ -831,5 +831,6 @@
   "live.debrief.pin.title": "Now from the other side",
   "live.debrief.pin.unlocked": "You unlocked Tomáš's phone without any hacking: the PIN 1904 was given away by greasy fingerprints on the screen and the birthday date on the postcard (19 April). Attempts: {0}.",
   "live.debrief.pin.locked": "You did not unlock Tomáš's phone. The PIN 1904 could be worked out from greasy fingerprints on the screen in the lamp light and from the birthday date on the postcard (19 April). Attempts: {0}.",
-  "live.debrief.pin.protect": "This is exactly how someone could unlock your phone. A longer PIN or a password, face or fingerprint unlock, wiping the screen and no birthday dates will protect you."
+  "live.debrief.pin.protect": "This is exactly how someone could unlock your phone. A longer PIN or a password, face or fingerprint unlock, wiping the screen and no birthday dates will protect you.",
+  "live.chat.typing": "typing…"
 }
