@@ -295,7 +295,8 @@ namespace Stopa
         {
             bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges or Page.Dossier or Page.Call;
             bool android = page is Page.Home or Page.Lock;
-            Fill(pageRoot, "Paper", casebook || android ? Night : Paper);
+            bool chatList = page == Page.Chat && activeChatThread == null;
+            Fill(pageRoot, "Paper", casebook || android ? Night : chatList ? Color.white : Paper);
             if (android)
             {
                 if (landscape != null)
@@ -304,7 +305,7 @@ namespace Stopa
                     Picture(pageRoot, "Wallpaper", wallpaper, 0, 0, 992, 1800);
                 Wash(pageRoot, "Wallpaper shade", new Color(.02f, .06f, .08f, .67f), new Color(.03f, .08f, .11f, .16f));
             }
-            else if (!casebook)
+            else if (!casebook && !chatList)
                 Wash(pageRoot, "App paper", new Color(.98f, .98f, .91f, .35f), new Color(.36f, .64f, .62f, .19f));
 
             AndroidStatusBar(android || casebook ? Cream : Ink);
@@ -540,16 +541,6 @@ namespace Stopa
             toastUntil = 0f;
         }
 
-        private string LatestChannelMessage(string channel, string fallbackKey)
-        {
-            string latest = fallbackKey;
-            var events = run.Core.FiredEvents;
-            for (int i = 0; i < events.Count; i++)
-                if (events[i].Channel == channel)
-                    latest = events[i].TextKey;
-            return latest;
-        }
-
         private void ShowChat()
         {
             if (activeChatThread == null)
@@ -567,40 +558,85 @@ namespace Stopa
 
         private void ShowChatInbox()
         {
-            MarkRead("system");
-            Header("app.chat.name", "m08.inbox.subtitle", () => Show(Page.Home), chatIcon, Accent);
-            var list = Scroll(pageRoot, 60, 355, 872, 1130);
+            IconButton(pageRoot, "Back", Icon.Back, 20, 125, 100, 97, () => Show(Page.Home), Ink);
+            var me = Circle(pageRoot, "My avatar", 128, 125, 97, ColorFrom(0xDCE6E4));
+            Label(me.rectTransform, "Initial", "T", 0, 0, 97, 97, 40, ColorFrom(0x2E5E5A), false, TextAlignmentOptions.Center);
+            Label(pageRoot, "Heading", T("live.chat.title"), 252, 125, 540, 97, 54, ChatInk, true);
+            var search = Circle(pageRoot, "Search", 834, 117, 112, ColorFrom(0xEDF1F0));
+            AddButton(search, () => { }, false);
+            IconLabel(search.rectTransform, "Icon", Icon.Search, 28, 28, 56, ChatInk);
 
-            string domPreview = run.Blocked ? "m08.status.blocked"
-                : run.Reported ? "m08.status.reported"
-                : LatestChannelMessage("chat_dominik", "m08.n1.msg2");
-            DrawThreadRow(list, "D", 0x255D58, "contact.dominik.chat", domPreview, MessageTime("chat_dominik"), () => OpenChatThread("dominik"));
-
-            string mamaPreview = LatestChannelMessage("chat_mama", "m08.mama.msg1");
-            DrawThreadRow(list, "M", 0x6F5185, "contact.mama.chat", mamaPreview, MessageTime("chat_mama"), () => OpenChatThread("mama"));
-
-            if (run.ConsequenceArrived)
+            var threads = new List<(string Channel, string Thread, string Initial, uint Tint, string Name)>
             {
-                var alertRow = Row(list, 190);
-                var box = FramedSurface(alertRow, "Consequence summary", 0, 0, 860, 178, WarningPaper, Warning);
-                Label(box, "Alert title", T("m08.notice.alert"), 28, 16, 804, 48, 34, Warning, true);
-                Label(box, "Alert text", T("m08.hacked.notif1"), 28, 68, 804, 92, 34, Ink);
+                ("chat_dominik", "dominik", "D", 0x255D58, "contact.dominik.chat"),
+                ("chat_mama", "mama", "M", 0x6F5185, "contact.mama.chat")
+            };
+            threads.RemoveAll(t => !lastArrivals.ContainsKey(t.Channel));
+            threads.Sort((a, b) => lastArrivals[b.Channel].CompareTo(lastArrivals[a.Channel]));
+
+            var list = Scroll(pageRoot, 0, 262, 992, 1330);
+            list.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            foreach (var thread in threads)
+            {
+                string preview = thread.Thread == "dominik" && run.Blocked ? T("m08.status.blocked")
+                    : thread.Thread == "dominik" && run.Reported ? T("m08.status.reported")
+                    : ThreadPreview(thread.Channel);
+                string target = thread.Thread;
+                DrawThreadRow(list, thread.Initial, thread.Tint, thread.Name, preview, MessageTime(thread.Channel),
+                    Unread(thread.Channel), () => OpenChatThread(target));
             }
+
+            Rule(pageRoot, "Navigation separator", 0, 1606, 992, 2, ChatRule);
+            ChatNav(0, Icon.Map, "live.chat.nav.map", false);
+            ChatNav(1, Icon.ChatBubble, "live.chat.nav.chat", true);
+            ChatNav(2, Icon.Camera, "live.chat.nav.camera", false);
+            ChatNav(3, Icon.Stories, "live.chat.nav.stories", false);
         }
 
-        private void DrawThreadRow(RectTransform list, string initial, uint tint, string nameKey, string previewKey, string time, Action onClick)
+        private string ThreadPreview(string channel)
         {
-            var row = Row(list, 206);
-            var card = Panel(row, nameKey, 0, 0, 860, 192, Color.white);
+            var events = run.Core.FiredEvents;
+            for (int i = events.Count - 1; i >= 0; i--)
+            {
+                if (events[i].Channel != channel) continue;
+                return events[i].Kind == "player_reply"
+                    ? string.Format(T("live.chat.you"), T(events[i].TextKey))
+                    : T(events[i].TextKey);
+            }
+            return "";
+        }
+
+        private void ChatNav(int index, char icon, string key, bool selected)
+        {
+            float center = 124 + index * 248;
+            Color color = selected ? ColorFrom(0x1F7A6C) : ChatMuted;
+            IconLabel(pageRoot, key + " icon", icon, center - 31, 1628, 62, color);
+            Label(pageRoot, key, T(key), center - 120, 1692, 240, 48, 31, color, false, TextAlignmentOptions.Center)
+                .textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        private void DrawThreadRow(RectTransform list, string initial, uint tint, string nameKey, string preview, string time,
+            int unread, Action onClick)
+        {
+            bool bold = unread > 0;
+            var row = Row(list, 191);
+            var card = Panel(row, nameKey, 0, 0, 992, 191, Color.white);
+            card.type = UnityEngine.UI.Image.Type.Simple;
+            card.sprite = null;
             AddButton(card, onClick, false);
-            var avatar = Panel(card.rectTransform, "Avatar", 24, 34, 120, 120, ColorFrom(tint));
-            Label(avatar.rectTransform, "Initial", initial, 0, 0, 120, 120, 56, Color.white, true, TextAlignmentOptions.Center);
-            Label(card.rectTransform, "Name", T(nameKey), 168, 22, 500, 62, 46, Ink, true);
-            Label(card.rectTransform, "Time", time, 680, 26, 150, 48, 30, Muted, false, TextAlignmentOptions.MidlineRight);
-            var preview = Label(card.rectTransform, "Preview", T(previewKey), 168, 88, 660, 84, 34, Muted);
-            preview.enableAutoSizing = true;
-            preview.fontSizeMin = 24;
-            preview.fontSizeMax = 34;
+            var avatar = Circle(card.rectTransform, "Avatar", 46, 32, 127, ColorFrom(tint));
+            Label(avatar.rectTransform, "Initial", initial, 0, 0, 127, 127, 50, Color.white, true, TextAlignmentOptions.Center);
+            Label(card.rectTransform, "Name", T(nameKey), 209, 30, 560, 64, 41, ChatInk, bold)
+                .overflowMode = TextOverflowModes.Ellipsis;
+            Label(card.rectTransform, "Time", time, 760, 26, 186, 50, 31, ChatMuted, false, TextAlignmentOptions.MidlineRight);
+            var text = Label(card.rectTransform, "Preview", preview, 209, 96, bold ? 600 : 660, 60, 36,
+                bold ? ChatInk : ChatMuted, bold);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            Rule(card.rectTransform, "Divider", 0, 189, 992, 2, ChatRule);
+            if (!bold) return;
+            var badge = Circle(card.rectTransform, "Unread", 890, 98, 56, BadgeRed);
+            Label(badge.rectTransform, "Count", unread.ToString(), 0, 0, 56, 56, 31, Color.white, true, TextAlignmentOptions.Center);
         }
 
         private void ShowDominikChat()
@@ -736,7 +772,6 @@ namespace Stopa
                 ButtonAt(pageRoot, run.CodeCopied ? "m08.act.copied_code" : "m08.act.copy_code",
                     60, 1380, 872, 140, () => PerformM08("copy_code"), !run.CodeCopied, fontSize: 38);
             }
-            ButtonAt(pageRoot, "mission.open.chat", 60, 1550, 872, 145, OpenChat, run.CodeCopied || run.Completed, fontSize: 38);
         }
 
         private void ShowContacts()

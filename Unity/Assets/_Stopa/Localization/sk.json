@@ -784,5 +784,11 @@
   "live.app.gallery": "Galéria",
   "live.app.camera": "Fotoaparát",
   "live.home.search": "Hľadať",
-  "live.battery": "{0} %"
+  "live.battery": "{0} %",
+  "live.chat.title": "Chat",
+  "live.chat.you": "Ty: {0}",
+  "live.chat.nav.map": "Mapa",
+  "live.chat.nav.chat": "Chat",
+  "live.chat.nav.camera": "Kamera",
+  "live.chat.nav.stories": "Príbehy"
 }

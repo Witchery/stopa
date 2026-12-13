@@ -27,11 +27,18 @@ namespace Stopa
             internal const char Wifi = '';
             internal const char Signal = '';
             internal const char Battery = '';
+            internal const char Back = '\uE5C4';
+            internal const char Map = '\uE55B';
+            internal const char ChatBubble = '\uE0CA';
+            internal const char Stories = '\uE57B';
         }
 
         private const int BatteryPercent = 64;
         private static readonly Color AndroidSurface = ColorFrom(0x1E2A2D);
         private static readonly Color BadgeRed = ColorFrom(0xD93A3A);
+        private static readonly Color ChatInk = ColorFrom(0x1A2321);
+        private static readonly Color ChatMuted = ColorFrom(0x5E6B68);
+        private static readonly Color ChatRule = ColorFrom(0xE6EAE8);
 
         private TMP_FontAsset phoneFont;
         private TMP_FontAsset phoneLightFont;
@@ -143,7 +150,7 @@ namespace Stopa
 
         private void MarkRead(string channel) => readCounts[channel] = IncomingCount(channel);
 
-        private int SnapchatUnread => Unread("chat_dominik") + Unread("chat_mama") + Unread("system");
+        private int SnapchatUnread => Unread("chat_dominik") + Unread("chat_mama");
 
         private string LatestIncomingKey(string channel)
         {

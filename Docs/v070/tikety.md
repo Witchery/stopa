@@ -170,6 +170,9 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - Pohľadnica ukazuje 19. 4.
   - 1904 odomkne telefón, 5 zlých pokusov zamkne klávesnicu na 30 s.
   - Kód lístka, otáčania a lekcie je odstránený.
+  - Po odomknutí sa v telefóne neobjaví lekcia „Kam patrí PIN?“ (R20). PIN sa vysvetlí až v debriefe.
+  - `pin.note` a `pin.prompt` nespomínajú lístok ani otáčanie telefónu.
+  - V izbe nie je tlačidlo „Otočiť“ ani lístok s PIN-om.
   - Dočasná textúra je v PR označená \[Predpoklad\].
   - Zhoda s mockupom `02-pin-odtlacky-C.png`.
 - **Dotknuté súbory:** `Scripts/PhonePin.cs`, `Scripts/StopaPhone.Pin.cs`, `Scripts/StopaRoom.Inspect.cs`, `Scripts/StopaRoom.cs` (lampa), `Scripts/StopaRoom.Models.cs` (pohľadnica), `Scripts/StopaRoom.Clues.cs` (náhľad), `Scripts/StopaPhone.Activities.cs` (debrief), dočasná textúra v `Art/` (odtlačky, pohľadnica), `Localization/*.json`.

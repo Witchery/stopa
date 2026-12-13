@@ -784,5 +784,11 @@
   "live.app.gallery": "Gallery",
   "live.app.camera": "Camera",
   "live.home.search": "Search",
-  "live.battery": "{0}%"
+  "live.battery": "{0}%",
+  "live.chat.title": "Chat",
+  "live.chat.you": "You: {0}",
+  "live.chat.nav.map": "Map",
+  "live.chat.nav.chat": "Chat",
+  "live.chat.nav.camera": "Camera",
+  "live.chat.nav.stories": "Stories"
 }
