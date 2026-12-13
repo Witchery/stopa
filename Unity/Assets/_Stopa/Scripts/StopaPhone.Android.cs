@@ -466,6 +466,8 @@ namespace Stopa
 
             toastRoot.sizeDelta = new Vector2(width, height);
             surface.rectTransform.sizeDelta = new Vector2(width, height);
+            bannerShownAt = Time.unscaledTime;
+            AnimateBanner();
             toastRoot.SetAsLastSibling();
             toastUntil = Time.unscaledTime + BannerSeconds;
             activeFont = previousFont;
@@ -769,6 +771,174 @@ namespace Stopa
                 color.a = alpha;
                 dot.color = color;
             }
+        }
+
+        // Animácie a gestá (A0i, T11). Pri Obmedziť pohyb (ReducedMotion) sa animácie neprehrávajú, gestá ostávajú.
+        private const float AppMotionSeconds = .25f;
+        private const float AppIconScale = .15f;
+        private const float BannerSlideSeconds = .25f;
+        private const float EdgeGesturePixels = 60f;
+        private const float BannerTop = 107f;
+        private float bannerShownAt = -1f;
+        private float appMotionStart = -1f;
+        private RectTransform closingRoot;
+
+        // Stred ikony na ploche, z ktorej sa appka otvára (súradnice plochy 992 × 1800).
+        private static bool AppIcon(Page page, out Vector2 center)
+        {
+            switch (page)
+            {
+                case Page.Contacts:
+                case Page.Call: center = new Vector2(159, 1306); return true;
+                case Page.Messages: center = new Vector2(384, 1306); return true;
+                case Page.Chat: center = new Vector2(609, 1306); return true;
+                default: center = default; return false;
+            }
+        }
+
+        private static Vector2 IconPivot(Vector2 center) => new Vector2(center.x / 992f, 1f - center.y / 1800f);
+
+        private bool AppMotionAllowed => !laptopMode && !ReducedMotion && !quietRefresh;
+
+        // Zatvorenie: stará stránka appky ostane nad plochou a zmenší sa späť do svojej ikony.
+        private bool BeginAppClose(Page previous, Page next)
+        {
+            if (!AppMotionAllowed || pageRoot == null || next != Page.Home || previous == Page.Home
+                || !AppIcon(previous, out var icon)) return false;
+            closingRoot = pageRoot;
+            closingRoot.pivot = IconPivot(icon);
+            if (fade != null) fade.blocksRaycasts = false;
+            return true;
+        }
+
+        private void BeginAppMotion(Page previous, Page next, bool closing)
+        {
+            if (closing)
+            {
+                openedAt = Time.unscaledTime - 1f;
+                fade.alpha = 1;
+                closingRoot.SetAsLastSibling();
+                appMotionStart = Time.unscaledTime;
+                return;
+            }
+            if (!AppMotionAllowed || previous != Page.Home || next == Page.Home || !AppIcon(next, out var icon)) return;
+            pageRoot.pivot = IconPivot(icon);
+            pageRoot.localScale = Vector3.one * AppIconScale;
+            appMotionStart = Time.unscaledTime;
+        }
+
+        private void AnimatePhoneMotion()
+        {
+            AnimateBanner();
+            if (appMotionStart < 0) return;
+            float t = Mathf.Clamp01((Time.unscaledTime - appMotionStart) / AppMotionSeconds);
+            float eased = t * t * (3f - 2f * t);
+            if (closingRoot != null)
+            {
+                closingRoot.localScale = Vector3.one * Mathf.Lerp(1f, AppIconScale, eased);
+                var group = closingRoot.GetComponent<CanvasGroup>();
+                if (group != null) group.alpha = 1f - eased;
+            }
+            else if (pageRoot != null)
+                pageRoot.localScale = Vector3.one * Mathf.Lerp(AppIconScale, 1f, eased);
+            if (t >= 1f) FinishAppMotion();
+        }
+
+        private void FinishAppMotion()
+        {
+            appMotionStart = -1f;
+            if (pageRoot != null) pageRoot.localScale = Vector3.one;
+            if (closingRoot == null) return;
+            closingRoot.gameObject.SetActive(false);
+            Destroy(closingRoot.gameObject);
+            closingRoot = null;
+        }
+
+        private void AnimateBanner()
+        {
+            if (toastRoot == null || bannerShownAt < 0) return;
+            float t = ReducedMotion ? 1f : Mathf.Clamp01((Time.unscaledTime - bannerShownAt) / BannerSlideSeconds);
+            float eased = 1f - (1f - t) * (1f - t);
+            float hidden = toastRoot.sizeDelta.y + 20f;
+            toastRoot.anchoredPosition = new Vector2(toastRoot.anchoredPosition.x, Mathf.Lerp(hidden, -BannerTop, eased));
+            if (t >= 1f) bannerShownAt = -1f;
+        }
+
+        // Gesto späť: potiahnutie od ľavého alebo pravého okraja dovnútra. Gesto domov: potiahnutie zdola nahor.
+        private void DrawNavigationGestures()
+        {
+            if (shadeOpen) return;
+            var clear = new Color(1, 1, 1, 0);
+            if (currentPage is not (Page.Home or Page.Lock or Page.Call))
+            {
+                EdgeGesture(Panel(pageRoot, "Back gesture left", 0, 100, 36, 1640, clear), 1);
+                EdgeGesture(Panel(pageRoot, "Back gesture right", 956, 100, 36, 1640, clear), -1);
+            }
+            if (currentPage is not (Page.Home or Page.Pin or Page.Call))
+            {
+                var bottom = Panel(pageRoot, "Home gesture", 0, 1742, 992, 58, clear);
+                bottom.raycastTarget = true;
+                var trigger = bottom.gameObject.AddComponent<EventTrigger>();
+                float rise = 0;
+                AddTrigger(trigger, EventTriggerType.BeginDrag, _ => rise = 0);
+                AddTrigger(trigger, EventTriggerType.Drag, data => rise += ((PointerEventData)data).delta.y);
+                AddTrigger(trigger, EventTriggerType.EndDrag, _ =>
+                {
+                    if (rise > EdgeGesturePixels) GoHome();
+                });
+            }
+        }
+
+        private void EdgeGesture(UnityEngine.UI.Image strip, int inward)
+        {
+            strip.raycastTarget = true;
+            var trigger = strip.gameObject.AddComponent<EventTrigger>();
+            float travel = 0;
+            AddTrigger(trigger, EventTriggerType.BeginDrag, _ => travel = 0);
+            AddTrigger(trigger, EventTriggerType.Drag, data => travel += ((PointerEventData)data).delta.x * inward);
+            AddTrigger(trigger, EventTriggerType.EndDrag, _ =>
+            {
+                if (travel > EdgeGesturePixels) GoBack();
+            });
+        }
+
+        // Späť ako na Androide: chat → zoznam → plocha; zámka PIN → zamknutá obrazovka.
+        private void GoBack()
+        {
+            if (laptopMode) return;
+            switch (currentPage)
+            {
+                case Page.Home:
+                case Page.Lock:
+                case Page.Call:
+                    return;
+                case Page.Pin:
+                    Show(Page.Lock);
+                    return;
+                case Page.Chat when activeChatThread != null:
+                    activeChatThread = null;
+                    dominikMenuOpen = false;
+                    Show(Page.Chat);
+                    return;
+                default:
+                    activeChatThread = null;
+                    Show(Page.Home);
+                    return;
+            }
+        }
+
+        // Domov: z appky na plochu; na zamknutej obrazovke potiahnutie zdola otvorí PIN.
+        private void GoHome()
+        {
+            if (laptopMode || currentPage is Page.Home or Page.Pin or Page.Call) return;
+            if (currentPage == Page.Lock)
+            {
+                pinTarget = Page.Home;
+                pinTargetThread = null;
+                Show(Page.Pin);
+                return;
+            }
+            Show(Page.Home);
         }
     }
 }

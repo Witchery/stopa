@@ -160,6 +160,7 @@ namespace Stopa
 
         internal void CloseDevice()
         {
+            FinishAppMotion();
             int device = laptopMode ? 1 : 0;
             devicePages[device] = currentPage;
             deviceCases[device] = activeCase;
@@ -227,6 +228,7 @@ namespace Stopa
             UpdateClocks();
             UpdatePin();
             AnimateTyping();
+            AnimatePhoneMotion();
             if (!MenuOpen && !DebriefOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
@@ -260,10 +262,13 @@ namespace Stopa
             composer = null;
             if (page != currentPage || laptopMode)
                 shadeOpen = false;
+            Page previousPage = currentPage;
+            FinishAppMotion();
             currentPage = page;
             activityAnimation = null;
             activeScroll = null;
-            if (pageRoot != null)
+            bool closeToIcon = BeginAppClose(previousPage, page);
+            if (pageRoot != null && !closeToIcon)
             {
                 pageRoot.gameObject.SetActive(false);
                 Destroy(pageRoot.gameObject);
@@ -282,6 +287,7 @@ namespace Stopa
             else
                 ShowPhonePage(page);
             activeFont = null;
+            BeginAppMotion(previousPage, page, closeToIcon);
 
             if (toastRoot != null)
                 toastRoot.SetAsLastSibling();
@@ -351,6 +357,7 @@ namespace Stopa
             Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
                 android || casebook || pinPad ? Mist : ColorFrom(0x4F696C));
             DrawShadeHandle();
+            DrawNavigationGestures();
             if (shadeOpen) DrawShade();
         }
 
