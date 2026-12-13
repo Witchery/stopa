@@ -89,7 +89,7 @@ Akceptačné kritériá plochy:
 | # | Správanie | Detail | Priorita |
 | --- | --- | --- | --- |
 | A1 | Skutočný čas | Hodiny v stavovom riadku, na domovskej obrazovke, v notebooku, pri správach a SMS ukazujú miestny čas zariadenia (HH:mm). Čas správy = čas jej príchodu v hre | P1 |
-| A2 | Notifikačný banner | Zhora, ikona appky, odosielateľ, začiatok textu, zmizne po 4 s \[Návrh\]. Ťuknutie otvorí konverzáciu. Objaví sa v ktorejkoľvek appke telefónu aj v notebooku. Viac notifikácií ide za sebou, neprekrývajú sa | P1 |
+| A2 | Notifikačný banner | Zhora, ikona appky, odosielateľ, začiatok textu, zmizne po 4 s \[Návrh\]. Ťuknutie otvorí konverzáciu. Objaví sa v ktorejkoľvek appke telefónu, v notebooku nie (R26). Viac notifikácií ide za sebou, neprekrývajú sa | P1 |
 | A3 | Odznaky neprečítaných | Počet na ikone appky a tučný riadok v zozname konverzácií. Otvorenie konverzácie ich vynuluje | P1 |
 | A4 | Udalosti bežia v čase | Udalosti z JSON (`delaySeconds`) bežia od začiatku scenára aj vtedy, keď je žiak v inej appke alebo v izbe. Zastavia sa iba v pauze alebo menu | P1 |
 | A5 | „píše…“ | Pred každou prichádzajúcou správou v otvorenom chate sa ukáže indikátor. Trvanie 0,8 s + 0,03 s na znak, max. 3 s \[Návrh\]. V zozname konverzácií text „píše…“ namiesto náhľadu | P1 |
@@ -136,7 +136,7 @@ Akceptačné kritériá:
 - [ ] Keď je žiak v appke Kontakty, príde banner o správe od Dominika. Ťuknutie otvorí chat s Dominikom.
 - [ ] Ikona Snapchatu ukazuje počet neprečítaných, po otvorení zmizne.
 - [ ] V otvorenom chate sa pred každou správou zobrazí „píše…“.
-- [ ] Správa naplánovaná o 18 s príde aj vtedy, keď je žiak v izbe alebo v inej appke.
+- [ ] Správa naplánovaná o 45 s (R22) príde aj vtedy, keď je žiak v izbe alebo v inej appke.
 - [ ] Všetko funguje v SK aj EN a vo Windows builde.
 
 ## Špecifikácia B: údaje zo zariadenia (presunuté do v0.8.0)
@@ -209,7 +209,7 @@ Tieto body treba uzavrieť na začiatku dňa 2, inak ich Claude Code pri `/grill
 | --- | --- | --- |
 | D1 | Kto do 19. 12. programuje a ktorých súborov sa programátor nedotýka? | Ty na vetve `feature/v070-zivy-telefon`, programátor medzitým nemení súbory zo sekcie Koordinácia |
 | D2 | Karta misie „Prvá situácia“ na domovskej obrazovke | Rozhodnuté 12. 12.: karta zmizne, prvý podnet je notifikácia a číslo na ikone appky (A0) |
-| D3 | Appky Prípady a Tréning v doku | Podľa pravidla „nič nesmie prezrádzať hru“ by mali zmiznúť. Úplne to znamená presunúť prípady do chatov, čo sa do 14 h nezmestí. Kompromis: presunúť ich z doku na druhú stranu plochy \[Návrh\] |
+| D3 | Appky Prípady a Tréning v doku | Podľa pravidla „nič nesmie prezrádzať hru“ by mali zmiznúť. Úplne to znamená presunúť prípady do chatov, čo sa do 14 h nezmestí. Rozhodnuté 13. 12. (R27): z telefónu sa úplne odstránia, ostávajú na notebooku. Telefón má iba appky z mockupu |
 | D4 | Tlačidlo „Pokračovať na popoludnie“ verzus skutočný čas | Hodiny ostávajú skutočné. Tlačidlo sa presunie mimo telefónu (A0e), ukončí scenár a otvorí debrief |
 | D5 | Hodnoty \[Návrh\]: banner 4 s, „píše…“ max. 3 s, platnosť kódu 5 min | Prijať a doladiť po prvom hraní |
 | D6 | Udalosť B v M08 (falošná SMS s údajmi zariadenia) | Odpadá, B je presunuté do v0.8.0 |
