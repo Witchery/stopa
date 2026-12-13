@@ -44,15 +44,13 @@ namespace Stopa
 
         private void ShowPin()
         {
-            ButtonAt(pageRoot, "ui.home", 61, 139, 186, 85, () => Show(Page.Home), fontSize: 30)
+            ButtonAt(pageRoot, "ui.back", 61, 139, 186, 85, () => Show(Page.Lock), fontSize: 30)
                 .navigation = new Navigation { mode = Navigation.Mode.None };
             if (room.CanInspectPhone)
                 ButtonAt(pageRoot, "pin.flip", 640, 139, 285, 85, room.FlipPhone, fontSize: 33);
             else
                 Label(pageRoot, "PIN fallback", T("pin.fallback"), 260, 139, 670, 85, 32, Ink, true);
-            AppGlyph(pageRoot, "app.chat.name", 416, 220, 160);
-            Label(pageRoot, "Locked chat title", T("app.chat.name"), 60, 409, 872, 96, 70, Ink,
-                true, TextAlignmentOptions.Center);
+            IconLabel(pageRoot, "Lock icon", Icon.Lock, 436, 300, 120, Ink);
             Label(pageRoot, "PIN label", T("pin.title"), 60, 513, 872, 68, 45, Muted, false,
                 TextAlignmentOptions.Center);
 
@@ -138,9 +136,8 @@ namespace Stopa
             }
             pinFeedbackKey = null;
             pinLessonPending = true;
-            PlayerPrefs.SetInt(PinSaveKey, 1);
             SaveProgress();
-            OpenChat();
+            OpenAfterUnlock();
         }
 
         private void DrawPinLesson()
@@ -161,7 +158,7 @@ namespace Stopa
             {
                 pinLessonPending = pinLessonWrong = false;
                 SaveProgress();
-                OpenChat();
+                OpenAfterUnlock();
             }, true);
         }
     }

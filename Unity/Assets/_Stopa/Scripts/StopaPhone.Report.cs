@@ -357,7 +357,7 @@ namespace Stopa
                 string key = i == 0 ? "scan.size" : i == 1 ? "scan.zone" : "scan.touch";
                 int rowY = y + 80 + i * 86;
                 Label(pageRoot, "Measured field", T(key), x + 31, rowY, width / 2 - 30, 70, 32, Color.white);
-                Label(pageRoot, "Measured value", (changed ? "↗ " : "") + value, x + width / 2, rowY,
+                Label(pageRoot, "Measured value", (changed ? "→ " : "") + value, x + width / 2, rowY,
                     width / 2 - 30, 70, 32, ColorFrom(changed ? 0xFFE0A0u : 0xAEE8DDu), true,
                     TMPro.TextAlignmentOptions.MidlineRight);
             }

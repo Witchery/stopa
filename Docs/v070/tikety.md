@@ -69,6 +69,8 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - Ťuknutie na notifikáciu na zámke vedie cez PIN do konverzácie.
   - Nová hra začne zamknutá.
   - Fonty a ikony majú zápis licencie.
+  - Menu chatu s Dominikom má ikonu `more_vert` z Material Symbols, nie znak ⋮ (U+22EE), ktorý v LiberationSans SDF chýba. V Console nie je varovanie o chýbajúcom znaku.
+  - Žiadny text telefónu sa nezobrazí ako □. Kontrola znakov: ⋮ nahradený ikonou, ↗ v Tvojej STOPE nahradený → (je v LiberationSans, Roboto ho preberá cez fallback), ⌫ a bodky „píše…“ sa overia v T09 a T10.
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`Page`, `ShowPhonePage`, `OpenChat`), `Scripts/StopaPhone.Layout.cs` (`BuildPhoneStatus`, `AppTile`), `Scripts/StopaPhone.Pin.cs`, `Scripts/StopaPhone.Theme.cs`, `Scripts/StopaPhone.Menu.cs` (Nová hra), nové fonty a ikony v `Art/` (Roboto, Material Symbols), `Grafika-zdroje/LICENSES.md`, `Localization/*.json`.
 - **Odhad:** 3,5 h.
 
@@ -84,6 +86,7 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - Zhoda s mockupom `05-zoznam-konverzacii-A0d-A5.png`.
   - Každá nová správa zvýši číslo, otvorenie ho vynuluje.
   - Dá sa otvoriť Dominik aj Mama ako prvá.
+  - V Správach nie je tlačidlo `mission.open.chat` (princíp 6).
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`ShowChat`, `ShowMessages`), `Scripts/StopaPhone.Layout.cs`, `Scripts/M08Run.cs`, `Localization/*.json`.
 - **Odhad:** 2 h.
 

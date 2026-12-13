@@ -24,7 +24,7 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, PinLesson, Dossier }
+        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, PinLesson, Dossier, Lock }
         private readonly Page[] devicePages = new Page[2];
         private readonly string[] deviceCases = new string[2];
         private readonly Page[] deviceDossierSources = { Page.Report, Page.Report };
@@ -81,8 +81,9 @@ namespace Stopa
             if (story == null) throw new InvalidOperationException("Missing scenario resource: StopaScenarios/m08");
             m08Scenario = ActionScenarioDefinition.Parse(story.text);
             run = new M08Run(m08Scenario);
-            pin = new PhonePin(PlayerPrefs.GetInt(PinSaveKey) != 0);
+            pin = new PhonePin(false);
             LoadProgress();
+            LoadPhoneFonts();
             comicAtlas = Resources.Load<Texture2D>(ComicAtlasResource);
 
             speaker = gameObject.AddComponent<AudioSource>();
@@ -231,6 +232,7 @@ namespace Stopa
         private void OnDestroy()
         {
             ReleaseTheme();
+            ReleasePhoneFonts();
             EndPasswordCutscene();
             if (cutsceneSound != null) Destroy(cutsceneSound);
             if (tap != null) Destroy(tap);
@@ -243,6 +245,8 @@ namespace Stopa
             EndPasswordCutscene();
             if (currentPage == Page.Password && page != Page.Password) ResetPasswordChallenge();
             else ClearPasswordView();
+            if (!laptopMode && !pin.Unlocked && page is not (Page.Lock or Page.Pin))
+                page = Page.Lock;
             if (page != Page.Pin)
             {
                 pinDigits = "";
@@ -265,10 +269,12 @@ namespace Stopa
             fade.alpha = ReducedMotion ? 1 : 0;
             openedAt = Time.unscaledTime;
             firstButton = null;
+            activeFont = laptopMode ? null : phoneFont;
             if (laptopMode)
                 ShowLaptop(page);
             else
                 ShowPhonePage(page);
+            activeFont = null;
 
             if (toastRoot != null)
                 toastRoot.SetAsLastSibling();
@@ -288,8 +294,9 @@ namespace Stopa
         private void ShowPhonePage(Page page)
         {
             bool casebook = page is Page.Cases or Page.Case or Page.Report or Page.BrowserScan or Page.ServerDemo or Page.RoomTasks or Page.Badges or Page.Dossier or Page.Call;
-            Fill(pageRoot, "Paper", casebook || page == Page.Home ? Night : Paper);
-            if (page == Page.Home)
+            bool android = page is Page.Home or Page.Lock;
+            Fill(pageRoot, "Paper", casebook || android ? Night : Paper);
+            if (android)
             {
                 if (landscape != null)
                     CoverArt(pageRoot, 0.72f);
@@ -300,11 +307,12 @@ namespace Stopa
             else if (!casebook)
                 Wash(pageRoot, "App paper", new Color(.98f, .98f, .91f, .35f), new Color(.36f, .64f, .62f, .19f));
 
-            BuildPhoneStatus(page == Page.Home, casebook);
+            AndroidStatusBar(android || casebook ? Cream : Ink);
 
             switch (page)
             {
-                case Page.Home: ShowHome(); break;
+                case Page.Home: ShowAndroidHome(); break;
+                case Page.Lock: ShowLock(); break;
                 case Page.Chat: ShowChat(); break;
                 case Page.Messages: ShowMessages(); break;
                 case Page.Contacts: ShowContacts(); break;
@@ -329,14 +337,14 @@ namespace Stopa
             }
 
             Panel(pageRoot, "Home indicator", 393, 1765, 206, 12,
-                page == Page.Home || casebook ? Mist : ColorFrom(0x4F696C));
+                android || casebook ? Mist : ColorFrom(0x4F696C));
         }
 
         private void OpenChat()
         {
             if (!pin.Unlocked)
             {
-                Show(Page.Pin);
+                Show(Page.Lock);
                 return;
             }
             if (pinLessonPending)
@@ -394,6 +402,7 @@ namespace Stopa
             scenarioStart = DateTime.Now;
             firstArrivals.Clear();
             lastArrivals.Clear();
+            readCounts.Clear();
             activeChatThread = null;
             dominikMenuOpen = false;
             ClearToast();
@@ -435,7 +444,7 @@ namespace Stopa
                 ClearToast();
 
             if (MenuOpen || deviceMargin == null || !deviceMargin.gameObject.activeInHierarchy) return;
-            if (!pin.Unlocked || pinLessonPending || run.Completed) return;
+            if (pinLessonPending || run.Completed) return;
             if (laptopMode && laptopWindow != null && !laptopWindow.gameObject.activeInHierarchy && currentPage != Page.Home)
                 return;
 
@@ -464,7 +473,7 @@ namespace Stopa
                 {
                     if (soundEnabled) speaker.PlayOneShot(notification);
                     ShowToast(string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App, ev.TextKey, FinishM08AndShowDebrief);
-                    if (currentPage is Page.Home or Page.Chat) refreshCurrent = true;
+                    if (currentPage is Page.Home or Page.Chat or Page.Lock) refreshCurrent = true;
                 }
                 else if (ev.Kind == "chat_reply")
                 {
@@ -476,6 +485,7 @@ namespace Stopa
                         refreshCurrent = true;
                     else
                     {
+                        if (currentPage is Page.Home or Page.Lock) refreshCurrent = true;
                         string target = ev.Channel == "chat_mama" ? "mama" : "dominik";
                         ShowToast(string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App, ev.TextKey,
                             () => OpenChatThread(target));
@@ -489,7 +499,7 @@ namespace Stopa
         private void ShowToast(string appKey, string textKey, Action onClick)
         {
             ClearToast();
-            if (laptopMode) return;
+            if (laptopMode || !pin.Unlocked) return;
             toastAppKey = appKey;
             toastTextKey = textKey;
             toastAction = onClick;
@@ -530,18 +540,6 @@ namespace Stopa
             toastUntil = 0f;
         }
 
-        private void ShowHome()
-        {
-            LiveClock(Label(pageRoot, "Home clock", Clock(DateTime.Now), 60, 180, 872, 224, 172, Cream, true,
-                TextAlignmentOptions.Center));
-
-            FramedSurface(pageRoot, "Dock", 47, 1448, 898, 271, new Color(.035f, .087f, .105f, .97f), Seam);
-            AppTile("app.chat.short", 55, OpenChat, 140);
-            AppTile("app.sms.name", 203, () => Show(Page.Messages), 140);
-            AppTile("app.contacts.name", 351, () => Show(Page.Contacts), 140);
-            AppTile("ui.settings", 795, () => Show(Page.Settings), 140);
-        }
-
         private string LatestChannelMessage(string channel, string fallbackKey)
         {
             string latest = fallbackKey;
@@ -569,6 +567,7 @@ namespace Stopa
 
         private void ShowChatInbox()
         {
+            MarkRead("system");
             Header("app.chat.name", "m08.inbox.subtitle", () => Show(Page.Home), chatIcon, Accent);
             var list = Scroll(pageRoot, 60, 355, 872, 1130);
 
@@ -613,6 +612,7 @@ namespace Stopa
                 Show(Page.Chat);
             }, showMenu: !run.DominikClosed);
 
+            MarkRead("chat_dominik");
             var conversation = Scroll(pageRoot, 60, 365, 872, 910);
             DrawChannelMessages(conversation, "chat_dominik");
 
@@ -662,6 +662,7 @@ namespace Stopa
                 Show(Page.Chat);
             }, showMenu: false);
 
+            MarkRead("chat_mama");
             var conversation = Scroll(pageRoot, 60, 365, 872, 910);
             DrawChannelMessages(conversation, "chat_mama");
 
@@ -703,11 +704,11 @@ namespace Stopa
             Label(pageRoot, "Channel", T(channel), 327, 218, nameWidth, 47, 32, ColorFrom(tint));
             if (showMenu)
             {
-                ButtonAt(pageRoot, "⋮", 812, 147, 120, 110, () =>
+                IconButton(pageRoot, "Contact menu button", Icon.MoreVert, 812, 147, 120, 110, () =>
                 {
                     dominikMenuOpen = !dominikMenuOpen;
                     Show(Page.Chat);
-                }, literal: true, fontSize: 54);
+                }, Ink);
             }
             Label(pageRoot, "Timestamp", MessageTime(contact == "contact.mama.chat" ? "chat_mama" : "chat_dominik", true), 60, 301, 872, 53, 32, Muted, false, TextAlignmentOptions.Center);
         }
@@ -721,6 +722,7 @@ namespace Stopa
 
         private void ShowMessages()
         {
+            MarkRead("sms");
             Header("app.sms.name", "ui.sms.origin", () => Show(Page.Home), smsIcon, Teal);
             Panel(pageRoot, "SMS notification", 62, 377, 868, 390, Color.white);
             AppGlyph(pageRoot, "app.sms.name", 95, 405, 108);

@@ -108,7 +108,7 @@ namespace Stopa
             TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
         {
             var text = Box(parent, name, x, y, width, height).gameObject.AddComponent<TextMeshProUGUI>();
-            text.font = font;
+            text.font = activeFont != null ? activeFont : font;
             text.fontSize = size;
             text.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             text.color = color;
@@ -144,42 +144,6 @@ namespace Stopa
             heading.textWrappingMode = TextWrappingModes.NoWrap;
             Label(pageRoot, "Channel", T(subtitle), 247, 221, titleWidth, 42, 30, accent, true);
             Rule(pageRoot, "App separator", 68, 327, 856, 2, ColorFrom(0xD0DFDB));
-        }
-
-        private void AppTile(string label, float x, Action action, float tileWidth = 140)
-        {
-            var tile = Panel(pageRoot, label, x, 1476, tileWidth, 200, Color.white);
-            AddButton(tile, action, false);
-            var button = tile.GetComponent<Button>();
-            var colors = button.colors;
-            colors.normalColor = new Color(.2f, .34f, .38f, 0f);
-            colors.highlightedColor = new Color(.27f, .47f, .48f, .65f);
-            colors.selectedColor = new Color(.24f, .41f, .43f, .64f);
-            colors.pressedColor = new Color(.18f, .32f, .33f, .7f);
-            button.colors = colors;
-            float iconSize = Mathf.Min(104, tileWidth - 28);
-            AppGlyph(tile.rectTransform, label, (tileWidth - iconSize) * 0.5f, 14, iconSize);
-            var caption = Label(tile.rectTransform, "AppName", T(label), 2, 134, tileWidth - 4, 54, 25,
-                Cream, true, TextAlignmentOptions.Center);
-            caption.enableAutoSizing = true;
-            caption.fontSizeMin = 18;
-            caption.fontSizeMax = 25;
-            caption.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        private void BuildPhoneStatus(bool home, bool dark)
-        {
-            Color ink = home || dark ? Cream : Ink;
-            if (!home)
-                LiveClock(Label(pageRoot, "Status clock", Clock(DateTime.Now), 70, 28, 215, 64, 36, ink, true));
-            Panel(pageRoot, "Camera island", 379, 31, 234, 57, ScreenInk);
-            Panel(pageRoot, "Lens", 558, 49, 21, 21, ColorFrom(0x324C57));
-            for (int i = 0; i < 4; i++)
-                Panel(pageRoot, "Signal bar", 778 + 16 * i, 68 - 7 * i, 10, 13 + 7 * i, ink);
-            Panel(pageRoot, "Battery body", 861, 48, 59, 31, ink);
-            Panel(pageRoot, "Battery inset", 866, 53, 49, 21, dark || home ? Night : Paper);
-            Panel(pageRoot, "Battery charge", 870, 57, 35, 13, ink);
-            Panel(pageRoot, "Battery terminal", 920, 56, 8, 15, ink);
         }
 
         private void DarkButton(UnityEngine.UI.Image image, Action action)
