@@ -21,6 +21,18 @@ Hru si môžeš stiahnuť aj priamo z [najnovšieho vydania pre Windows](https:/
 | **Jazyky** | slovenčina, angličtina |
 | **Školské odovzdanie** | [Checklist](Docs/odovzdanie/checklist.md) |
 
+## Ako spustiť v0.7.0
+
+Verzia v0.7.0 (živý telefón) je zatiaľ na vetve `feature/v070-zivy-telefon`, nie v `main`.
+
+- **Hotová hra pre Windows:** stiahni `STOPA-v0.7.0-telefon-rc1-windows.zip` z pre-release [v0.7.0-telefon-rc1](https://github.com/Witchery/stopa/releases/tag/v0.7.0-telefon-rc1), rozbaľ celý ZIP a spusti `STOPA.exe`.
+- **Projekt v Unity:**
+  1. Prepni sa na vetvu `feature/v070-zivy-telefon` (GitHub Desktop: Current branch, alebo `git switch feature/v070-zivy-telefon`).
+  2. Spusti `git lfs pull`, aby sa stiahli písma, textúry a modely (bez toho sú v projekte iba LFS pointre).
+  3. Otvor priečinok `Unity/` v Unity **6000.3.29f1** a scénu `Assets/_Stopa/Scenes/Main.unity`. Stlač Play.
+- **Klikací prototyp:** `Docs/v070/prototyp/prototyp.html`, otvor dvojklikom v prehliadači.
+- **Podklady:** `Docs/v070/` (plán, špecifikácia, tikety, handoff a rozcestník `odovzdanie-timu.md`).
+
 ## Tím
 
 | Rola | Meno | Zodpovedá za |
