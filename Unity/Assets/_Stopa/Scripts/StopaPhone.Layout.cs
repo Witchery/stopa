@@ -43,6 +43,11 @@ namespace Stopa
                 float wideScale = Mathf.Min(laptopFit.rect.width / 1680f, laptopFit.rect.height / 1000f);
                 if (wideScale > 0) laptopSurface.localScale = Vector3.one * wideScale;
             }
+            if (debriefFit != null)
+            {
+                float debriefScale = Mathf.Min(debriefFit.rect.width / 1680f, debriefFit.rect.height / 1000f);
+                if (debriefScale > 0) debriefSurface.localScale = Vector3.one * debriefScale;
+            }
         }
 
         internal static RectTransform Child(RectTransform parent, string objectName)
@@ -175,24 +180,6 @@ namespace Stopa
             Panel(pageRoot, "Battery inset", 866, 53, 49, 21, dark || home ? Night : Paper);
             Panel(pageRoot, "Battery charge", 870, 57, 35, 13, ink);
             Panel(pageRoot, "Battery terminal", 920, 56, 8, 15, ink);
-        }
-
-        private void BuildPhoneNotification()
-        {
-            bool alert = run.ConsequenceArrived;
-            var notice = Panel(pageRoot, "New message", 68, 474, 856, 212, Color.white);
-            DarkButton(notice, alert ? FinishM08AndShowDebrief : OpenChat);
-            AppGlyph(notice.rectTransform, "app.chat.name", 28, 25, 74);
-            Label(notice.rectTransform, "App name", T("app.chat.name"), 122, 25, 486, 66, 34, alert ? Amber : Mint, true);
-            Label(notice.rectTransform, "Badge", T(alert ? "m08.notice.alert" : "m08.notice.two"), 550, 25, 277, 66, 27, Mist,
-                alignment: TextAlignmentOptions.MidlineRight);
-            Rule(notice.rectTransform, "Notification divider", 30, 115, 796, 2, Seam);
-            var preview = Label(notice.rectTransform, "Sender",
-                T(alert ? "m08.hacked.notif1" : "m08.notice.preview"), 31, 121, 718, 76, alert ? 32 : 42, Cream, true);
-            preview.enableAutoSizing = true;
-            preview.fontSizeMin = 24;
-            preview.fontSizeMax = alert ? 32 : 42;
-            Glyph(notice.rectTransform, Mark.Arrow, 774, 143, 40, alert ? Amber : Mint);
         }
 
         private void DarkButton(UnityEngine.UI.Image image, Action action)

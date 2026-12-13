@@ -16,6 +16,64 @@ namespace Stopa
         private Action<float> activityAnimation;
         private float animationTime;
         private float activityDuration;
+        private RectTransform debriefOverlay;
+        private RectTransform debriefFit;
+        private RectTransform debriefSurface;
+        private RectTransform debriefContent;
+
+        internal bool DebriefOpen => debriefOverlay != null && debriefOverlay.gameObject.activeSelf;
+
+        private void ShowDebrief()
+        {
+            ClearToast();
+            if (debriefOverlay == null)
+            {
+                debriefOverlay = Child((RectTransform)gameInput.transform, "Debrief overlay");
+                Stretch(debriefOverlay);
+                Image(debriefOverlay, new Color(.02f, .04f, .06f, .88f)).raycastTarget = true;
+                debriefFit = Child(debriefOverlay, "Debrief fit");
+                Stretch(debriefFit);
+                debriefFit.anchorMin = new Vector2(.02f, .03f);
+                debriefFit.anchorMax = new Vector2(.98f, .97f);
+                var fitter = debriefFit.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fitter.aspectRatio = 1680f / 1000f;
+                debriefSurface = Child(debriefFit, "Debrief surface");
+                debriefSurface.anchorMin = debriefSurface.anchorMax = debriefSurface.pivot = new Vector2(0.5f, 0.5f);
+                debriefSurface.sizeDelta = new Vector2(1680, 1000);
+            }
+            debriefOverlay.SetAsLastSibling();
+            debriefOverlay.gameObject.SetActive(true);
+            if (debriefContent != null) Destroy(debriefContent.gameObject);
+            debriefContent = Box(debriefSurface, "Debrief", 0, 0, 1680, 1000);
+            Fill(debriefContent, "Debrief paper", Paper);
+
+            var (savedRoot, savedLaptop, savedFirst, savedScroll) = (pageRoot, laptopMode, firstButton, activeScroll);
+            pageRoot = debriefContent;
+            laptopMode = true;
+            DrawOutcome();
+            ButtonAt(pageRoot, "live.debrief.close", ToolsX, 630, ToolsWidth, 110, CloseDebrief, fontSize: 34);
+            var focus = firstButton;
+            var scroll = activeScroll;
+            (pageRoot, laptopMode, firstButton, activeScroll) = (savedRoot, savedLaptop, savedFirst, savedScroll);
+
+            if (scroll != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                scroll.verticalNormalizedPosition = 1;
+            }
+            ResizePhone();
+            if (!MenuOpen && UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(focus != null ? focus.gameObject : null);
+        }
+
+        private void CloseDebrief()
+        {
+            if (!DebriefOpen) return;
+            debriefOverlay.gameObject.SetActive(false);
+            room.RefreshLabels();
+            if (deviceMargin.gameObject.activeSelf) Show(currentPage);
+        }
 
         private void DrawOutcome()
         {
@@ -54,9 +112,13 @@ namespace Stopa
                 : storySafetyDeck == null ? "ui.result.card" : "story.continueCards";
             if (laptopMode)
             {
-                firstButton = ButtonAt(pageRoot, nextLabel, ToolsX, 224, ToolsWidth, 118, () => OpenSafetyCards(false), true, fontSize: 34);
+                firstButton = ButtonAt(pageRoot, nextLabel, ToolsX, 224, ToolsWidth, 118, () =>
+                {
+                    storySafetyDeck ??= new SafetyDeck(false);
+                    OpenOnLaptop(storyCardsCompleted ? Page.Lab : Page.Card);
+                }, true, fontSize: 34);
                 ButtonAt(pageRoot, "debrief.retry", ToolsX, 366, ToolsWidth, 110, RestartM08, fontSize: 34);
-                ButtonAt(pageRoot, "report.title", ToolsX, 498, ToolsWidth, 110, () => OpenReport(Page.Result), fontSize: 34);
+                ButtonAt(pageRoot, "report.title", ToolsX, 498, ToolsWidth, 110, () => OpenOnLaptop(Page.Report), fontSize: 34);
             }
             else
             {
@@ -168,9 +230,9 @@ namespace Stopa
         private void DrawSafetyCards(bool training)
         {
             var deck = CurrentSafetyDeck;
-            Action back = () => Show(training ? Page.Lab : Page.Result);
+            Action back = () => Show(Page.Lab);
             if (laptopMode)
-                LaptopHeader("lab.guide.title", training ? "lab.subtitle" : "app.chat.name");
+                LaptopHeader("lab.guide.title", training ? "lab.subtitle" : "m08.title");
             else
                 Header("lab.guide.title", training ? "lab.nav" : "app.chat.name", back, protectedBadge, Accent);
             string topic = "lesson." + deck.Topic;
@@ -213,7 +275,7 @@ namespace Stopa
                 ActivityAction("lab.retry", first, RetryCard, true);
             }
 
-            if (laptopMode && training && !deck.Finished)
+            if (laptopMode && !deck.Finished)
                 LaptopAction("lab.back", 683, back);
         }
 

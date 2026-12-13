@@ -337,6 +337,19 @@ namespace Stopa
             }
         }
 
+        internal void FocusLaptop()
+        {
+            if (mode == Mode.Device)
+            {
+                callPreviewReady = false;
+                ClosePhoneInspection();
+                phone.CloseDevice();
+                mode = Mode.Room;
+            }
+            if (mode == Mode.Sleeping) mode = Mode.Room;
+            Act(Target.Laptop);
+        }
+
         private void ReturnToRoom()
         {
             if (mode != Mode.Device) return;

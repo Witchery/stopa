@@ -140,16 +140,16 @@ namespace Stopa
             activeCase = deviceCases[device];
             dossierReturn = deviceDossierSources[device];
             reportReturn = deviceReportSources[device];
-            if (previous is Page.Chat or Page.Pin or Page.Result or Page.PinLesson)
+            if (!laptop && previous is Page.Chat or Page.Pin or Page.Result or Page.PinLesson)
                 OpenChat();
-            else if (previous == Page.Call)
+            else if (!laptop && previous == Page.Call)
                 Show(Page.Contacts);
             else
                 Show(previous switch
                 {
                     Page.Password or Page.Guide => Page.Lab,
                     Page.Card when storyCardsCompleted => Page.Lab,
-                    Page.Card when storySafetyDeck == null => Page.Result,
+                    Page.Card when storySafetyDeck == null => Page.Lab,
                     Page.Case when activeCase == null || !HasCaseRun(activeCase) => Page.Cases,
                     Page.Dossier when dossierReturn == Page.Case && activeCase == null => Page.Report,
                     _ => previous
@@ -222,7 +222,7 @@ namespace Stopa
             UpdatePasswordCutscene();
             UpdateM08Events();
             UpdateClocks();
-            if (!MenuOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
+            if (!MenuOpen && !DebriefOpen && !laptopMode && currentPage == Page.Pin && fittedSurface.gameObject.activeInHierarchy)
                 ReadPinKeyboard();
             if (fade != null)
                 fade.alpha = ReducedMotion ? 1 : Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.14f);
@@ -344,10 +344,7 @@ namespace Stopa
                 Show(Page.PinLesson);
                 return;
             }
-            if (run.Completed)
-                Show(Page.Result);
-            else
-                Show(Page.Chat);
+            Show(Page.Chat);
         }
 
         private void OpenChatThread(string thread)
@@ -378,19 +375,17 @@ namespace Stopa
 
         private void FinishM08AndShowDebrief()
         {
-            if (!pin.Unlocked)
+            if (!run.Completed)
             {
-                OpenChat();
-                return;
+                var evaluation = run.Finish(out _);
+                ClearToast();
+                RecordScore(evaluation.Indicator, evaluation.Score, evaluation.EvidenceKey);
+                if (run.CodeSent) leaks.Add("code");
+                room.RefreshLabels();
+                SaveProgress();
+                if (soundEnabled) speaker.PlayOneShot(notification);
             }
-            var evaluation = run.Finish(out _);
-            ClearToast();
-            RecordScore(evaluation.Indicator, evaluation.Score, evaluation.EvidenceKey);
-            if (run.CodeSent) leaks.Add("code");
-            room.RefreshLabels();
-            SaveProgress();
-            if (soundEnabled) speaker.PlayOneShot(notification);
-            Show(Page.Result);
+            ShowDebrief();
         }
 
         private void RestartM08()
@@ -403,7 +398,35 @@ namespace Stopa
             dominikMenuOpen = false;
             ClearToast();
             SaveProgress();
-            Show(Page.Chat);
+            CloseDebrief();
+        }
+
+        internal string ContinueKey => run.Completed || run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning";
+
+        internal void ContinueFromRoom()
+        {
+            PlayRoomSound();
+            FinishM08AndShowDebrief();
+        }
+
+        internal void OpenReportFromRoom()
+        {
+            PlayRoomSound();
+            OpenOnLaptop(Page.Report);
+        }
+
+        private void OpenOnLaptop(Page page)
+        {
+            CloseDebrief();
+            if (laptopMode && deviceMargin.gameObject.activeSelf)
+            {
+                if (page == Page.Report) OpenReport(Page.Home);
+                else Show(page);
+                return;
+            }
+            devicePages[1] = page;
+            deviceReportSources[1] = Page.Home;
+            room.FocusLaptop();
         }
 
         private void UpdateM08Events()
@@ -421,6 +444,7 @@ namespace Stopa
             {
                 HandleM08Events(delivered, true);
                 SaveProgress();
+                room.RefreshLabels();
             }
         }
 
@@ -465,6 +489,7 @@ namespace Stopa
         private void ShowToast(string appKey, string textKey, Action onClick)
         {
             ClearToast();
+            if (laptopMode) return;
             toastAppKey = appKey;
             toastTextKey = textKey;
             toastAction = onClick;
@@ -509,52 +534,12 @@ namespace Stopa
         {
             LiveClock(Label(pageRoot, "Home clock", Clock(DateTime.Now), 60, 180, 872, 224, 172, Cream, true,
                 TextAlignmentOptions.Center));
-            if (!run.Completed)
-                BuildPhoneNotification();
-            DrawMissionCard(60, 746, 872);
-            if (!run.Completed && pin.Unlocked && !pinLessonPending)
-            {
-                ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
-                    60, 1134, 872, 108, FinishM08AndShowDebrief, run.ConsequenceArrived, fontSize: 36);
-                ButtonAt(pageRoot, "report.title", 60, 1266, 872, 112, () => OpenReport(Page.Home), !run.ConsequenceArrived, fontSize: 38);
-            }
-            else
-            {
-                ButtonAt(pageRoot, "report.title", 60, 1260, 872, 127, () => OpenReport(Page.Home), true);
-            }
 
             FramedSurface(pageRoot, "Dock", 47, 1448, 898, 271, new Color(.035f, .087f, .105f, .97f), Seam);
             AppTile("app.chat.short", 55, OpenChat, 140);
             AppTile("app.sms.name", 203, () => Show(Page.Messages), 140);
             AppTile("app.contacts.name", 351, () => Show(Page.Contacts), 140);
-            AppTile("cases.title", 499, () => Show(Page.Cases), 140);
-            AppTile("lab.nav", 647, () => Show(Page.Lab), 140);
             AppTile("ui.settings", 795, () => Show(Page.Settings), 140);
-        }
-
-        private void DrawMissionCard(int x, int y, int width)
-        {
-            var card = FramedSurface(pageRoot, "Mission", x, y, width, laptopMode ? 245 : 349, Night, Seam);
-            Glyph(card, FirstMissionPending ? Mark.Chat : Mark.Search, 30, 30, 47, Amber);
-            Label(card, "Mission heading", T(FirstMissionPending ? "ui.home.mission" : "ui.home.next"),
-                103, 23, width - 122, 64, 34, Amber, true);
-            bool trainingNext = storyCardsCompleted && !IsComplete(TrainingTask.Links);
-            string key = FirstMissionPending ? "ui.home.prompt"
-                : !storyCardsCompleted ? "story.homeCards" : trainingNext ? "story.homeTraining"
-                : solvedCases.Count < CaseIds.Length ? "ui.home.next.cases" : "ui.home.next.report";
-            Label(card, "Mission text", T(key), 33, 99, width - 66, laptopMode ? 86 : 149,
-                laptopMode ? 38 : 48, Cream, true);
-            string next = FirstMissionPending ? "mission.open.chat" : !storyCardsCompleted ? "story.reviewResult"
-                : trainingNext ? "story.toTraining"
-                : solvedCases.Count < CaseIds.Length ? "mission.open.cases" : "mission.open.report";
-            ButtonAt(card, next,
-                31, laptopMode ? 184 : 255, width - 62, laptopMode ? 53 : 79, () =>
-                {
-                    if (FirstMissionPending || !storyCardsCompleted) OpenChat();
-                    else if (trainingNext) Show(Page.Lab);
-                    else if (solvedCases.Count < CaseIds.Length) Show(Page.Cases);
-                    else OpenReport(Page.Home);
-                }, true, fontSize: laptopMode ? 27 : 36);
         }
 
         private string LatestChannelMessage(string channel, string fallbackKey)
@@ -602,9 +587,6 @@ namespace Stopa
                 Label(box, "Alert title", T("m08.notice.alert"), 28, 16, 804, 48, 34, Warning, true);
                 Label(box, "Alert text", T("m08.hacked.notif1"), 28, 68, 804, 92, 34, Ink);
             }
-
-            ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
-                60, 1545, 872, 145, FinishM08AndShowDebrief, true, fontSize: 40);
         }
 
         private void DrawThreadRow(RectTransform list, string initial, uint tint, string nameKey, string previewKey, string time, Action onClick)
@@ -639,7 +621,6 @@ namespace Stopa
                 var status = Panel(pageRoot, "Closed status", 60, 1300, 872, 118, ColorFrom(0xDCE9E4));
                 Label(status.rectTransform, "Status text", T(run.Blocked ? "m08.status.blocked" : "m08.status.reported"),
                     30, 14, 812, 90, 36, Ink, true, TextAlignmentOptions.Center);
-                ButtonAt(pageRoot, "m08.act.end_morning", 60, 1456, 872, 136, FinishM08AndShowDebrief, true, fontSize: 38);
             }
             else if (run.CodeSent)
             {
@@ -647,10 +628,8 @@ namespace Stopa
                 var status = Panel(pageRoot, "Sent status", 60, 1300, 872, 118, run.ConsequenceArrived ? WarningPaper : ColorFrom(0xDCE9E4));
                 Label(status.rectTransform, "Status text", T(statusKey), 30, 14, 812, 90, 34,
                     run.ConsequenceArrived ? Warning : Ink, true, TextAlignmentOptions.Center);
-                ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
-                    60, 1456, 872, 136, FinishM08AndShowDebrief, true, fontSize: 38);
             }
-            else
+            else if (!run.Completed)
             {
                 ReplyTray("chat.reply", 1295);
                 ButtonAt(pageRoot, run.CodeCopied ? "m08.act.paste_code" : "m08.act.send_code",
@@ -664,12 +643,6 @@ namespace Stopa
                 {
                     ButtonAt(pageRoot, "m08.act.refuse_code", 85, 1512, 822, 102, () => PerformM08("refuse_code"), fontSize: 36);
                 }
-                else
-                {
-                    ButtonAt(pageRoot, "m08.act.end_morning", 85, 1512, 822, 102, FinishM08AndShowDebrief, true, fontSize: 36);
-                }
-                if (!run.Refused)
-                    ButtonAt(pageRoot, "m08.act.end_morning", 85, 1626, 822, 90, FinishM08AndShowDebrief, fontSize: 33);
             }
 
             if (dominikMenuOpen)
@@ -692,7 +665,7 @@ namespace Stopa
             var conversation = Scroll(pageRoot, 60, 365, 872, 910);
             DrawChannelMessages(conversation, "chat_mama");
 
-            if (!run.RepliedMom)
+            if (!run.RepliedMom && !run.Completed)
             {
                 ReplyTray("chat.reply", 1315);
                 ButtonAt(pageRoot, "m08.mama.reply1", 85, 1425, 822, 118, () => PerformM08("reply_mom"), fontSize: 36);
@@ -858,6 +831,7 @@ namespace Stopa
             inEnglish = englishSelected;
             PlayerPrefs.SetInt("Stopa.English", inEnglish ? 1 : 0);
             PlayerPrefs.Save();
+            if (DebriefOpen) ShowDebrief();
         }
     }
 }

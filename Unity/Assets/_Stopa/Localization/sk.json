@@ -464,7 +464,7 @@
   "lesson.password.second": "heslo123",
   "lesson.password.correct": "Dlhá a jedinečná fráza sa háda ťažšie.",
   "lesson.password.wrong": "Bežné slovo a 123 sa hádajú ľahko.",
-  "room.goal": "Na stole ti pípol telefón. Klikni naň a pozri, kto píše.",
+  "room.goal": "Na stole leží Tomášov telefón. Práve pípol.",
   "ui.home.next": "ĎALŠÍ KROK",
   "ui.home.next.cases": "Otvor Prípady. Každá správa môže byť pravá aj podvod.",
   "ui.home.next.report": "Pozri sa do Tvojej STOPY, čo o tebe vie útočník.",
@@ -744,5 +744,6 @@
   "live.day.3": "St",
   "live.day.4": "Št",
   "live.day.5": "Pi",
-  "live.day.6": "So"
+  "live.day.6": "So",
+  "live.debrief.close": "Zavrieť"
 }

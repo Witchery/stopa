@@ -41,25 +41,13 @@ namespace Stopa
             CoverArt(pageRoot, .88f);
             Wash(pageRoot, "Desktop shadow", new Color(.02f, .07f, .09f, .04f), new Color(.02f, .07f, .09f, .72f));
 
-            LaptopShortcut("app.chat.name", 26, Page.Chat);
-            LaptopShortcut("app.sms.name", 150, Page.Messages);
-            LaptopShortcut("app.contacts.name", 274, Page.Contacts);
-            LaptopShortcut("lab.nav", 398, Page.Lab);
-            LaptopShortcut("cases.title", 522, Page.Cases);
-            LaptopShortcut("report.title", 646, Page.Report);
-            LaptopShortcut("ui.settings", 770, Page.Settings);
+            LaptopShortcut("lab.nav", 26, Page.Lab);
+            LaptopShortcut("cases.title", 150, Page.Cases);
+            LaptopShortcut("report.title", 274, Page.Report);
+            LaptopShortcut("ui.settings", 398, Page.Settings);
 
             if (page != Page.Home)
                 BuildLaptopWindow(page);
-            else
-            {
-                DrawMissionCard(490, 210, 845);
-                if (!run.Completed && pin.Unlocked && !pinLessonPending)
-                {
-                    ButtonAt(pageRoot, run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
-                        490, 485, 845, 92, FinishM08AndShowDebrief, run.ConsequenceArrived, fontSize: 32);
-                }
-            }
             BuildTaskbar();
         }
 
@@ -68,7 +56,7 @@ namespace Stopa
             var desktop = pageRoot;
             laptopWindow = Box(desktop, "App window", 147, 53, 1484, 850);
             Panel(laptopWindow, "Window shadow", 10, 16, 1484, 850, new Color(.012f, .025f, .034f, .69f));
-            bool darkWindow = LaptopApp(page) is Page.Cases or Page.Report || page is Page.RoomTasks or Page.Badges or Page.Call;
+            bool darkWindow = LaptopApp(page) is Page.Cases or Page.Report || page is Page.RoomTasks or Page.Badges;
             var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, darkWindow ? Night : Paper);
             surface.raycastTarget = true;
             Panel(laptopWindow, "Title bar", 0, 0, 1484, 67, Night);
@@ -86,19 +74,12 @@ namespace Stopa
             pageRoot.localScale = Vector3.one * 0.82f;
             switch (page)
             {
-                case Page.Chat: LaptopChat(); break;
-                case Page.Messages: LaptopMessages(); break;
-                case Page.Contacts: LaptopContacts(); break;
-                case Page.Call: LaptopCall(); break;
                 case Page.Settings: LaptopSettings(); break;
-                case Page.Result: DrawOutcome(); break;
                 case Page.Card: DrawSafetyCards(false); break;
                 case Page.Lab: ShowLab(); break;
                 case Page.Links: LaptopLinks(); break;
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
-                case Page.Pin: LaptopPin(); break;
-                case Page.PinLesson: DrawPinLesson(); break;
                 case Page.Dossier: DrawDossier(); break;
                 case Page.Cases: DrawCases(); break;
                 case Page.Case: DrawCase(); break;
@@ -125,13 +106,10 @@ namespace Stopa
             var start = DesktopButton(taskbar, "Desktop Start", "", 16, 8, 146, 61, ToggleDesktopLauncher);
             Glyph(start, Mark.Menu, 18, 19, 25, Mint);
             Label(start, "Caption", T("desktop.start"), 54, 2, 78, 57, 26, Cream, true);
-            AddTaskbarApp(taskbar, Page.Chat, 176);
-            AddTaskbarApp(taskbar, Page.Messages, 326);
-            AddTaskbarApp(taskbar, Page.Contacts, 476);
-            AddTaskbarApp(taskbar, Page.Lab, 626);
-            AddTaskbarApp(taskbar, Page.Cases, 776);
-            AddTaskbarApp(taskbar, Page.Report, 926);
-            AddTaskbarApp(taskbar, Page.Settings, 1076);
+            AddTaskbarApp(taskbar, Page.Lab, 176);
+            AddTaskbarApp(taskbar, Page.Cases, 326);
+            AddTaskbarApp(taskbar, Page.Report, 476);
+            AddTaskbarApp(taskbar, Page.Settings, 626);
             Rule(taskbar, "Clock divider", 1488, 20, 2, 38, Seam);
             LiveClock(Label(taskbar, "Clock", Clock(DateTime.Now), 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight));
         }
@@ -162,7 +140,7 @@ namespace Stopa
             Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 62, 34, Cream, true);
             Rule(desktopLauncher, "Launcher divider", 27, 74, 394, 2, Seam);
             int y = 84;
-            foreach (Page app in new[] { Page.Chat, Page.Messages, Page.Contacts, Page.Cases, Page.Lab, Page.Report, Page.Settings })
+            foreach (Page app in new[] { Page.Cases, Page.Lab, Page.Report, Page.Settings })
             {
                 string key = LaptopAppName(app);
                 var launcherApp = DesktopButton(desktopLauncher, key + " launcher", "", 23, y, 402, 58, () => OpenLaptopApp(app));
@@ -196,17 +174,13 @@ namespace Stopa
                 laptopWindow.gameObject.SetActive(true);
                 return;
             }
-            if (app == Page.Chat) OpenChat();
-            else if (app == Page.Report) OpenReport(Page.Home);
+            if (app == Page.Report) OpenReport(Page.Home);
             else Show(app);
         }
 
         private static Page LaptopApp(Page page) => page switch
         {
-            Page.Chat or Page.Result or Page.Card or Page.Pin or Page.PinLesson => Page.Chat,
-            Page.Messages => Page.Messages,
-            Page.Contacts or Page.Call => Page.Contacts,
-            Page.Lab or Page.Links or Page.Password or Page.Guide or Page.RoomTasks or Page.Badges => Page.Lab,
+            Page.Lab or Page.Links or Page.Password or Page.Guide or Page.Card or Page.RoomTasks or Page.Badges => Page.Lab,
             Page.Cases or Page.Case or Page.BrowserScan or Page.ServerDemo => Page.Cases,
             Page.Report or Page.Dossier => Page.Report,
             _ => Page.Settings
@@ -214,9 +188,6 @@ namespace Stopa
 
         private static string LaptopAppName(Page app) => app switch
         {
-            Page.Chat => "app.chat.name",
-            Page.Messages => "app.sms.name",
-            Page.Contacts => "app.contacts.name",
             Page.Lab => "lab.nav",
             Page.Cases => "cases.title",
             Page.Report => "report.title",
@@ -258,142 +229,6 @@ namespace Stopa
         private void LaptopAction(string title, float y, Action action, bool primary = false)
         {
             ButtonAt(pageRoot, title, ToolsX, y, ToolsWidth, 102, action, primary, fontSize: 33);
-        }
-
-        private void LaptopChat()
-        {
-            if (activeChatThread == null)
-            {
-                LaptopHeader("app.chat.name", "m08.inbox.subtitle");
-                var inbox = LaptopContent();
-                string domPreview = run.Blocked ? "m08.status.blocked"
-                    : run.Reported ? "m08.status.reported"
-                    : LatestChannelMessage("chat_dominik", "m08.n1.msg2");
-                DrawThreadRow(inbox, "D", 0x255D58, "contact.dominik.chat", domPreview, MessageTime("chat_dominik"), () => OpenChatThread("dominik"));
-                string mamaPreview = LatestChannelMessage("chat_mama", "m08.mama.msg1");
-                DrawThreadRow(inbox, "M", 0x6F5185, "contact.mama.chat", mamaPreview, MessageTime("chat_mama"), () => OpenChatThread("mama"));
-
-                LaptopAction("contact.dominik.chat", 220, () => OpenChatThread("dominik"));
-                LaptopAction("contact.mama.chat", 342, () => OpenChatThread("mama"));
-                LaptopAction(run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
-                    520, FinishM08AndShowDebrief, true);
-                return;
-            }
-
-            if (activeChatThread == "mama")
-            {
-                LaptopHeader("contact.mama.chat", "app.chat.name");
-                var mamaChat = LaptopContent();
-                DrawChannelMessages(mamaChat, "chat_mama");
-                if (!run.RepliedMom)
-                {
-                    LaptopAction("m08.mama.reply1", 220, () => PerformM08("reply_mom"));
-                    LaptopAction("m08.mama.reply2", 342, () => PerformM08("reply_mom"));
-                }
-                LaptopAction("m08.inbox.back", 520, () => { activeChatThread = null; Show(Page.Chat); }, run.RepliedMom);
-                return;
-            }
-
-            LaptopHeader("contact.dominik.chat", "app.chat.name");
-            var chat = LaptopContent();
-            DrawChannelMessages(chat, "chat_dominik");
-
-            if (run.DominikClosed)
-            {
-                Label(pageRoot, "Status", T(run.Blocked ? "m08.status.blocked" : "m08.status.reported"),
-                    ToolsX, 220, ToolsWidth, 110, 34, Ink, true);
-                LaptopAction("m08.act.end_morning", 360, FinishM08AndShowDebrief, true);
-                LaptopAction("m08.inbox.back", 482, () => { activeChatThread = null; Show(Page.Chat); });
-                return;
-            }
-
-            if (run.CodeSent)
-            {
-                string statusKey = run.ConsequenceArrived ? "m08.status.alerts_arrived" : "m08.status.sent_waiting";
-                Label(pageRoot, "Status", T(statusKey), ToolsX, 220, ToolsWidth, 120, 34,
-                    run.ConsequenceArrived ? Warning : Ink, true);
-                LaptopAction(run.ConsequenceArrived ? "m08.act.see_debrief" : "m08.act.end_morning",
-                    366, FinishM08AndShowDebrief, true);
-                LaptopAction("m08.inbox.back", 488, () => { activeChatThread = null; Show(Page.Chat); });
-                return;
-            }
-
-            int btnY = 216;
-            LaptopAction(run.CodeCopied ? "m08.act.paste_code" : "m08.act.send_code", btnY, () => PerformM08("send_code"));
-            btnY += 116;
-            if (!run.AskedWhy)
-            {
-                LaptopAction("m08.act.ask_why", btnY, () => PerformM08("ask_why"));
-                btnY += 116;
-            }
-            if (!run.Refused)
-            {
-                LaptopAction("m08.act.refuse_code", btnY, () => PerformM08("refuse_code"));
-                btnY += 116;
-            }
-            LaptopAction("m08.act.block", btnY, () => PerformM08("block_contact"));
-            btnY += 116;
-            LaptopAction("m08.act.report", btnY, () => PerformM08("report_contact"));
-            btnY += 116;
-            LaptopAction("m08.act.end_morning", Math.Min(btnY, 796), FinishM08AndShowDebrief, run.Refused);
-        }
-
-        private void LaptopMessages()
-        {
-            LaptopHeader("app.sms.name", "ui.sms.origin");
-            var messages = LaptopContent();
-            Bubble(messages, "m08.sms.code");
-            Paragraph(messages, "ui.sms.hint", 44, Muted);
-            if (!run.Completed)
-            {
-                LaptopAction(run.CodeCopied ? "m08.act.copied_code" : "m08.act.copy_code",
-                    230, () => PerformM08("copy_code"), !run.CodeCopied);
-            }
-            LaptopAction("mission.open.chat", 360, OpenChat, run.CodeCopied || run.Completed);
-        }
-
-        private void LaptopContacts()
-        {
-            LaptopHeader("app.contacts.name", "contacts.subtitle");
-            var list = LaptopContent();
-            DrawContactCard(list, "D", 0x255D58, "contact.dominik.chat", "contacts.role.classmate", "+421 900 111 222", () => StartCall("dominik"));
-            DrawContactCard(list, "M", 0x6F5185, "contact.mama.chat", "contacts.role.family", "+421 900 333 444", () => StartCall("mama"));
-            DrawContactCard(list, "K", 0x1F6C7A, "contact.kika.name", "contacts.role.classmate", "+421 900 555 666", () => StartCall("kika"));
-            Paragraph(list, "contacts.hint", 34, Muted);
-        }
-
-        private void LaptopCall()
-        {
-            string nameKey = activeCallContact == "mama" ? "contact.mama.chat"
-                : activeCallContact == "kika" ? "contact.kika.name" : "contact.dominik.chat";
-            Label(pageRoot, "Call caption", T("contacts.call.active"), MainX, 48, 1294, 38, 28, Mint, true);
-            Label(pageRoot, "Call heading", T(nameKey), MainX, 88, 1294, 106, 67, Cream, true);
-
-            var card = FramedSurface(pageRoot, "Call panel", MainX, 210, 900, 720, Glass, Seam);
-            var dialog = Scroll(card, 14, 20, 872, 680);
-            if (activeCallContact == "dominik")
-            {
-                Bubble(dialog, "m08.call.ask", true);
-                Bubble(dialog, "m08.v.reply1");
-                Bubble(dialog, "m08.v.reply2");
-            }
-            else if (activeCallContact == "mama")
-            {
-                Bubble(dialog, "m08.call.mama.ask", true);
-                Bubble(dialog, "m08.call.mama.reply");
-            }
-            else
-            {
-                Bubble(dialog, "m08.call.kika.ask", true);
-                Bubble(dialog, "m08.call.kika.reply");
-            }
-            LaptopAction("contacts.call.end", 240, () => Show(Page.Contacts), true);
-        }
-
-        private void LaptopPin()
-        {
-            LaptopHeader("app.chat.name", "pin.title");
-            Paragraph(LaptopContent(), "pin.on_phone", 56, Ink, true);
         }
 
         private void LaptopLinks()

@@ -464,7 +464,7 @@
   "lesson.password.second": "password123",
   "lesson.password.correct": "A long, unique phrase is harder to guess.",
   "lesson.password.wrong": "A common word plus 123 is easy to guess.",
-  "room.goal": "Your phone just buzzed on the desk. Click it to see who's texting.",
+  "room.goal": "Tomáš's phone is lying on the desk. It just buzzed.",
   "ui.home.next": "NEXT STEP",
   "ui.home.next.cases": "Open Cases. Every message could be real or a scam.",
   "ui.home.next.report": "Check Your STOPA to see what an attacker knows about you.",
@@ -744,5 +744,6 @@
   "live.day.3": "Wed",
   "live.day.4": "Thu",
   "live.day.5": "Fri",
-  "live.day.6": "Sat"
+  "live.day.6": "Sat",
+  "live.debrief.close": "Close"
 }

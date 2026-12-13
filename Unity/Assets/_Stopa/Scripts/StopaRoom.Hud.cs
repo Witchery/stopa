@@ -8,6 +8,9 @@ namespace Stopa
     public sealed partial class StopaRoom
     {
         private RectTransform hudParent;
+        private GameObject gameActions;
+        private TextMeshProUGUI continueLabel;
+        private TextMeshProUGUI reportLabel;
 
         private void BuildHud(RectTransform parent)
         {
@@ -51,6 +54,13 @@ namespace Stopa
             modeTools.pivot = new Vector2(1, 1);
             modeTools.anchoredPosition = new Vector2(-40, -35);
             menuLabel = RoomButton(modeTools, "menu.open", 0, 0, 186, 61, phone.ToggleMenu, icon: StopaPhone.Mark.Menu);
+            var actions = StopaPhone.Box(hud, "Game actions", 0, 0, 592, 61);
+            actions.anchorMin = actions.anchorMax = new Vector2(1, 1);
+            actions.pivot = new Vector2(1, 1);
+            actions.anchoredPosition = new Vector2(-240, -35);
+            gameActions = actions.gameObject;
+            continueLabel = RoomButton(actions, "m08.act.end_morning", 0, 0, 340, 61, phone.ContinueFromRoom, true);
+            reportLabel = RoomButton(actions, "report.title", 352, 0, 240, 61, phone.OpenReportFromRoom);
             backLabel = RoomButton(hud, "room.return", 40, 35, 284, 61, ReturnToRoom, true);
             returnButton = backLabel.transform.parent.gameObject;
             flipLabel = RoomButton(hud, "room.phone.flip", 40, 107, 284, 56, FlipPhone, icon: StopaPhone.Mark.Rotate);
@@ -107,6 +117,9 @@ namespace Stopa
             title.text = phone.TextForRoom("room.title");
             instructions.text = phone.TextForRoom(phone.FirstMissionPending ? "room.goal" : "room.hint");
             menuLabel.text = phone.TextForRoom("menu.open");
+            gameActions.SetActive(mode != Mode.Sleeping);
+            continueLabel.text = phone.TextForRoom(phone.ContinueKey);
+            reportLabel.text = phone.TextForRoom("report.title");
             backLabel.text = phone.TextForRoom("room.return");
             SyncFlipButton();
             stepBackLabel.text = phone.TextForRoom("room.stepback");

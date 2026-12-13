@@ -72,7 +72,7 @@ namespace Stopa
 
             LabCard(first, width, "lab.links.title", "lab.links.summary", ComicIcon.Search, TrainingTask.Links, () => Show(Page.Links));
             LabCard(first + gap, width, "lab.password.title", "lab.password.summary", ComicIcon.Key, TrainingTask.Password, () => Show(Page.Password));
-            LabCard(first + gap * 2, width, "lab.guide.title", "lab.guide.summary", ComicIcon.Shield, TrainingTask.Cards, () => OpenSafetyCards(true));
+            LabCard(first + gap * 2, width, "lab.guide.title", "lab.guide.summary", ComicIcon.Shield, TrainingTask.Cards, () => OpenSafetyCards(!run.Completed || storyCardsCompleted));
             LabCard(first + gap * 3, width, "room.task.title", "room.task.summary", ComicIcon.Code,
                 TrainingTask.Wardrobe | TrainingTask.Call, () => Show(Page.RoomTasks));
             ButtonAt(pageRoot, "mission.open.cases", laptopMode ? 988 : 60, laptopMode ? 106 : 1495,
