@@ -219,3 +219,11 @@ Uzatvárame deň:
 3. Commitni AI log, tikety.md, testovacie prípady, rozhodnutia a Docs/ai-prompty/2026-12-13-claude-code.md. Ukáž git status a po mojom súhlase pushni.
 4. Handoff do Docs/v070/handoff-2026-12-13.md: čo je hotové, čo ostáva (Windows/WebGL/Android build, testovacie prípady pre Adama, TDD, README, grafika pre Alexa, test s deťmi podľa TC-PIN-04) a známe riziká.
 </pasted_content id="3e1a">
+
+## 23:00 · witchery · relácia 6968bd0f
+
+Push 48d4011 schvaľujem. R34 nechaj spolu. Tým dnešnú prácu končíme.
+
+## 23:02 · witchery · relácia 6968bd0f
+
+Pokračuj podľa Docs/v070/handoff-2026-12-13.md. Najprv commitni Docs/ai-prompty/2026-12-13-claude-code.md.
