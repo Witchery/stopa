@@ -91,7 +91,7 @@ Pravidlá `scoring` v `m08.json` ostanú bez zmeny až na to, že `refuse_code` 
 
 Akcie `ask_why` a `refuse_code` sa zo scenára odstránia.
 
-### 7.4 Rozšírenie schémy `stopa-actions-v1` \[Návrh, spresní sa v tikete T07\]
+### 7.4 Rozšírenie schémy `stopa-actions-v1` (implementované v T07)
 
 Všetky polia sú voliteľné. Scenár bez nich sa správa presne ako doteraz, takže `m09`–`m12`, `s01` a `s02` sa nemenia (R25).
 
@@ -100,11 +100,12 @@ Všetky polia sú voliteľné. Scenár bez nich sa správa presne ako doteraz, t
 | `ageSeconds`, `read` | udalosť v `initialEvents` | správa prišla už pred začiatkom scenára (záporný `delaySeconds` sa dnes oreže na 0) |
 | `tag` | udalosť | značka udalosti, napr. `pressure` |
 | `kind: "message"` | akcia | voľný text žiaka na kanáli akcie |
-| `match.digits`, `onMatch` (`records`, `delayedEvents`) | akcia `message` | rozpoznanie kódu v spojených správach a čo nasleduje |
+| `match.digits`, `onMatch` (`records`, `delayedEvents`) | akcia `message` | rozpoznanie kódu v spojených správach a čo nasleduje. `records` zapíše inú akciu (napr. `send_code`), na ktorú sa odvoláva bodovanie |
 | `onPartial`, `onOther[]` | akcia `message` | reakcie na časť kódu a postupne na 1., 2., … inú správu |
 | `cancelTags` | akcia | pri vykonaní zruší naplánované udalosti s danou značkou |
+| `cancelChannels` | akcia | pri vykonaní zruší naplánované udalosti na danom kanáli (zablokovanie, nahlásenie) |
 | `once` | akcia | reakcia iba na prvý výskyt (mama) |
-| `connectSeconds`, `noAnswerSeconds`, `lineKey` / `lineAfterKey` | akcia `call` | hovor: spojenie a veta, alebo „nedvíha“ |
+| `connectSeconds`, `noAnswerSeconds`, `lineKey` / `lineAfterKey`, `lineAfterAction` | akcia `call` | hovor: spojenie a veta, alebo „nedvíha“. `lineAfterKey` platí, ak už bola vykonaná akcia `lineAfterAction` |
 | `kind: "chat_system"` | udalosť | systémový riadok v chate (hovor cez Snapchat) |
 
 ## 8. Vlastná odpoveď (A11)

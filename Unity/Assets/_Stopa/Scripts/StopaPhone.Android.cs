@@ -46,11 +46,25 @@ namespace Stopa
 
         private TMP_FontAsset phoneFont;
         private TMP_FontAsset phoneLightFont;
+        private TMP_FontAsset phoneBoldFont;
         private TMP_FontAsset iconFont;
         private TMP_FontAsset activeFont;
         private Page pinTarget = Page.Home;
         private string pinTargetThread;
         private readonly Dictionary<string, int> readCounts = new Dictionary<string, int>();
+        private static readonly (string Thread, string Initial, uint Tint, string NameKey)[] ChatThreads =
+        {
+            ("dominik", "D", 0x2E5E5A, "contact.dominik.chat"),
+            ("mama", "M", 0x6B4E7A, "contact.mama.chat"),
+            ("kika", "K", 0x8A5A3C, "contact.kika.name"),
+            ("basket", "B", 0x3A4F6B, "live.chat.basket")
+        };
+
+        private static bool IsIncoming(FiredEvent ev) => ev.Kind is not ("player_reply" or "player_text" or "chat_system");
+
+        private static string ThreadOf(string channel) =>
+            channel != null && channel.StartsWith("chat_", StringComparison.Ordinal) ? channel.Substring(5) : null;
+
         private const float BannerSeconds = 4f;
         private readonly Queue<PhoneBanner> bannerQueue = new Queue<PhoneBanner>();
         private const float ShadePullPixels = 60f;
@@ -61,8 +75,15 @@ namespace Stopa
         {
             phoneFont = DynamicFont("Roboto-Regular");
             phoneLightFont = DynamicFont("Roboto-Light");
+            phoneBoldFont = DynamicFont("Roboto-Bold");
             iconFont = DynamicFont("MaterialSymbolsRounded-Regular");
-            if (phoneFont != null) phoneFont.fallbackFontAssetTable = new List<TMP_FontAsset> { font };
+            if (phoneBoldFont != null) phoneBoldFont.fallbackFontAssetTable = new List<TMP_FontAsset> { font };
+            if (phoneFont != null)
+            {
+                phoneFont.fallbackFontAssetTable = new List<TMP_FontAsset> { font };
+                // Without a bold typeface TMP cannot find the ellipsis for bold text and falls back to Truncate.
+                if (phoneBoldFont != null) phoneFont.fontWeightTable[7].regularTypeface = phoneBoldFont;
+            }
             if (phoneLightFont != null) phoneLightFont.fallbackFontAssetTable = new List<TMP_FontAsset> { phoneFont ?? font };
         }
 
@@ -82,7 +103,7 @@ namespace Stopa
 
         private void ReleasePhoneFonts()
         {
-            foreach (var asset in new[] { phoneFont, phoneLightFont, iconFont })
+            foreach (var asset in new[] { phoneFont, phoneLightFont, phoneBoldFont, iconFont })
             {
                 if (asset == null) continue;
                 if (asset.atlasTextures != null)
@@ -150,7 +171,7 @@ namespace Stopa
             int count = 0;
             var events = run.Core.FiredEvents;
             for (int i = 0; i < events.Count; i++)
-                if (events[i].Channel == channel && events[i].Kind != "player_reply") count++;
+                if (events[i].Channel == channel && IsIncoming(events[i])) count++;
             return count;
         }
 
@@ -159,13 +180,21 @@ namespace Stopa
 
         private void MarkRead(string channel) => readCounts[channel] = IncomingCount(channel);
 
-        private int SnapchatUnread => Unread("chat_dominik") + Unread("chat_mama");
+        private int SnapchatUnread
+        {
+            get
+            {
+                int count = 0;
+                foreach (var chat in ChatThreads) count += Unread("chat_" + chat.Thread);
+                return count;
+            }
+        }
 
         private string LatestIncomingKey(string channel)
         {
             var events = run.Core.FiredEvents;
             for (int i = events.Count - 1; i >= 0; i--)
-                if (events[i].Channel == channel && events[i].Kind != "player_reply") return events[i].TextKey;
+                if (events[i].Channel == channel && IsIncoming(events[i])) return events[i].TextKey;
             return null;
         }
 
@@ -184,13 +213,15 @@ namespace Stopa
 
         private List<LockNotice> LockNotices()
         {
-            var notices = new List<LockNotice>
+            var notices = new List<LockNotice>();
+            foreach (var chat in ChatThreads)
+                notices.Add(new LockNotice { Channel = "chat_" + chat.Thread, AppKey = "app.chat.name", NameKey = chat.NameKey,
+                    Initial = chat.Initial, Tint = chat.Tint });
+            notices.AddRange(new[]
             {
-                new LockNotice { Channel = "chat_dominik", AppKey = "app.chat.name", NameKey = "contact.dominik.chat", Initial = "D", Tint = 0x2E5E5A },
-                new LockNotice { Channel = "chat_mama", AppKey = "app.chat.name", NameKey = "contact.mama.chat", Initial = "M", Tint = 0x6B4E7A },
                 new LockNotice { Channel = "sms", AppKey = "app.sms.name", NameKey = "app.chat.name", Glyph = Icon.Mail, Tint = 0x3A4F6B, Hidden = true },
                 new LockNotice { Channel = "system", AppKey = "app.chat.name", NameKey = "app.chat.name", Initial = "S", Tint = 0x4C5B5D, Hidden = true }
-            };
+            });
             notices.RemoveAll(n =>
             {
                 n.Count = Unread(n.Channel);
@@ -203,7 +234,7 @@ namespace Stopa
 
         private void OpenFromLock(string channel)
         {
-            pinTargetThread = channel == "chat_dominik" ? "dominik" : channel == "chat_mama" ? "mama" : null;
+            pinTargetThread = ThreadOf(channel);
             pinTarget = channel == "sms" ? Page.Messages : Page.Chat;
             Show(Page.Pin);
         }
@@ -322,29 +353,24 @@ namespace Stopa
         }
 
         private bool ViewingChannel(string channel) =>
-            (currentPage == Page.Chat &&
-             ((channel == "chat_dominik" && activeChatThread == "dominik") ||
-              (channel == "chat_mama" && activeChatThread == "mama"))) ||
+            (currentPage == Page.Chat && activeChatThread != null && ThreadOf(channel) == activeChatThread) ||
             (currentPage == Page.Messages && channel == "sms");
 
         private PhoneBanner BannerFor(FiredEvent ev)
         {
             string app = string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App;
             var banner = new PhoneBanner { Channel = ev.Channel, AppKey = app, TextKey = ev.TextKey };
+            var chat = Array.Find(ChatThreads, t => t.Thread == ThreadOf(ev.Channel));
+            if (chat.Thread != null)
+            {
+                banner.SenderKey = chat.NameKey;
+                banner.Initial = chat.Initial;
+                banner.Tint = chat.Tint;
+                banner.Open = () => OpenChatThread(chat.Thread);
+                return banner;
+            }
             switch (ev.Channel)
             {
-                case "chat_dominik":
-                    banner.SenderKey = "contact.dominik.chat";
-                    banner.Initial = "D";
-                    banner.Tint = 0x2E5E5A;
-                    banner.Open = () => OpenChatThread("dominik");
-                    break;
-                case "chat_mama":
-                    banner.SenderKey = "contact.mama.chat";
-                    banner.Initial = "M";
-                    banner.Tint = 0x6B4E7A;
-                    banner.Open = () => OpenChatThread("mama");
-                    break;
                 case "sms":
                     banner.AppKey = "app.sms.name";
                     banner.SenderKey = "app.chat.name";
@@ -364,7 +390,7 @@ namespace Stopa
 
         private void QueueBanner(PhoneBanner banner)
         {
-            if (laptopMode || !pin.Unlocked || shadeOpen) return;
+            if (laptopMode || !pin.Unlocked || shadeOpen || !deviceMargin.gameObject.activeInHierarchy) return;
             bannerQueue.Enqueue(banner);
             if (toastRoot == null) ShowNextBanner();
         }
@@ -439,7 +465,7 @@ namespace Stopa
             shadeOpen = false;
             if (channel == "system") MarkRead("system");
             if (channel == "sms") Show(Page.Messages);
-            else OpenChatThread(channel == "chat_dominik" ? "dominik" : channel == "chat_mama" ? "mama" : null);
+            else OpenChatThread(ThreadOf(channel));
         }
 
         private void SetShade(bool open)
@@ -527,7 +553,7 @@ namespace Stopa
             clear.pixelsPerUnitMultiplier = 26f / 46f;
             AddButton(clear, () =>
             {
-                foreach (var channel in new[] { "chat_dominik", "chat_mama", "sms", "system" }) MarkRead(channel);
+                foreach (var notice in LockNotices()) MarkRead(notice.Channel);
                 SetShade(false);
             }, false);
             Label(clear.rectTransform, "Caption", T("live.shade.clear"), 0, 0, 332, 92, 35, ColorFrom(0xE5ECEB), false,

@@ -14,8 +14,7 @@ namespace Stopa
         public bool Completed => run.Completed;
         public bool CodeCopied => run.HasAction("copy_code");
         public bool CodeSent => run.HasAction("send_code");
-        public bool AskedWhy => run.HasAction("ask_why");
-        public bool Refused => run.HasAction("refuse_code");
+        public bool RepliedDominik => run.HasAction("reply_dominik");
         public bool Blocked => run.HasAction("block_contact");
         public bool Reported => run.HasAction("report_contact");
         public bool CalledDominik => run.HasAction("call_friend");
@@ -47,9 +46,16 @@ namespace Stopa
             immediate = null;
             actionDef = null;
             if (run.Completed) return false;
-            if (actionId == "send_code" && DominikClosed) return false;
-            if ((actionId == "block_contact" || actionId == "report_contact") && DominikClosed) return false;
+            if ((actionId == "block_contact" || actionId == "report_contact" || actionId == "snap_call") && DominikClosed) return false;
             return run.RecordAction(actionId, null, out actionDef, out immediate);
+        }
+
+        internal bool SendMessage(string actionId, string text, out ScenarioActionDef recorded, out List<FiredEvent> immediate)
+        {
+            recorded = null;
+            immediate = null;
+            if (run.Completed || (actionId == "reply_dominik" && DominikClosed)) return false;
+            return run.SubmitMessage(actionId, text, out recorded, out immediate);
         }
 
         internal List<FiredEvent> Tick(float deltaTime)
@@ -65,7 +71,7 @@ namespace Stopa
             {
                 if (CodeSent)
                     flushed = run.FlushPending("notification");
-                if (!CodeSent && !Refused && !Blocked && !Reported && !CalledDominik)
+                if (!CodeSent && !RepliedDominik && !Blocked && !Reported && !CalledDominik)
                     run.RecordAction("ignore", null, out _, out _);
                 run.Complete();
             }

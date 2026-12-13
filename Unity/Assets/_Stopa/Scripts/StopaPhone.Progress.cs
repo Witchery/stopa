@@ -21,7 +21,7 @@ namespace Stopa
             var progress = new JObject
             {
                 ["started"] = started,
-                ["chat"] = run.Snapshot(),
+                ["chat"] = run.Completed ? run.Snapshot() : null,
                 ["mixed"] = caseMixReady,
                 ["rulesSeen"] = rulesSeen,
                 ["pinLesson"] = pinLessonPending,

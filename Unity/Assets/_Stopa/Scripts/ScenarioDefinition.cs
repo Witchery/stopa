@@ -258,10 +258,15 @@ namespace Stopa
                 bool endsScenario = ReadBool(obj["endsScenario"], false);
                 var delayed = ParseDelayedEvents(obj["delayedEvents"], id, actionId);
                 var def = new ScenarioActionDef(actionId, channel, kind, labelKey, replyKey, leak, graded, endsScenario, delayed);
+                ParseActionExtensions(def, obj, id);
                 if (!actionMap.TryAdd(actionId, def))
                     throw new FormatException($"Duplicate action id '{actionId}' in scenario '{id}'.");
                 actions.Add(def);
             }
+
+            foreach (var action in actions)
+                if (action.MatchRecords != null && !actionMap.ContainsKey(action.MatchRecords))
+                    throw new FormatException($"Unknown action '{action.MatchRecords}' in onMatch of '{action.Id}' in scenario '{id}'.");
 
             var initialEvents = ParseDelayedEvents(data["initialEvents"], id, "initialEvents");
 
@@ -302,6 +307,45 @@ namespace Stopa
             return new ActionScenarioDefinition(id, indicator, maxPoints, actions, actionMap, initialEvents, scoring);
         }
 
+        private static void ParseActionExtensions(ScenarioActionDef def, JObject obj, string scenarioId)
+        {
+            def.CancelTags = ReadStrings(obj["cancelTags"]);
+            def.CancelChannels = ReadStrings(obj["cancelChannels"]);
+            def.Once = ReadBool(obj["once"], false);
+            def.ConnectSeconds = ReadFloat(obj["connectSeconds"], 0f);
+            def.NoAnswerSeconds = ReadFloat(obj["noAnswerSeconds"], 0f);
+            def.LineKey = ScenarioDefinition.ReadString(obj["lineKey"]);
+            def.LineAfterKey = ScenarioDefinition.ReadString(obj["lineAfterKey"]);
+            def.LineAfterAction = ScenarioDefinition.ReadString(obj["lineAfterAction"]);
+            def.MatchDigits = ScenarioDefinition.ReadString((obj["match"] as JObject)?["digits"]);
+            if (obj["onMatch"] is JObject onMatch)
+            {
+                def.MatchRecords = ScenarioDefinition.ReadString(onMatch["records"]);
+                def.OnMatch = ParseDelayedEvents(onMatch["delayedEvents"], scenarioId, def.Id + ".onMatch");
+            }
+            if (obj["onPartial"] is JObject onPartial)
+                def.OnPartial = ParseDelayedEvents(onPartial["delayedEvents"], scenarioId, def.Id + ".onPartial");
+            if (obj["onOther"] is JArray onOther)
+            {
+                var replies = new List<IReadOnlyList<DelayedEventDef>>();
+                foreach (var entry in onOther)
+                    replies.Add(ParseDelayedEvents((entry as JObject)?["delayedEvents"], scenarioId, def.Id + ".onOther"));
+                def.OnOther = replies;
+            }
+        }
+
+        private static string[] ReadStrings(JToken token)
+        {
+            if (!(token is JArray array)) return Array.Empty<string>();
+            var values = new List<string>();
+            foreach (var item in array)
+            {
+                string value = ScenarioDefinition.ReadString(item);
+                if (!string.IsNullOrWhiteSpace(value)) values.Add(value);
+            }
+            return values.ToArray();
+        }
+
         private static List<DelayedEventDef> ParseDelayedEvents(JToken token, string scenarioId, string owner)
         {
             var list = new List<DelayedEventDef>();
@@ -322,7 +366,12 @@ namespace Stopa
                 string channel = ScenarioDefinition.ReadString(obj["channel"]) ?? "";
                 string app = ScenarioDefinition.ReadString(obj["app"]) ?? "";
                 bool? legitimate = ReadNullableBool(obj["legitimate"]);
-                list.Add(new DelayedEventDef(delay, kind, channel, app, textKey, legitimate));
+                list.Add(new DelayedEventDef(delay, kind, channel, app, textKey, legitimate)
+                {
+                    AgeSeconds = Math.Max(0f, ReadFloat(obj["ageSeconds"], 0f)),
+                    Read = ReadBool(obj["read"], false),
+                    Tag = ScenarioDefinition.ReadString(obj["tag"])
+                });
             }
             return list;
         }
@@ -368,6 +417,19 @@ namespace Stopa
         internal bool Graded { get; }
         internal bool EndsScenario { get; }
         internal IReadOnlyList<DelayedEventDef> DelayedEvents { get; }
+        internal string[] CancelTags { get; set; } = Array.Empty<string>();
+        internal string[] CancelChannels { get; set; } = Array.Empty<string>();
+        internal bool Once { get; set; }
+        internal string MatchDigits { get; set; }
+        internal string MatchRecords { get; set; }
+        internal IReadOnlyList<DelayedEventDef> OnMatch { get; set; } = Array.Empty<DelayedEventDef>();
+        internal IReadOnlyList<DelayedEventDef> OnPartial { get; set; } = Array.Empty<DelayedEventDef>();
+        internal IReadOnlyList<IReadOnlyList<DelayedEventDef>> OnOther { get; set; } = Array.Empty<IReadOnlyList<DelayedEventDef>>();
+        internal float ConnectSeconds { get; set; }
+        internal float NoAnswerSeconds { get; set; }
+        internal string LineKey { get; set; }
+        internal string LineAfterKey { get; set; }
+        internal string LineAfterAction { get; set; }
 
         internal ScenarioActionDef(string id, string channel, string kind, string labelKey, string replyKey,
             string leak, bool graded, bool endsScenario, List<DelayedEventDef> delayedEvents)
@@ -392,6 +454,9 @@ namespace Stopa
         internal string App { get; }
         internal string TextKey { get; }
         internal bool? Legitimate { get; }
+        internal float AgeSeconds { get; set; }
+        internal bool Read { get; set; }
+        internal string Tag { get; set; }
 
         internal DelayedEventDef(float delaySeconds, string kind, string channel, string app, string textKey, bool? legitimate)
         {
@@ -488,6 +553,7 @@ namespace Stopa
         internal string Channel { get; }
         internal string App { get; }
         internal string TextKey { get; }
+        internal string Tag { get; set; }
 
         internal ScheduledEvent(float dueTime, string kind, string channel, string app, string textKey)
         {
@@ -505,13 +571,20 @@ namespace Stopa
         internal readonly string Channel;
         internal readonly string App;
         internal readonly string TextKey;
+        internal readonly string Text;
+        internal readonly float AgeSeconds;
+        internal readonly bool Read;
 
-        internal FiredEvent(string kind, string channel, string app, string textKey)
+        internal FiredEvent(string kind, string channel, string app, string textKey,
+            string text = null, float ageSeconds = 0f, bool read = false)
         {
             Kind = kind;
             Channel = channel;
             App = app;
             TextKey = textKey;
+            Text = text;
+            AgeSeconds = ageSeconds;
+            Read = read;
         }
     }
 
@@ -547,6 +620,9 @@ namespace Stopa
         private readonly HashSet<string> actionSet = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<ScheduledEvent> pending = new List<ScheduledEvent>();
         private readonly List<FiredEvent> fired = new List<FiredEvent>();
+        private readonly Dictionary<string, string> messageDigits = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> otherMessages = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly HashSet<string> matchedMessages = new HashSet<string>(StringComparer.Ordinal);
         private float elapsed;
         private bool completed;
         private ActionEvaluation evaluation;
@@ -604,12 +680,99 @@ namespace Stopa
                 evidence.Add(new RecordedAction(definition.Id, actionId, evidence.Count + 1, actionDef.Graded));
                 if (!string.IsNullOrEmpty(actionDef.ReplyKey))
                     fired.Add(new FiredEvent("player_reply", actionDef.Channel, "", actionDef.ReplyKey));
+                CancelPending(actionDef);
                 immediateEvents = ScheduleEvents(actionDef.DelayedEvents, legitimate);
             }
             return firstTime;
         }
 
-        private List<FiredEvent> ScheduleEvents(IReadOnlyList<DelayedEventDef> events, bool? legitimate)
+        internal bool SubmitMessage(string actionId, string text, out ScenarioActionDef recorded,
+            out List<FiredEvent> immediateEvents)
+        {
+            immediateEvents = null;
+            recorded = null;
+            if (completed || string.IsNullOrWhiteSpace(text) || !definition.TryGetAction(actionId, out var actionDef) ||
+                actionDef.Kind != "message")
+                return false;
+
+            fired.Add(new FiredEvent("player_text", actionDef.Channel, "", null, text.Trim()));
+            bool firstTime = actionSet.Add(actionId);
+            if (firstTime)
+                evidence.Add(new RecordedAction(definition.Id, actionId, evidence.Count + 1, actionDef.Graded));
+            CancelPending(actionDef);
+            if (firstTime || !actionDef.Once)
+                immediateEvents = Merge(immediateEvents, ScheduleEvents(actionDef.DelayedEvents, null, true));
+
+            if (string.IsNullOrEmpty(actionDef.MatchDigits) || matchedMessages.Contains(actionId))
+                return true;
+
+            string normalized = Normalize(text);
+            messageDigits.TryGetValue(actionId, out string joined);
+            joined = (joined ?? "") + normalized;
+            messageDigits[actionId] = joined;
+            if (joined.Contains(actionDef.MatchDigits))
+            {
+                matchedMessages.Add(actionId);
+                if (actionDef.MatchRecords != null &&
+                    RecordAction(actionDef.MatchRecords, null, out recorded, out var recordedEvents))
+                    immediateEvents = Merge(immediateEvents, recordedEvents);
+                immediateEvents = Merge(immediateEvents, ScheduleEvents(actionDef.OnMatch, null, true));
+                return true;
+            }
+
+            string digits = DigitsOnly(text);
+            if (HasDigitRun(normalized) && digits.Length > 0 && actionDef.MatchDigits.Contains(digits))
+            {
+                immediateEvents = Merge(immediateEvents, ScheduleEvents(actionDef.OnPartial, null, true));
+                return true;
+            }
+
+            otherMessages.TryGetValue(actionId, out int others);
+            otherMessages[actionId] = ++others;
+            if (others <= actionDef.OnOther.Count)
+                immediateEvents = Merge(immediateEvents, ScheduleEvents(actionDef.OnOther[others - 1], null, true));
+            return true;
+        }
+
+        private static string Normalize(string text)
+        {
+            var builder = new System.Text.StringBuilder(text.Length);
+            foreach (char c in text)
+                if (!char.IsWhiteSpace(c) && c != '.' && c != '-' && c != '\u2013') builder.Append(c);
+            return builder.ToString();
+        }
+
+        private static string DigitsOnly(string text)
+        {
+            var builder = new System.Text.StringBuilder(text.Length);
+            foreach (char c in text)
+                if (c >= '0' && c <= '9') builder.Append(c);
+            return builder.ToString();
+        }
+
+        private static bool HasDigitRun(string text)
+        {
+            for (int i = 1; i < text.Length; i++)
+                if (text[i - 1] >= '0' && text[i - 1] <= '9' && text[i] >= '0' && text[i] <= '9') return true;
+            return false;
+        }
+
+        private static List<FiredEvent> Merge(List<FiredEvent> first, List<FiredEvent> second)
+        {
+            if (first == null) return second;
+            if (second != null) first.AddRange(second);
+            return first;
+        }
+
+        private void CancelPending(ScenarioActionDef actionDef)
+        {
+            if (actionDef.CancelTags.Length == 0 && actionDef.CancelChannels.Length == 0) return;
+            pending.RemoveAll(item =>
+                (item.Tag != null && Array.IndexOf(actionDef.CancelTags, item.Tag) >= 0) ||
+                Array.IndexOf(actionDef.CancelChannels, item.Channel) >= 0);
+        }
+
+        private List<FiredEvent> ScheduleEvents(IReadOnlyList<DelayedEventDef> events, bool? legitimate, bool repeat = false)
         {
             List<FiredEvent> immediate = null;
             for (int i = 0; i < events.Count; i++)
@@ -617,18 +780,21 @@ namespace Stopa
                 var item = events[i];
                 if (item.Legitimate.HasValue && legitimate.HasValue && item.Legitimate.Value != legitimate.Value)
                     continue;
-                if (AlreadyScheduledOrFired(item.Kind, item.Channel, item.TextKey))
+                if (!repeat && AlreadyScheduledOrFired(item.Kind, item.Channel, item.TextKey))
                     continue;
                 if (item.DelaySeconds <= 0.001f)
                 {
-                    var ev = new FiredEvent(item.Kind, item.Channel, item.App, item.TextKey);
+                    var ev = new FiredEvent(item.Kind, item.Channel, item.App, item.TextKey, null, item.AgeSeconds, item.Read);
                     fired.Add(ev);
                     if (immediate == null) immediate = new List<FiredEvent>();
                     immediate.Add(ev);
                 }
                 else
                 {
-                    pending.Add(new ScheduledEvent(elapsed + item.DelaySeconds, item.Kind, item.Channel, item.App, item.TextKey));
+                    pending.Add(new ScheduledEvent(elapsed + item.DelaySeconds, item.Kind, item.Channel, item.App, item.TextKey)
+                    {
+                        Tag = item.Tag
+                    });
                 }
             }
             return immediate;
@@ -724,13 +890,17 @@ namespace Stopa
             var firedArray = new JArray();
             for (int i = 0; i < fired.Count; i++)
             {
-                firedArray.Add(new JObject
+                if (fired[i].Text != null) continue;
+                var item = new JObject
                 {
                     ["kind"] = fired[i].Kind,
                     ["channel"] = fired[i].Channel,
                     ["app"] = fired[i].App,
                     ["textKey"] = fired[i].TextKey
-                });
+                };
+                if (fired[i].AgeSeconds > 0f) item["age"] = fired[i].AgeSeconds;
+                if (fired[i].Read) item["read"] = true;
+                firedArray.Add(item);
             }
 
             var pendingArray = new JArray();
@@ -783,10 +953,12 @@ namespace Stopa
                     string kind = ScenarioDefinition.ReadString(obj?["kind"]);
                     string textKey = ScenarioDefinition.ReadString(obj?["textKey"]);
                     if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(textKey)) continue;
+                    float age = obj["age"] != null && (obj["age"].Type == JTokenType.Float || obj["age"].Type == JTokenType.Integer)
+                        ? Math.Max(0f, (float)obj["age"]) : 0f;
                     restoredFired.Add(new FiredEvent(kind,
                         ScenarioDefinition.ReadString(obj["channel"]) ?? "",
                         ScenarioDefinition.ReadString(obj["app"]) ?? "",
-                        textKey));
+                        textKey, null, age, obj["read"]?.Type == JTokenType.Boolean && (bool)obj["read"]));
                 }
             }
 

@@ -154,6 +154,7 @@ Odhad 26,5 h je o 4,5 h vyšší ako kapacita v pláne (22 h). Škrtá sa podľa
   - „482“ samo vyvolá „A zvyšok?“.
   - Debrief ukáže text. V PlayerPrefs a v exporte text nie je.
   - Číslo na ikone Snapchatu počíta aj systémové upozornenia Snapchatu z reťaze následkov (napr. „Nové prihlásenie do tvojho účtu“), ako na Androide a v prototype.
+  - Po reťazi následkov (Kika a systémové upozornenia) sa všetky karty v notifikačnej lište zmestia, alebo sa dá lištou posúvať. Nič nie je orezané.
 - **Dotknuté súbory:** `Scripts/StopaPhone.cs` (`ShowChat`, `PerformM08`), `Scripts/StopaPhone.Layout.cs`, `Scripts/StopaPhone.Activities.cs` (debrief), `Scripts/StopaPhone.Report.cs` (kontrola exportu), `Localization/*.json`.
 - **Odhad:** 3 h.
 

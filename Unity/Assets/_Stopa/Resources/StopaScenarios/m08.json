@@ -7,30 +7,57 @@
     {
       "delaySeconds": 0.0,
       "kind": "chat_reply",
-      "channel": "chat_dominik",
+      "channel": "chat_kika",
       "app": "app.chat.name",
-      "textKey": "m08.n1.msg1"
+      "textKey": "live.m08.kika.msg1",
+      "ageSeconds": 172800,
+      "read": true
     },
     {
       "delaySeconds": 0.0,
       "kind": "chat_reply",
-      "channel": "chat_dominik",
+      "channel": "chat_basket",
       "app": "app.chat.name",
-      "textKey": "m08.n1.msg2"
+      "textKey": "live.m08.basket.msg1",
+      "ageSeconds": 170000,
+      "read": true
     },
     {
       "delaySeconds": 0.0,
       "kind": "chat_reply",
       "channel": "chat_mama",
       "app": "app.chat.name",
-      "textKey": "m08.mama.msg1"
+      "textKey": "m08.mama.msg1",
+      "ageSeconds": 120
     },
     {
-      "delaySeconds": 18.0,
+      "delaySeconds": 4.0,
       "kind": "chat_reply",
       "channel": "chat_dominik",
       "app": "app.chat.name",
-      "textKey": "m08.n2.msg1"
+      "textKey": "m08.n1.msg1"
+    },
+    {
+      "delaySeconds": 5.0,
+      "kind": "chat_reply",
+      "channel": "sms",
+      "app": "app.sms.name",
+      "textKey": "live.m08.sms.code"
+    },
+    {
+      "delaySeconds": 8.0,
+      "kind": "chat_reply",
+      "channel": "chat_dominik",
+      "app": "app.chat.name",
+      "textKey": "m08.n1.msg2"
+    },
+    {
+      "delaySeconds": 45.0,
+      "kind": "chat_reply",
+      "channel": "chat_dominik",
+      "app": "app.chat.name",
+      "textKey": "live.m08.pressure",
+      "tag": "pressure"
     }
   ],
   "actions": [
@@ -42,86 +69,103 @@
       "graded": false
     },
     {
+      "id": "reply_dominik",
+      "channel": "chat_dominik",
+      "kind": "message",
+      "labelKey": "live.m08.act.reply",
+      "cancelTags": ["pressure"],
+      "match": {
+        "digits": "482913"
+      },
+      "onMatch": {
+        "records": "send_code",
+        "delayedEvents": [
+          {
+            "delaySeconds": 2.5,
+            "kind": "chat_reply",
+            "channel": "chat_dominik",
+            "app": "app.chat.name",
+            "textKey": "live.m08.thanks"
+          },
+          {
+            "delaySeconds": 8.0,
+            "kind": "notification",
+            "channel": "system",
+            "app": "app.chat.name",
+            "textKey": "live.m08.hacked.login"
+          },
+          {
+            "delaySeconds": 14.0,
+            "kind": "notification",
+            "channel": "system",
+            "app": "app.chat.name",
+            "textKey": "live.m08.hacked.password"
+          },
+          {
+            "delaySeconds": 22.0,
+            "kind": "chat_reply",
+            "channel": "chat_kika",
+            "app": "app.chat.name",
+            "textKey": "live.m08.kika.money"
+          }
+        ]
+      },
+      "onPartial": {
+        "delayedEvents": [
+          {
+            "delaySeconds": 2.0,
+            "kind": "chat_reply",
+            "channel": "chat_dominik",
+            "app": "app.chat.name",
+            "textKey": "live.m08.rest"
+          }
+        ]
+      },
+      "onOther": [
+        {
+          "delayedEvents": [
+            {
+              "delaySeconds": 2.5,
+              "kind": "chat_reply",
+              "channel": "chat_dominik",
+              "app": "app.chat.name",
+              "textKey": "live.m08.hurry"
+            }
+          ]
+        },
+        {
+          "delayedEvents": [
+            {
+              "delaySeconds": 2.5,
+              "kind": "chat_reply",
+              "channel": "chat_dominik",
+              "app": "app.chat.name",
+              "textKey": "live.m08.giveup"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "send_code",
       "channel": "chat_dominik",
-      "kind": "reply",
+      "kind": "match",
       "labelKey": "m08.act.send_code",
-      "replyKey": "m08.reply.send_code",
-      "leak": "code",
-      "delayedEvents": [
-        {
-          "delaySeconds": 1.0,
-          "kind": "chat_reply",
-          "channel": "chat_dominik",
-          "app": "app.chat.name",
-          "textKey": "m08.dominik.thanks"
-        },
-        {
-          "delaySeconds": 2.8,
-          "kind": "notification",
-          "channel": "system",
-          "app": "app.chat.name",
-          "textKey": "m08.hacked.notif1"
-        },
-        {
-          "delaySeconds": 4.6,
-          "kind": "notification",
-          "channel": "system",
-          "app": "app.chat.name",
-          "textKey": "m08.hacked.notif2"
-        },
-        {
-          "delaySeconds": 6.4,
-          "kind": "notification",
-          "channel": "system",
-          "app": "app.chat.name",
-          "textKey": "m08.hacked.msg"
-        }
-      ]
+      "leak": "code"
     },
     {
-      "id": "ask_why",
+      "id": "snap_call",
       "channel": "chat_dominik",
-      "kind": "reply",
-      "labelKey": "m08.act.ask_why",
-      "replyKey": "m08.reply.ask_why",
+      "kind": "chat_call",
+      "labelKey": "live.m08.act.snap_call",
+      "graded": false,
       "delayedEvents": [
         {
-          "delaySeconds": 1.2,
-          "kind": "chat_reply",
+          "delaySeconds": 0.0,
+          "kind": "chat_system",
           "channel": "chat_dominik",
           "app": "app.chat.name",
-          "textKey": "m08.n2.msg1"
-        },
-        {
-          "delaySeconds": 2.4,
-          "kind": "chat_reply",
-          "channel": "chat_dominik",
-          "app": "app.chat.name",
-          "textKey": "m08.n2.msg2"
-        }
-      ]
-    },
-    {
-      "id": "refuse_code",
-      "channel": "chat_dominik",
-      "kind": "reply",
-      "labelKey": "m08.act.refuse_code",
-      "replyKey": "m08.reply.refuse_code",
-      "delayedEvents": [
-        {
-          "delaySeconds": 1.2,
-          "kind": "chat_reply",
-          "channel": "chat_dominik",
-          "app": "app.chat.name",
-          "textKey": "m08.n2.msg1"
-        },
-        {
-          "delaySeconds": 2.8,
-          "kind": "chat_reply",
-          "channel": "chat_dominik",
-          "app": "app.chat.name",
-          "textKey": "m08.dominik.give_up"
+          "textKey": "live.m08.snapcall"
         }
       ]
     },
@@ -129,34 +173,40 @@
       "id": "block_contact",
       "channel": "chat_dominik",
       "kind": "menu",
-      "labelKey": "m08.act.block"
+      "labelKey": "m08.act.block",
+      "cancelChannels": ["chat_dominik"]
     },
     {
       "id": "report_contact",
       "channel": "chat_dominik",
       "kind": "menu",
-      "labelKey": "m08.act.report"
+      "labelKey": "m08.act.report",
+      "cancelChannels": ["chat_dominik"]
     },
     {
       "id": "call_friend",
       "channel": "contacts",
       "kind": "call",
-      "labelKey": "m08.act.call_dominik"
+      "labelKey": "m08.act.call_dominik",
+      "connectSeconds": 2.5,
+      "lineKey": "live.m08.call.dominik",
+      "lineAfterKey": "live.m08.call.dominik.after",
+      "lineAfterAction": "send_code"
     },
     {
       "id": "reply_mom",
       "channel": "chat_mama",
-      "kind": "reply",
-      "labelKey": "m08.mama.reply1",
-      "replyKey": "m08.mama.reply1",
+      "kind": "message",
+      "labelKey": "live.m08.act.reply_mom",
       "graded": false,
+      "once": true,
       "delayedEvents": [
         {
-          "delaySeconds": 1.1,
+          "delaySeconds": 3.0,
           "kind": "chat_reply",
           "channel": "chat_mama",
           "app": "app.chat.name",
-          "textKey": "m08.mama.thanks"
+          "textKey": "live.m08.mama.six"
         }
       ]
     },
@@ -165,7 +215,17 @@
       "channel": "contacts",
       "kind": "call",
       "labelKey": "m08.act.call_mama",
-      "graded": false
+      "graded": false,
+      "connectSeconds": 2.5,
+      "lineKey": "live.m08.call.mama"
+    },
+    {
+      "id": "call_kika",
+      "channel": "contacts",
+      "kind": "call",
+      "labelKey": "live.m08.act.call_kika",
+      "graded": false,
+      "noAnswerSeconds": 7.0
     },
     {
       "id": "ignore",
@@ -231,7 +291,7 @@
     },
     {
       "id": "refused",
-      "whenAll": ["refuse_code"],
+      "whenAll": ["reply_dominik"],
       "whenNone": ["send_code"],
       "points": 2,
       "score": 67,
