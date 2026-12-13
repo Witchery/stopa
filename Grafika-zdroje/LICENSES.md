@@ -21,6 +21,8 @@
 | Wallpaper | textúry | [CR!STALLL, Sketchfab](https://sketchfab.com/3d-models/wallpaper-4ba02f56c5a648f08f5c16bdb50b966d) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Kvetinová tapeta. Zmenšené mapy farby a normál, drsnosť prevedená na mapu hladkosti. |
 | Project: Books | 3D modely | [Luciano (Luciano_M), Sketchfab](https://sketchfab.com/3d-models/project-books-73d9661d924a42099f0f0efeba4c0172) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Knihy na stole a na poličke. Prevod na glTF, zmenšené textúry, upravená orientácia a materiály. |
 | Cyberpunk character | 3D model | [4d_Bob (3d_Bob), Sketchfab](https://sketchfab.com/3d-models/cyberpunk-character-019f4b3fd3c74ed0bc6c8dbe9cd50d51) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Postava v cutscéne hesla. Prevod FBX na GLB, zmenšené textúry, upravený materiál okuliarov, posadenie a nová animácia rúk. |
+| Roboto | Písmo | [Google, Google Fonts](https://fonts.google.com/specimen/Roboto) | [SIL OFL 1.1](https://openfontlicense.org) | Písmo telefónu ako na Androide (A0g). Stiahnuté 13. 12. 2026, bez úprav. |
+| Material Symbols Rounded | Písmo s ikonami | [Google, Google Fonts](https://fonts.google.com/icons) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | Ikony appiek, stavového riadku a notifikačnej lišty (A0g). Stiahnuté 13. 12. 2026, bez úprav. |
 
 ## Modely 3D Warehouse v hernom balíku
 
