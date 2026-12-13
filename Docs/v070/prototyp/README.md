@@ -1,5 +1,9 @@
 # Klikací prototyp M08 – v0.7.0 (referencia pre implementáciu)
 
+**Na prezretie: otvor `prototyp.html` dvojklikom v prehliadači** (Chrome, Edge, Firefox). Nepotrebuje Unity ani internet; bez internetu sa namiesto písma Roboto použije systémové písmo. Hra sa ovláda myšou: lampa a pohľadnica v izbe, telefón v strede, vpravo panel pre programátorov s časovou osou a bodmi.
+
+Záväzný je stav v hre na vetve `feature/v070-zivy-telefon`. Prototyp neobsahuje neskoršie doplnky z hry (stmavnutie displeja po 20 s, pohľadnicu pri priblíženom telefóne, animácie z T11).
+
 `Prototyp.dc.html` je zdroj klikacieho prototypu z Design plátna „STOPA v0.7.0 – telefón po úpravách“ (artboard 7). Nie je to kód hry a do Unity sa nekopíruje. Slúži ako záväzný vzor správania a orientačný vzor vzhľadu pre implementáciu v Unity/C#.
 
 ## Čo je kde v súbore

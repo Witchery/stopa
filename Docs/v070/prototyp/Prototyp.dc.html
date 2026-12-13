@@ -142,7 +142,7 @@ a{color:#A8DADC}a:hover{color:#FFFFFF}
               <sc-if value="{{k.isKey}}" hint-placeholder-val="{{ true }}">
                 <button class="rb" onClick="{{k.press}}" aria-label="{{k.aria}}" style="position: relative; width: 76px; height: 76px; border-radius: 38px; background: #1C2729; text-align: center; line-height: 76px; font-size: 32px; font-weight: 300; opacity: {{k.opacity}}">
                   <sc-if value="{{k.smudged}}" hint-placeholder-val="{{ false }}">
-                    <span aria-hidden="true" style="position: absolute; left: 10px; top: 12px; width: 54px; height: 44px; border-radius: 27px; background: radial-gradient(ellipse at 45% 40%, rgba(220, 232, 230, 0.42), rgba(220, 232, 230, 0.12) 55%, rgba(220, 232, 230, 0) 75%)"></span>
+                    <span aria-hidden="true" style="position: absolute; left: 10px; top: 12px; width: 54px; height: 44px; border-radius: 27px; opacity: {{k.smudgeOpacity}}; background: radial-gradient(ellipse at 45% 40%, rgba(220, 232, 230, 0.42), rgba(220, 232, 230, 0.12) 55%, rgba(220, 232, 230, 0) 75%)"></span>
                   </sc-if>
                   <span style="position: relative">{{k.label}}</span>
                 </button>
@@ -480,7 +480,7 @@ a{color:#A8DADC}a:hover{color:#FFFFFF}
     <div style="display: flex; flex-direction: column; gap: 6px; line-height: 1.4; font-size: 12px">
       <span>A11: zo všetkých správ Dominikovi sa odstránia medzery, bodky a pomlčky; „482913“ = únik (0 b). Hovor cez Kontakty bez kódu = 3 b, inak 2 b.</span>
       <span>A2: banner 4 s, ďalší čaká vo fronte. A5: „píše…“ 0,8 s + 0,03 s/znak, max. 3 s.</span>
-      <span>C: PIN 1904 = 19. 4. z pohľadnice. Odtlačky na 1, 9, 0, 4 vidno iba pri zapnutej lampe. Po 5 zlých pokusoch 30 s čakanie.</span>
+      <span>C: PIN 1904 = 19. 4. z pohľadnice. Odtlačky na 1, 9, 0, 4 sú jemne viditeľné vždy, pri lampe zreteľné (R32). Po 5 zlých pokusoch 30 s čakanie. Stmavnutie displeja po 20 s je iba v hre.</span>
       <span>Hovor zo Snapchatu ide na ukradnutý účet, nikto ho nezdvihne. Overenie platí iba cez Kontakty.</span>
       <span>Ťuk na stavový riadok = lišta, ťuk na spodný pásik = Domov. Hodiny, Kalendár, Galéria, Fotoaparát a Nastavenia sú neaktívne.</span>
     </div>
@@ -495,7 +495,7 @@ a{color:#A8DADC}a:hover{color:#FFFFFF}
         </div>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
           <div style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
-            <span style="font-size: 13px; color: #5E6B69; text-transform: uppercase; letter-spacing: 1px">Čo sa stalo</span>
+            <span style="font-size: 13px; color: #5E6B69; text-transform: uppercase; letter-spacing: 1px">Tvoj postup</span>
             <span style="font-size: 15px; line-height: 1.5">{{dbWhat}}</span>
             <sc-if value="{{hasEvidence}}" hint-placeholder-val="{{ false }}">
               <span style="font-size: 14px; line-height: 1.45; color: #1F4F4A; background: #E3F1EE; border-radius: 12px; padding: 10px 12px">Tvoja správa: „{{evidence}}“</span>
@@ -805,7 +805,7 @@ class Component extends DCLogic {
       var del = k === '⌫';
       return {
         isBlank: false, isKey: true, label: k, aria: del ? 'Zmazať' : k,
-        smudged: s.lamp && PIN.indexOf(k) >= 0,
+        smudged: PIN.indexOf(k) >= 0, smudgeOpacity: s.lamp ? 1 : 0.25,
         opacity: locked ? 0.35 : 1,
         press: function () {
           if (del) self.setState({ pin: self.state.pin.slice(0, -1) });
@@ -860,15 +860,15 @@ class Component extends DCLogic {
 
     var evidence = s.mine.length ? s.mine.join(' / ') : '';
     var dbWhat = s.codeSent
-      ? 'Dominik ťa poprosil o 6 čísel z SMS a ty si mu overovací kód poslal.'
-      : (s.verified ? 'Kód si neposlal a Dominikovi si zavolal na číslo z Kontaktov. Zistil si, že jeho účet ovláda niekto iný.'
-        : (s.mine.length ? 'Kód si neposlal. Dominik naliehal, ale nevzdal si sa.' : 'Na Dominikovu prosbu si neodpovedal a kód si neposlal.'));
+      ? 'Poslať Dominikovi v chate šesťmiestny overovací kód z SMS.'
+      : (s.verified ? 'Nechať si kód pre seba a zavolať Dominikovi cez Kontakty na jeho známe číslo. Vyšlo najavo, že jeho účet ovláda niekto iný.'
+        : (s.mine.length ? 'Odpísať, že kód nedostane, a nenechať sa zatlačiť časovým limitom.' : 'Na správu o kóde neodpovedať a kód neposlať.'));
     var dbEffect = s.codeSent
       ? 'Útočník sa s kódom prihlásil do Tomášovho Snapchatu, zmenil heslo a z účtu žiada kamarátov o peniaze.'
       : 'Účet ostal v bezpečí. Útočník skúsi šťastie u ďalšieho kamaráta z Dominikovho zoznamu.';
     var dbPin = s.unlocked
-      ? 'Tomášov telefón si odomkol bez hackovania: PIN 1904 prezradili mastné odtlačky na displeji a dátum narodenín na pohľadnici (19. 4.). Pokusov: ' + s.attempts + '.'
-      : 'Tomášov telefón si neodomkol. PIN 1904 sa dal zistiť z mastných odtlačkov na displeji proti svetlu lampy a z dátumu narodenín na pohľadnici (19. 4.).';
+      ? 'Tomášov telefón sa dal odomknúť bez hackovania: PIN 1904 prezradili mastné odtlačky na displeji a dátum narodenín na pohľadnici (19. 4.). Pokusov: ' + s.attempts + '.'
+      : 'Tomášov telefón zostal zamknutý. PIN 1904 sa dal zistiť z mastných odtlačkov na displeji proti svetlu lampy a z dátumu narodenín na pohľadnici (19. 4.).';
 
     var lightScreens = ['snap', 'chat', 'sms', 'thread', 'contacts'];
 
