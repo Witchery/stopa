@@ -25,3 +25,9 @@ Rozhodnutia PM:
 - Opravu Zablokovať (d14a36a) over v Unity cez MCP: Console čistá, ráno → Pokračovať na popoludnie → chat s Dominikom bez menu a hovoru. Výsledok zapíš do protokolu.
 Push po mojom súhlase.
 </pasted_content id="3e1a">
+
+## 00:23 · witchery · relácia 6968bd0f
+
+Push 4 commitov schvaľujem.
+O12: doplň do sekcie Zmeny po odovzdaní v MoSCoW.md riadky so zmeneným priradením ukazovateľov podľa R41 (ID požiadaviek nemeň). Do Docs/v070/handoff alebo odovzdanie-timu.md pridaj tabuľku „bolo – je“ z kyberindexu a vetu, že kategória 1 sa hodnotí až po implementácii merania zariadenia (v0.8.0, M23, M05). Commit lokálne, push po mojom súhlase.
+Potom dnes končíme.
