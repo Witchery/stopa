@@ -695,7 +695,8 @@ namespace Stopa
                 activeChatThread = null;
                 dominikMenuOpen = false;
                 Show(Page.Chat);
-            }, showMenu: !run.DominikClosed, call: run.DominikClosed ? null : () => PerformM08("snap_call"));
+            }, showMenu: !run.DominikClosed && !run.Completed,
+                call: run.DominikClosed || run.Completed ? null : () => PerformM08("snap_call"));
 
             MarkRead("chat_dominik");
             var conversation = Scroll(pageRoot, 60, 365, 872, ChatListHeight);
@@ -710,7 +711,7 @@ namespace Stopa
             else if (!run.Completed)
                 DrawComposer("chat_dominik");
 
-            if (dominikMenuOpen)
+            if (dominikMenuOpen && !run.Completed)
             {
                 var menu = FramedSurface(pageRoot, "Contact menu", 370, 294, 578, 368, Night, Seam);
                 ButtonAt(menu, "m08.act.block", 24, 24, 530, 96, () => PerformM08("block_contact"), fontSize: 34);
