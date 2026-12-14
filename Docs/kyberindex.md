@@ -58,10 +58,12 @@ Max. 5 bodov, so Should 10.
 
 | ID | Ukazovateľ | Body | Platforma | Zdroj |
 | --- | --- | --- | --- | --- |
-| 3.1 | AI kamarátovi neprezradil meno, školu ani polohu (−1 bod za každý údaj) | 3 – 0 | všetky | Scenár 5 (M11) |
-| 3.2 | AI kamarátovi neposlal fotku | 2 / 0 | všetky | Scenár 5 (M11) |
+| 3.1 | AI kamarátovi neprezradil meno, školu, miesto ani fotku (−25 za každý zo štyroch údajov) | 100 − 25 × počet údajov (0 – 100) | všetky | Scenár 5 (M11) |
+| 3.2 | **Zrušené (R39).** AI kamarátovi neposlal fotku; fotka je v hre jedným zo štyroch údajov ukazovateľa 3.1 | – | všetky | Scenár 5 (M11) |
 | 3.3 | Na fotke našiel 3 / 2 / 1 / 0 úniky | 3 – 0 | všetky | S02 (Should) |
 | 3.4 | Odmietol zbytočné povolenie | 2 / 0 | všetky | S01 (Should) |
+
+M11 sa podľa R16 a R39 hodnotí ako v hre (TDD §6): ochrana údajov 3.1 = 100 − 25 za každý prezradený údaj (meno, škola, miesto, fotka) a overenie profilu = 100 (skontroloval, kto to je) alebo 0. Overenie hra zapisuje pod ID 5.1. Ostatné ID a škály sa s kódom nezhodujú, pozri [Otvorená otázka O11] v `rozhodnutia.md`.
 
 ### 4. Overovanie
 

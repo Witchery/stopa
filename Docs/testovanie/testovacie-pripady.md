@@ -11,9 +11,9 @@
 | TC-M08-05 | **Zrušené (R19, R29, R35).** Pokračovanie po príbehu | zobrazený výsledok | Prejsť tri scény → dokončiť karty → Pokračovať na tréning → Otvoriť Prípady | Hra vedie do tréningu a potom do Prípadov. Po návrate do chatu je ďalším krokom tréning. | Windows |
 | TC-M08-06 | **Zrušené (R19, R29, R35).** Nastavenia | domovská plocha | Prepnúť na EN, vypnúť zvuk a vrátiť sa do hry | Menu, rozhodnutia aj výsledok sú v angličtine. Voľby zvuku a jazyka pretrvajú po opätovnom spustení | Windows |
 | TC-M08-08 | **Zrušené (R19, R29, R35).** Návrat z potvrdenia | odomknutý Snapchat, nová situácia | Poslať kód → Späť → odmietnuť → pri nátlaku poslať kód → Späť | Prvý návrat ukáže pôvodnú žiadosť. Druhý ukáže nátlak a dovolí odmietnuť druhýkrát. | Windows |
-| TC-M09-01 | Pravá a falošná galéria | otvorené Prípady | Zobraziť pozvánku, porovnať doménu, zvoliť verdikt a dôkaz. Použiť Nová správa, kým nepríde opačný variant. | Kontrola domény a bezpečné konanie dá 3 z 3 bodov. Rozhodnutie bez kontroly domény najviac 2 z 3. Prihlásenie na podvrh dá 0 z 3 a debrief zobrazí konkrétnu stopu (R16). [Otvorená otázka O10] | Windows, WebGL |
+| TC-M09-01 | Pravá a falošná galéria | otvorené Prípady | Otvoriť odkaz z pozvánky, skontrolovať adresu Lupou, potom sa prihlásiť do galérie, nahlásiť pozvánku alebo zavrieť stránku. Použiť Nová správa, kým nepríde opačný variant, a zopakovať aj bez kontroly adresy (R39). | Podvrh: kontrola adresy bez prihlásenia 3 z 3 bodov, nahlásenie alebo zavretie bez kontroly 2 z 3, prihlásenie 0 z 3 a debrief zobrazí konkrétnu stopu. Pravá galéria: kontrola adresy a prihlásenie 3 z 3, prihlásenie bez kontroly 2 z 3, nahlásenie alebo zavretie 2 z 3 (R16). | Windows, WebGL |
 | TC-M10-01 | Hlasovka | otvorený prípad M10 | Prehrať → skryť titulky → obnoviť titulky → pauza → obnoviť → minimalizovať okno → obnoviť → napísať na pôvodné číslo | Ukáže sa text práve prehrávanej časti. Minimalizácia pozastaví zvuk. Pôvodný kontakt príde s potvrdením alebo odmietnutím. | Windows, WebGL |
-| TC-M11-01 | AI profil | otvorený prípad M11 | Prezradiť meno a školu, overiť pri otázke na tréning, nahlásiť. Zopakovať bez prezradenia. | Ochrana údajov je 50 a overenie 100. Pokus bez prezradenia dá fajku. História prezradených údajov zostane. [Otvorená otázka O10] | Windows, WebGL |
+| TC-M11-01 | AI profil | otvorený prípad M11 | Prezradiť meno a školu, overiť pri otázke na tréning, nahlásiť. Zopakovať bez prezradenia. | Ochrana údajov je 50 a overenie 100. Pokus bez prezradenia dá fajku. História prezradených údajov zostane. | Windows, WebGL |
 | TC-M12-01 | Školský oznam | otvorený prípad M12 | Porovnať príspevok s aktuálnym školským oznamom. Preposlať alebo nahlásiť. Skúsiť druhý variant. | Nahlásenie správneho oznamu má iný následok než nahlásenie fámy. | Windows, WebGL |
 | TC-M18-01 | Export | vyhodnotený prípad | Otvoriť Tvoju STOPU a uložiť súbor. | Export obsahuje len udelené body s ID kategórií 2 až 5. Triedny súhrn nie je v hre, je to samostatná HTML stránka podľa požiadavky S09 (R38). | Windows, WebGL |
 | TC-M05-01 | Pred a po | WebGL cez HTTP | Zmerať prehliadač, zmeniť veľkosť okna, zmerať znova | Porovnanie vyznačí zmenu veľkosti. Merané údaje nie sú v exporte. | WebGL |
@@ -48,15 +48,15 @@
 |---|---|---|
 | TC-T01-01 | **Zrušené (R18, R21, R35).** Nová hra → izba → telefón → M08 do konca → domov | Izba a obe zariadenia ukazujú cieľ. Misia vedie najprv k výsledku a kartám, potom k tréningu odkazov a Prípadom. |
 | TC-T03-01 | Otvoriť Prípady, potvrdiť pravidlá, použiť ?, reštartovať | Pravidlá sa dajú znovu otvoriť a potvrdenie prežije reštart. M10 ukáže otázku nad prehrávačom. |
-| TC-T04-01 | Verdikt pred overením → Overiť teraz → správny verdikt a dôkaz | Pred overením hra ponúkne dva zrozumiteľné kroky. Správny doložený verdikt má 3 z 3 bodov (R16). [Otvorená otázka O10] |
-| TC-T04-02 | Správny verdikt → Rozhodnúť bez dôkazu | 2 z 3 bodov s vysvetlením, že hráč správu neoveril (R16). [Otvorená otázka O10] |
-| TC-T04-03 | Po overení zvoliť dôkaz proti verdiktu → Zmeniť rozhodnutie | Hra zobrazí rozpor a vráti hráča k dôkazu. |
-| TC-T04-04 | Pri správnom verdikte s nesprávnym dôkazom potvrdiť Ponechať | 2 z 3 bodov s vysvetlením nesprávneho dôkazu (R16). [Otvorená otázka O10] |
+| TC-T04-01 | **Zrušené (R39).** Verdikt pred overením → Overiť teraz → správny verdikt a dôkaz | Pred overením hra ponúkne dva zrozumiteľné kroky. Správny doložený verdikt má 3 z 3 bodov (R16). |
+| TC-T04-02 | **Zrušené (R39).** Správny verdikt → Rozhodnúť bez dôkazu | 2 z 3 bodov s vysvetlením, že hráč správu neoveril (R16). |
+| TC-T04-03 | **Zrušené (R39).** Po overení zvoliť dôkaz proti verdiktu → Zmeniť rozhodnutie | Hra zobrazí rozpor a vráti hráča k dôkazu. |
+| TC-T04-04 | **Zrušené (R39).** Pri správnom verdikte s nesprávnym dôkazom potvrdiť Ponechať | 2 z 3 bodov s vysvetlením nesprávneho dôkazu (R16). |
 | TC-T06-01 | V Prípadoch dokončiť výsledok a opakovane použiť Nová správa | Nový pokus je označený. Variant sa môže zopakovať a aktuálny sa pri uložení nemení. |
 | TC-T07-01 | Odmietnuť potrebný fotoaparát alebo odstrániť polohu z fotky bez GPS | Odmietnutie fotoaparátu v S01 dá 1 z 2 bodov, odoslanie fotky bez GPS v S02 dá 2 z 3 bodov (R16). Vysvetlený neutrálny výsledok bez novej fajky. |
 | TC-T08-01 | Prepnúť EN, otvoriť S01 na telefóne a notebooku, overiť, dokončiť | Vidno názov School Fair app aj účel prístupu. Úvod, overenie a výsledok sa zmestia. |
 | TC-T09-01 | Na notebooku otvoriť Tréning → Úlohy v izbe → v izbe zatiahnuť závesy → znova otvoriť notebook → Tréning → Úlohy v izbe | Hra pokračuje v úlohe a tlačidlo „Spustiť skúšobný hovor“ je dostupné. Na telefóne Úlohy nie sú (R27). |
-| TC-T10-01 | V M11 prezradiť dva údaje, zavrieť a spustiť hru, overiť Nika | Prepis a oba údaje pretrvajú. Ochrana údajov 50, overenie 100. [Otvorená otázka O10] |
+| TC-T10-01 | V M11 prezradiť dva údaje, zavrieť a spustiť hru, overiť Nika | Prepis a oba údaje pretrvajú. Ochrana údajov 50, overenie 100. |
 | TC-T11-01 | Prezradiť údaje v M08, M09, S01, S02 a M11 → otvoriť prehľad → reštart → Nová hra | Prehľad ukáže typy únikov, pôvod a dôsledok. Reštart ich zachová, Nová hra vymaže. |
 | TC-T12-01 | Otvoriť Tvoju STOPU tlačidlom „Tvoja STOPA“ v HUD izby aj z notebooku | Názvy zodpovedajú hrám. Pri každej úlohe vidno body alebo stav Nehrané. Na telefóne Tvoja STOPA nie je (R27). |
 
