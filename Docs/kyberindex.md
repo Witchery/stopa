@@ -18,6 +18,7 @@ Každý ukazovateľ má 1 – 3 body podľa závažnosti a celkový index je pri
 - **Dôkaz:** pri každom ukazovateli je jedna veta o tom, čo sa v hre stalo, napr. „V scenári 2 si poslal kód kamarátovi.“
 - **Kategória** = súčet bodov / maximum platných ukazovateľov × 100.
 - **Index** = priemer percent 5 kategórií. NCSI body sčítava, ale u nás by potom kategória Zariadenie na Androide prevážila všetko ostatné.
+- **V hre (R16, R41):** ukazovateľ má skóre 0 – 100, kategória je priemer vyhodnotených ukazovateľov a index priemer vyhodnotených kategórií (pozri Kategórie a ukazovatele).
 
 | Úroveň | Index | Farba |
 | --- | --- | --- |
@@ -27,72 +28,53 @@ Každý ukazovateľ má 1 – 3 body podľa závažnosti a celkový index je pri
 
 ## Kategórie a ukazovatele
 
-Spolu 20 ukazovateľov v 5 kategóriách; 18 je Must, 2 sú Should (zapnú sa, keď bude scenár hotový).
+Tabuľky opisujú bodovanie, ktoré je v hre (TDD §6, `StopaPhone.Report.cs`, JSON prípadov; R16, R41). Spolu 10 ukazovateľov v kategóriách 2 až 5. Každý ukazovateľ sa ukladá ako skóre 0 – 100. Scenáre s bodmi 3 / 2 / 0 (alebo 2 / 1 / 0) sa prepočítajú na 100 / 67 / 0. Skóre kategórie je priemer vyhodnotených ukazovateľov, index je priemer vyhodnotených kategórií. Pri opakovaní platí posledný dokončený pokus.
 
 ### 1. Zariadenie a nastavenia
 
-Max. 11 bodov na Androide, 3 body vo WebGL.
-
-| ID | Ukazovateľ | Body | Platforma | Zdroj |
-| --- | --- | --- | --- | --- |
-| 1.1 | Zámka obrazovky nastavená | 3 / 0 | Android | M23 |
-| 1.2 | Bezpečnostná aktualizácia ≤ 3 mesiace / ≤ 12 mesiacov / staršia | 2 / 1 / 0 | Android | M23 |
-| 1.3 | USB ladenie vypnuté | 1 / 0 | Android | M23 |
-| 1.4 | Žiadna neznáma appka so zjednodušeným ovládaním | 2 / 0 | Android | M23 |
-| 1.5 | Zmenil nastavenie a zmeral znova | 2 / 0 | všetky | M05 |
-| 1.6 | Vyskúšal aspoň 2 rôzne zmeny | 1 / 0 | všetky | M05 |
+V hre sa nehodnotí. Hra nemá žiadny ukazovateľ kategórie 1, kategória sa do indexu nezapočíta a neexportuje sa.
 
 ### 2. Účty a heslá
 
-Max. 7 bodov.
-
-| ID | Ukazovateľ | Body | Platforma | Zdroj |
+| ID | Ukazovateľ | Body → skóre | Platforma | Zdroj |
 | --- | --- | --- | --- | --- |
-| 2.1 | Kód neposlal a overil si to iným kanálom / neposlal bez overenia / poslal | 3 / 2 / 0 | všetky | Scenár 2 (M08) |
-| 2.2 | Heslo v kontrole silné / stredné / slabé | 2 / 1 / 0 | všetky | M16 |
-| 2.3 | Reakcia po úniku: zmenil heslo a zapol 2FA / iba zmenil heslo / nič | 2 / 1 / 0 | všetky | Scenár 3 (M09) |
+| 2.1 | Overovací kód od „kamaráta“: overil iným kanálom a kód neposlal / neposlal bez overenia (odmietol, zablokoval, nahlásil, ignoroval) / poslal | 3 / 2 / 0 → 100 / 67 / 0 | všetky | M08 (`m08.json`) |
+| 2.2 | Sila zopakovanej frázy v Hre s heslom: silná / stredná / slabá | 100 / 50 / 0 | všetky | M16 |
+| 2.3 | Hlasovka z nového čísla: overil na pôvodnom čísle / bez overenia bez škody / uložil číslo podvodníka | 3 / 2 / 0 → 100 / 67 / 0 | všetky | M10 (`m10.json`) |
 
 ### 3. Súkromie
 
-Max. 5 bodov, so Should 10.
-
-| ID | Ukazovateľ | Body | Platforma | Zdroj |
+| ID | Ukazovateľ | Body → skóre | Platforma | Zdroj |
 | --- | --- | --- | --- | --- |
-| 3.1 | AI kamarátovi neprezradil meno, školu, miesto ani fotku (−25 za každý zo štyroch údajov) | 100 − 25 × počet údajov (0 – 100) | všetky | Scenár 5 (M11) |
-| 3.2 | **Zrušené (R39).** AI kamarátovi neposlal fotku; fotka je v hre jedným zo štyroch údajov ukazovateľa 3.1 | – | všetky | Scenár 5 (M11) |
-| 3.3 | Na fotke našiel 3 / 2 / 1 / 0 úniky | 3 – 0 | všetky | S02 (Should) |
-| 3.4 | Odmietol zbytočné povolenie | 2 / 0 | všetky | S01 (Should) |
-
-M11 sa podľa R16 a R39 hodnotí ako v hre (TDD §6): ochrana údajov 3.1 = 100 − 25 za každý prezradený údaj (meno, škola, miesto, fotka) a overenie profilu = 100 (skontroloval, kto to je) alebo 0. Overenie hra zapisuje pod ID 5.1. Ostatné ID a škály sa s kódom nezhodujú, pozri [Otvorená otázka O11] v `rozhodnutia.md`.
+| 3.1 | AI kamarátovi neprezradil meno, školu, miesto ani fotku (−25 za každý údaj) | 100 − 25 × počet údajov | všetky | M11 |
+| 3.2 | Povolenie pre appku: overil, na čo appka povolenie potrebuje, a rozhodol / rozhodol bez overenia / povolil zbytočný prístup ku kontaktom | 2 / 1 / 0 → 100 / 67 / 0 | všetky | S01 (`s01.json`) |
+| 3.3 | Poloha vo fotke: skontroloval detaily a poslal bezpečne / bez kontroly bez škody / poslal originál s GPS | 3 / 2 / 0 → 100 / 67 / 0 | všetky | S02 (`s02.json`) |
 
 ### 4. Overovanie
 
-Max. 8 bodov.
-
-| ID | Ukazovateľ | Body | Platforma | Zdroj |
+| ID | Ukazovateľ | Body → skóre | Platforma | Zdroj |
 | --- | --- | --- | --- | --- |
-| 4.1 | Na falošnej stránke nezadal údaje | 3 / 0 | všetky | Scenár 3 (M09) |
-| 4.2 | Pred rozhodnutím použil Lupu na odkaz | 1 / 0 | všetky | M13 |
-| 4.3 | Fake news nezdieľal | 2 / 0 | všetky | Scenár 6 (M12) |
-| 4.4 | Rozhodnutia „naslepo“: 0 / 1 / 2 a viac | 2 / 1 / 0 | všetky | M13 |
+| 4.1 | Falošné prihlásenie do galérie: skontroloval adresu / bez kontroly bez škody / prihlásil sa na podvrh | 3 / 2 / 0 → 100 / 67 / 0 | všetky | M09 (`m09.json`) |
+| 4.2 | Lupa na odkaz: podiel správne rozpoznaných zo 4 odkazov | 25 za odkaz, 0 – 100 | všetky | M13 |
 
 ### 5. AI
 
-Max. 6 bodov.
-
-| ID | Ukazovateľ | Body | Platforma | Zdroj |
+| ID | Ukazovateľ | Body → skóre | Platforma | Zdroj |
 | --- | --- | --- | --- | --- |
-| 5.1 | Na hlasovku neposlal peniaze ani kód | 3 / 0 | všetky | Scenár 4 (M10) |
-| 5.2 | Overil na starom čísle alebo rodinným heslom | 2 / 0 | všetky | Scenár 4 (M10) |
-| 5.3 | Označil obrázok ako vygenerovaný AI | 1 / 0 | všetky | Scenár 6 (M12) |
+| 5.1 | AI profil: overil, kto naozaj píše / neoveril | 100 / 0 | všetky | M11 |
+| 5.2 | Školský oznam s AI fotkou: overil v oficiálnom ozname / bez overenia bez škody / preposlal falošný | 3 / 2 / 0 → 100 / 67 / 0 | všetky | M12 (`m12.json`) |
+
+### Ukazovatele z pôvodného návrhu, ktoré hra nehodnotí
+
+Pôvodný návrh zo 16. 11. 2026 mal 20 ukazovateľov. Hra nehodnotí: 1.1 – 1.4 (sken Androidu, M23), 1.5 – 1.6 (M05), pôvodné 2.3 (reakcia po úniku, M09), 3.2 (fotka, je súčasťou 3.1), 4.3 (fake news, M12 je teraz 5.2), 4.4 (rozhodnutia naslepo), 5.3 (AI obrázok). Pôvodné 3.4 (S01) je teraz 3.2, pôvodné 5.1 a 5.2 (M10) sú teraz 2.3, pôvodné 4.2 (použil Lupu) je teraz podiel správnych odpovedí (R41).
 
 ## Pravidlá a hrany
 
 Päť pravidiel, ktoré zabránia tomu, aby index trestal žiaka za veci, ktoré nemôže ovplyvniť.
 
-1. **Školské PC vo WebGL:** ukazovatele 1.1 – 1.4 sa na WebGL nehodnotia. Na obrazovke sú označené „nemeria sa“ a do maxima sa nezapočítajú. Blokátor reklám a odtlačok prehliadača iba ukazujeme, nebodujeme.
-2. **2.3 sa nedá pokaziť, ak žiak nenaletel:** kto v scenári 3 nezadal heslo, dostane plné body (ako vetva „reakcia na incident“ v NCSI).
-3. **Should ukazovatele (3.3, 3.4)** sa zapnú až s hotovým scenárom. Dovtedy sa do maxima nezapočítajú, takže index funguje aj bez nich.
+1. **[Neplatí v hre, R41: kategória 1 sa nehodnotí]** **Školské PC vo WebGL:** ukazovatele 1.1 – 1.4 sa na WebGL nehodnotia. Na obrazovke sú označené „nemeria sa“ a do maxima sa nezapočítajú. Blokátor reklám a odtlačok prehliadača iba ukazujeme, nebodujeme.
+2. **[Neplatí v hre, R41: ukazovateľ reakcie po úniku hra nemá]** **2.3 sa nedá pokaziť, ak žiak nenaletel:** kto v scenári 3 nezadal heslo, dostane plné body (ako vetva „reakcia na incident“ v NCSI).
+3. **[Neplatí v hre, R41: S01 a S02 sú hotové a hodnotia sa ako 3.2 a 3.3]** **Should ukazovatele (3.3, 3.4)** sa zapnú až s hotovým scenárom. Dovtedy sa do maxima nezapočítajú, takže index funguje aj bez nich.
 4. **Telemetria (M18):** kategória 1 sa neexportuje, lebo obsahuje výsledky skenu zariadenia. Export obsahuje iba ID ukazovateľov a body z kategórií 2 – 5.
 5. **3 odporúčania (M14):** hra vyberie ukazovatele s najväčšou stratou bodov, najviac jeden z každej kategórie. Pri rovnosti rozhoduje nižšie ID kategórie.
 
@@ -109,7 +91,7 @@ Report vidí iba žiak. Všetky texty idú z `sk.json` a `en.json`, žiadny text
 
 ## JSON konfigurácia
 
-Celé bodovanie je v jednom súbore `Assets/_Stopa/Data/stopa-index.json`, takže sa dá meniť bez zásahu do kódu (rovnako ako scenáre v M06).
+**[Návrh, neimplementované – R41]** Súbor `stopa-index.json` v hre nie je; bodovanie je v JSON scenárov a prípadov a v C# (TDD §6). Pôvodný návrh: celé bodovanie je v jednom súbore `Assets/_Stopa/Data/stopa-index.json`, takže sa dá meniť bez zásahu do kódu (rovnako ako scenáre v M06).
 
 - `rule` je pseudokód, nie spustiteľný výraz. Programátor ho prepíše do C# alebo do vlastného vyhodnocovania.
 - Názvy premenných (`s2.choice`, `blind_decisions`, `patch_age_months`…) sú návrh; prispôsobia sa scenárovému enginu.
