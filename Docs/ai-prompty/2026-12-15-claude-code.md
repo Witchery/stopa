@@ -15,3 +15,13 @@ Rozhodnutia PM:
 
 Potom ukáž git status. Push všetkých commitov schvaľujem, ak git status ukáže iba manifest.json a packages-lock.json.
 </pasted_content id="3e1a">
+
+## 00:09 · witchery · relácia 6968bd0f
+
+<pasted_content id="3e1a">
+Rozhodnutia PM:
+- QualitySettings.asset: commitni antiAliasing 4 pre Ultra, aby súbor sedel s URP assetom (samostatný commit, zapíš ako R). Zníženie MSAA v UniversalRP.asset rieši programátor pri WebGL/Android buildoch.
+- O11: prepíš tabuľky v kyberindex.md podľa kódu a TDD §6 (R16). Jeden commit. Na konci mi daj prehľadnú tabuľku „ukazovateľ – bolo – je – prípad“, ktorú dám do zápisnice a ukážem na prezentácii. O11 uzavri.
+- Opravu Zablokovať (d14a36a) over v Unity cez MCP: Console čistá, ráno → Pokračovať na popoludnie → chat s Dominikom bez menu a hovoru. Výsledok zapíš do protokolu.
+Push po mojom súhlase.
+</pasted_content id="3e1a">
