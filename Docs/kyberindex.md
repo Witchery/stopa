@@ -32,7 +32,7 @@ Tabuľky opisujú bodovanie, ktoré je v hre (TDD §6, `StopaPhone.Report.cs`, J
 
 ### 1. Zariadenie a nastavenia
 
-V hre sa nehodnotí. Hra nemá žiadny ukazovateľ kategórie 1, kategória sa do indexu nezapočíta a neexportuje sa.
+V hre sa nehodnotí. Hra nemá žiadny ukazovateľ kategórie 1, kategória sa do indexu nezapočíta a neexportuje sa. Hodnotiť sa začne až po implementácii merania zariadenia vo v0.8.0 (M23, M05; R42).
 
 ### 2. Účty a heslá
 

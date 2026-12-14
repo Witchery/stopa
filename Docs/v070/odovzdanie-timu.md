@@ -30,11 +30,36 @@ Prakticky v0.7.0 pridala:
 | Špecifikácia | `Docs/v070/spec-v070.md` (§13: rozdiely medzi platformami a podklady pre PR) |
 | Tikety T01–T11 a ich stav | `Docs/v070/tikety.md` |
 | Vzhľad (mockupy) | `Grafika-zdroje/mockupy-v070/` |
-| Rozhodnutia | `Docs/rozhodnutia.md`, pre v0.7.0 R17 až R37, otvorené otázky O2, O5, O6 |
+| Rozhodnutia | `Docs/rozhodnutia.md`, pre v0.7.0 R17 až R42, otvorené otázky O2, O5, O6 |
 | Architektúra v0.7.0 | `Docs/TDD.md` §10 **[Návrh]** |
 | Testovacie prípady | `Docs/testovanie/testovacie-pripady.md`: TC-V07-01 až TC-V07-18 a TC-PIN-01 až TC-PIN-04. Prípady označené **Zrušené** sa netestujú (R35) |
 | Stav práce, riziká | `Docs/v070/handoff-2026-12-13.md` |
 | Ako spustiť | `README.md`, sekcia *Ako spustiť v0.7.0* |
+
+## Kyberindex: čo sa zmenilo (R41, R42)
+
+Bodovanie v hre sa líši od pôvodného návrhu kyberindexu zo 16. 11. 2026. Dokumentácia sa prispôsobila hre (R16). Podrobnosti sú v `Docs/kyberindex.md`, zmena priradenia požiadaviek je v `Docs/MoSCoW.md`, sekcia *Zmeny po odovzdaní*.
+
+| Ukazovateľ | Bolo (návrh 16. 11. 2026) | Je (v hre) | Prípad |
+| --- | --- | --- | --- |
+| 2.1 | Overovací kód, 3 / 2 / 0 (M08) | Overovací kód, 3 / 2 / 0 → 100 / 67 / 0 | M08 |
+| 2.2 | Sila hesla, 2 / 1 / 0 (M16) | Sila zopakovanej frázy, 100 / 50 / 0 | M16 |
+| 2.3 | Reakcia po úniku, 2 / 1 / 0 (M09) | Hlasovka z nového čísla, 3 / 2 / 0 | M10 |
+| 3.1 | Meno, škola, poloha, −1 b za údaj, 3 – 0 (M11) | Meno, škola, miesto, fotka, 100 − 25 za údaj | M11 |
+| 3.2 | Neposlal fotku, 2 / 0 (M11) | Povolenie pre appku, 2 / 1 / 0 | S01 |
+| 3.3 | Úniky na fotke, 3 – 0 (S02) | Poloha vo fotke, 3 / 2 / 0 | S02 |
+| 3.4 | Zbytočné povolenie, 2 / 0 (S01) | – (je to 3.2) | – |
+| 4.1 | Nezadal údaje, 3 / 0 (M09) | Falošné prihlásenie, 3 / 2 / 0 | M09 |
+| 4.2 | Použil Lupu, 1 / 0 (M13) | Podiel správnych zo 4 odkazov, 0 – 100 | M13 |
+| 4.3 | Fake news, 2 / 0 (M12) | – (M12 je 5.2) | – |
+| 4.4 | Rozhodnutia naslepo, 2 / 1 / 0 (M13) | – | – |
+| 5.1 | Hlasovka bez peňazí a kódu, 3 / 0 (M10) | Overenie AI profilu, 100 / 0 | M11 |
+| 5.2 | Overenie na starom čísle, 2 / 0 (M10) | Školský oznam s AI fotkou, 3 / 2 / 0 | M12 |
+| 5.3 | AI obrázok, 1 / 0 (M12) | – | – |
+| 1.1 – 1.4 | Sken Androidu (M23) | – | – |
+| 1.5 – 1.6 | Pred a po (M05) | – | – |
+
+Body 3 / 2 / 0 hra ukladá ako skóre 100 / 67 / 0. Kategória je priemer jej ukazovateľov, index je priemer kategórií. Kategória 1 (zariadenie a nastavenia) sa hodnotí až po implementácii merania zariadenia vo v0.8.0 (M23, M05).
 
 ## Úlohy podľa rolí
 
