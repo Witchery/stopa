@@ -49,6 +49,7 @@ Každé rozhodnutie, ktoré mení rozsah, technológiu, architektúru alebo spô
 | R43 | 15. 12. 2026 | Programovanie si delia Matúš a Alex, úlohy si rozdeľujú medzi sebou. Zuzka zodpovedá za dokumentáciu, plán a release | Rozdelenie práce do ukážky 21. 12. 2026 | spôsob práce, `Docs/zapisnice/sprint-05-2026-12-15.md` | stretnutie tímu 15. 12. 2026 (zápisnica šprint 5) | Zuzka |
 | R44 | 15. 12. 2026 | Matúšov experiment s jazykovým modelom na vyhodnotenie vlastnej odpovede (vetva `experiment/nl-odpovede`) sa odkladá na koniec. Zapracuje sa iba vtedy, ak ostane čas po vydaní v0.7.0. Inak sa uvedie v prezentácii ako odporúčanie na vylepšenie | Prednosť má vydanie v0.7.0 a ukážka 21. 12. 2026 | M06, `Docs/zapisnice/sprint-05-2026-12-15.md` | stretnutie tímu 15. 12. 2026 (zápisnica šprint 5) | Zuzka |
 | R45 | 15. 12. 2026 | Kanban ostáva v Trelle (Backlog → To Do → In Progress → Testing → Done), GitHub slúži na kód, Issues, PR a Milestones. Zmena znenia M26 (R11) je v sekcii *Zmeny po odovzdaní* v `MoSCoW.md` schválená PM; rieši M26 | Programátor pokračuje v Trelle, PM používa oba nástroje (R11); GitHub Projects bol blokovaný chýbajúcim oprávnením tokenu (`read:project`, `project`) | M26, `Docs/MoSCoW.md`, `Docs/MoSCoW-stav.md` | rozhodnutie PM 15. 12. 2026 | Zuzka |
+| R46 | 15. 12. 2026 | Šablóny Issues sú v repozitári: `.github/ISSUE_TEMPLATE/uloha.md` (názov, čo sa má vytvoriť, pre koho, výsledok, kedy je hotová) a `bug.md` (build, platforma, jazyk, kroky reprodukcie, očakávané a skutočné správanie, screenshot). `CLAUDE.md` sa nemení; rieši O6 | `CLAUDE.md` a M26 odkazujú na šablóny, ktoré v repozitári neboli | M26, M22, `.github/ISSUE_TEMPLATE/` | rozhodnutie PM 15. 12. 2026 | Zuzka |
  
 ## Otvorené rozhodnutia
  
@@ -56,5 +57,4 @@ Každé rozhodnutie, ktoré mení rozsah, technológiu, architektúru alebo spô
 |---|---|---|---|
 | O2 | WebGL build (M02, Must) blokovaný licenciou Unity v dávkovom režime | aktivovať Unity Personal v Hube a zostaviť z Editora | [doplní PM] |
 | O5 | Zvyšky kvízu v rozpore s princípmi 3 a 6: varovanie „rozhoduješ naslepo“ (M13), karty ochrany s dvoma voľbami (M15), odznaky a fajky (C08) | preformulovať kritériá vo v0.8.0; Prípady a Tréning vo v0.7.0 odchádzajú z telefónu na notebook (R27) | po 21. 12. 2026 |
-| O6 | `CLAUDE.md` odkazuje na šablóny Issues `uloha.md` a `bug.md`, ktoré v repozitári ani na GitHube (`.github/ISSUE_TEMPLATE/`) nie sú | doplniť šablóny, alebo upraviť `CLAUDE.md`; tikety v0.7.0 zatiaľ používajú polia Čo / Pre koho / Výsledok / Kedy je hotové | pred založením Issues v0.7.0 |
  
