@@ -31,3 +31,8 @@ Push po mojom súhlase.
 Push 4 commitov schvaľujem.
 O12: doplň do sekcie Zmeny po odovzdaní v MoSCoW.md riadky so zmeneným priradením ukazovateľov podľa R41 (ID požiadaviek nemeň). Do Docs/v070/handoff alebo odovzdanie-timu.md pridaj tabuľku „bolo – je“ z kyberindexu a vetu, že kategória 1 sa hodnotí až po implementácii merania zariadenia (v0.8.0, M23, M05). Commit lokálne, push po mojom súhlase.
 Potom dnes končíme.
+
+## 19:03 · witchery · relácia a5dcdeb4
+
+<ide_opened_file>The user opened the file d:\UsersData\Documents\UCM_TT\3.rocnik\Multimedialne_Systemy\Projekt\stopa-start\stopa\Docs\zapisnice\sprint-05-2026-12-15.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+V Docs/zapisnice/sprint-05-2026-12-15.md premenuj R42 → R43 a R43 → R44 (R42 v rozhodnutia.md je MoSCoW). Obe doplň do Docs/rozhodnutia.md v rovnakom formáte ako R41. Commitni iba tieto 2 súbory, push po mojom odsúhlasení.
