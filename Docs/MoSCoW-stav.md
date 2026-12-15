@@ -21,7 +21,7 @@ Stav k 8. 12. 2026. ID, priority a skupiny vychádzajú z tímovej matice z 26. 
 | M18 | Must | Lokálny export telemetrie | **DONE** | Windows export obsahuje iba ID a body kategórií 2 až 5. Stiahnutie v Chromium overené na JavaScript moste. |
 | M19 | Must | Hlasovky, prehrávač a titulky | **DONE** | SK/EN zvuk, prepínateľné titulky a prehrávanie s pauzou. |
 | M25 | Must | Evidencia využitia AI | **DONE** | [Evidencia AI](AI-Development-Log.md) obsahuje záznamy o zadaní, použití a overení. Pri ďalšej práci ju priebežne dopĺňať. |
-| M26 | Must | Projektové riadenie v GitHub Projects | BLOKOVANÉ | Aktuálny účet má zápis do repozitára. Tokenu chýba `read:project` na kontrolu existujúceho projektu a `project` na zápis. |
+| M26 | Must | Projektové riadenie (Trello + GitHub, R45) | ČIASTOČNE | Kanban v Trelle (Backlog → To Do → In Progress → Testing → Done), screenshot nástenky v `Docs/zapisnice/` (šprint 4, 5), PR šablóna `.github/pull_request_template.md`. Šablóny Issues `uloha.md`, `bug.md` (O6), Milestones Prototyp a Finál a labels Must/Should/Could na GitHube zatiaľ nie sú. |
 
 ## Veľké projekty
 
