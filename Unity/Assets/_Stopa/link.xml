@@ -1,8 +1,9 @@
 <linker>
-  <!-- GameObject.CreatePrimitive adds these natively before StopaRoom removes them. -->
+  <!-- CreatePrimitive needs the native collider classes, including their bindings.
+       Keeping just the managed types leaves them out of UnityClassRegistration.cpp. -->
   <assembly fullname="UnityEngine.PhysicsModule">
-    <type fullname="UnityEngine.MeshCollider" preserve="nothing" />
-    <type fullname="UnityEngine.CapsuleCollider" preserve="nothing" />
-    <type fullname="UnityEngine.SphereCollider" preserve="nothing" />
+    <type fullname="UnityEngine.MeshCollider" preserve="all" />
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+    <type fullname="UnityEngine.SphereCollider" preserve="all" />
   </assembly>
 </linker>
