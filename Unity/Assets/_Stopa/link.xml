@@ -1,0 +1,8 @@
+<linker>
+  <!-- GameObject.CreatePrimitive adds these natively before StopaRoom removes them. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.MeshCollider" preserve="nothing" />
+    <type fullname="UnityEngine.CapsuleCollider" preserve="nothing" />
+    <type fullname="UnityEngine.SphereCollider" preserve="nothing" />
+  </assembly>
+</linker>
