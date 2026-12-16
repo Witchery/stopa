@@ -77,6 +77,10 @@ Ikona reportu, ikony únikov, avatar Nika a fiktívna skúšobná fotka sú pôv
 
 Obe strany pohľadnice (`StopaRoom/postcard-front.png`, `StopaRoom/postcard-back.png`) a odtlačok (`StopaUI/ui_pin_smudge.png`) vznikli pre STOPU cez OpenAI ImageGen. Použitie podľa [podmienok OpenAI](https://openai.com/policies/terms-of-use/). Text priania a dátum dopĺňa hra z lokalizácie.
 
+### Notebook
+
+Tapeta `wallpaper.png` a osem ilustračných snímok `trip-*.jpg` vznikli cez OpenAI ImageGen podľa rovnakých podmienok. Ide o fiktívny výlet. Pracovné PNG sú v [notebook](notebook/) spolu so zdrojovými SVG pre sedem aplikácií, Štart, štyri stavové ikony a päť avatarov odosielateľov. Vektory sú pôvodná grafika pre STOPU vytvorená pomocou Codexu. Exporty sú v `Unity/Assets/_Stopa/Art/Laptop/`.
+
 ### Zvukové efekty
 
 Päť pôvodných syntetických zvukov pre STOPU bez cudzích vzoriek, vytvorených pomocou Codexu. Súbory WAV v `Unity/Assets/_Stopa/Audio/SFX/Resources/StopaSFX/` sú dostupné pod [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
