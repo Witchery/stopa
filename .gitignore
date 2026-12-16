@@ -8,6 +8,10 @@ desktop.ini
 # Lokálne exporty dokumentácie
 Docs/**/*.pdf.tmp
 
+# Lokálne výstupy príkazov STOPA v Unity Editore
+/Builds/WebGL/
+/Builds/Android/
+
 # Modely na osobné použitie
 /Unity/Assets/_Stopa/Art/Resources/StopaPrivate/
 /Unity/Assets/_Stopa/Art/Resources/StopaPrivate.meta
