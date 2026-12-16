@@ -690,6 +690,7 @@ namespace Stopa
             else
             {
                 run.Note(channel, text);
+                PlayEffect(sent);
                 lastArrivals[channel] = DateTime.Now;
                 Show(currentPage);
             }

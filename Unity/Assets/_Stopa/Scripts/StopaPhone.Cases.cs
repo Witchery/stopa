@@ -74,6 +74,7 @@ namespace Stopa
                 }
             }
 
+            if (laptopMode && activeCase == "m09") PlayNewMail();
             if (activeCase == "m11")
                 cases[activeCase] = new ScenarioRun(CaseGraph(activeCase));
             else

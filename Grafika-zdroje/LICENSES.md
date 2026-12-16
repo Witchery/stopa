@@ -76,3 +76,15 @@ Ikona reportu, ikony únikov, avatar Nika a fiktívna skúšobná fotka sú pôv
 ## STOPA v0.7.0
 
 Obe strany pohľadnice (`StopaRoom/postcard-front.png`, `StopaRoom/postcard-back.png`) a odtlačok (`StopaUI/ui_pin_smudge.png`) vznikli pre STOPU cez OpenAI ImageGen. Použitie podľa [podmienok OpenAI](https://openai.com/policies/terms-of-use/). Text priania a dátum dopĺňa hra z lokalizácie.
+
+### Zvukové efekty
+
+Päť pôvodných syntetických zvukov pre STOPU bez cudzích vzoriek, vytvorených pomocou Codexu. Súbory WAV v `Unity/Assets/_Stopa/Audio/SFX/Resources/StopaSFX/` sú dostupné pod [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Súbor | Použitie |
+|---|---|
+| `message.wav` | Nová správa alebo upozornenie |
+| `vibration.wav` | Zvuk vibrácie pri správe mimo otvoreného vlákna |
+| `ring.wav` | Zvonenie hovoru |
+| `sent.wav` | Odoslanie správy |
+| `mail.wav` | Nová pozvánka Foto klubu na notebooku |

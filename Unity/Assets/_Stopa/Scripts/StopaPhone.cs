@@ -48,8 +48,12 @@ namespace Stopa
         private Rect lastSafeArea;
         private Vector2Int lastSize;
         private AudioSource speaker;
+        private AudioSource ringer;
         private AudioClip tap;
         private AudioClip notification;
+        private AudioClip vibration;
+        private AudioClip sent;
+        private AudioClip mail;
         private CanvasGroup fade;
         private float openedAt;
         private UnityEngine.UI.Button firstButton;
@@ -93,7 +97,14 @@ namespace Stopa
             speaker = gameObject.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
             tap = Tone("Tap", 520, 700, 0.075f);
-            notification = Tone("Message", 660, 920, 0.18f);
+            notification = Resources.Load<AudioClip>("StopaSFX/message");
+            vibration = Resources.Load<AudioClip>("StopaSFX/vibration");
+            sent = Resources.Load<AudioClip>("StopaSFX/sent");
+            mail = Resources.Load<AudioClip>("StopaSFX/mail");
+            ringer = gameObject.AddComponent<AudioSource>();
+            ringer.playOnAwake = false;
+            ringer.clip = Resources.Load<AudioClip>("StopaSFX/ring");
+            ringer.loop = true;
 
             var canvasRoot = (RectTransform)transform;
             safeRoot = Child(canvasRoot, "SafeArea");
@@ -163,6 +174,7 @@ namespace Stopa
 
         internal void CloseDevice()
         {
+            ringer.Stop();
             FinishAppMotion();
             int device = laptopMode ? 1 : 0;
             devicePages[device] = currentPage;
@@ -187,6 +199,13 @@ namespace Stopa
         {
             if (soundEnabled) speaker.PlayOneShot(tap);
         }
+
+        private void PlayEffect(AudioClip clip)
+        {
+            if (soundEnabled && clip != null) speaker.PlayOneShot(clip);
+        }
+
+        private void PlayNewMail() => PlayEffect(mail);
 
         private string T(string key) => (inEnglish ? en : sk)[key];
 
@@ -246,11 +265,12 @@ namespace Stopa
             EndPasswordCutscene();
             if (cutsceneSound != null) Destroy(cutsceneSound);
             if (tap != null) Destroy(tap);
-            if (notification != null) Destroy(notification);
         }
 
         private void Show(Page page, bool refreshMessages = false)
         {
+            if (currentPage == Page.Call && (page != Page.Call || callStage != 0 || laptopMode))
+                ringer.Stop();
             StopVoice();
             EndPasswordCutscene();
             if (currentPage == Page.Password && page != Page.Password) ResetPasswordChallenge();
@@ -407,6 +427,7 @@ namespace Stopa
             }
             if (run.Perform(actionId, out var def, out var immediate))
             {
+                if (actionId == "snap_call") PlayEffect(ringer.clip);
                 if (def != null && !string.IsNullOrEmpty(def.Leak))
                     leaks.Add(def.Leak);
                 HandleM08Events(immediate, false);
@@ -426,6 +447,7 @@ namespace Stopa
             }
             if (run.SendMessage(actionId, text, out var recorded, out var immediate))
             {
+                PlayEffect(sent);
                 if (recorded != null && !string.IsNullOrEmpty(recorded.Leak))
                     leaks.Add(recorded.Leak);
                 if (m08Scenario.TryGetAction(actionId, out var def))
@@ -468,7 +490,7 @@ namespace Stopa
                 if (run.CodeSent) leaks.Add("code");
                 room.RefreshLabels();
                 SaveProgress();
-                if (soundEnabled) speaker.PlayOneShot(notification);
+                PlayEffect(notification);
             }
             ShowDebrief();
         }
@@ -551,13 +573,15 @@ namespace Stopa
                 }
                 if (ev.Kind == "notification")
                 {
-                    if (soundEnabled) speaker.PlayOneShot(notification);
+                    PlayEffect(notification);
                     QueueBanner(BannerFor(ev));
                     if (currentPage is Page.Home or Page.Chat or Page.Lock || shadeOpen) refreshCurrent = true;
                 }
                 else if (ev.Kind == "chat_reply")
                 {
-                    if (soundEnabled) speaker.PlayOneShot(notification);
+                    PlayEffect(notification);
+                    if (!ViewingChannel(ev.Channel) || laptopMode || !deviceMargin.gameObject.activeInHierarchy)
+                        PlayEffect(vibration);
                     if (ViewingChannel(ev.Channel) || (currentPage == Page.Chat && activeChatThread == null))
                         refreshCurrent = true;
                     if (!ViewingChannel(ev.Channel))
@@ -865,7 +889,7 @@ namespace Stopa
             callStage = 0;
             callAfterAction = m08Scenario.TryGetAction(CallAction(contactId), out var def) &&
                 !string.IsNullOrEmpty(def.LineAfterAction) && run.Core.HasAction(def.LineAfterAction);
-            if (soundEnabled) speaker.PlayOneShot(notification);
+            if (soundEnabled && ringer.clip != null) ringer.Play();
             Show(Page.Call);
         }
 
