@@ -164,7 +164,7 @@ Rozdiely medzi platformami a dočasné riešenia, ktoré sa uvedú v PR vetvy `f
 | --- | --- | --- | --- |
 | T01 hodiny | Miestny čas systému (`DateTime.Now`). | Čas prehliadača. **[Predpoklad]**, overí sa v piatok. | Systémový čas. **[Predpoklad]**, nie je build. |
 | T06 notifikačná lišta | Potiahnutie myšou zo stavového riadku alebo kliknutie naň. | Myšou aj dotykom. Overí sa v piatok. | Dotykom. **[Predpoklad]** |
-| T08 vlastná odpoveď | Tlačidlo Vložiť používa simulovanú schránku v hre, nie systémovú. Ctrl+V v poli funguje so systémovou schránkou. | Virtuálna klávesnica pri `TMP_InputField` na mobile je riziko zo §8, overí sa v piatok. | Virtuálna klávesnica systému. **[Predpoklad]** |
+| T08 vlastná odpoveď | Tlačidlo Vložiť používa simulovanú schránku v hre. Odoslanie šípkou alebo Enterom. | Na mobile je povolená klávesnica Unity WebGL. Potvrdenie klávesnice ponechá koncept, odosiela sa šípkou. Na PC aj Enterom. Pri „píše…“ a príchode správy zostáva aktívne pole v hierarchii. **Neoverené na zariadení.** | Systémová klávesnica, odoslanie šípkou. **Neoverené na zariadení.** |
 | T09 PIN | Číslice z klávesnice aj numerického bloku a Backspace. Lampa a pohľadnica sa zapínajú alebo otvárajú kliknutím. | Ako Windows, na mobile iba ťuknutie. Overí sa v piatok. | Iba ťuknutie. **[Predpoklad]** |
 | T11 gestá a animácie | Gestá potiahnutím myšou: späť od ľavého alebo pravého okraja dovnútra, domov zo spodného okraja nahor. Na zámke potiahnutie zdola otvorí PIN. Animácie (appka 250 ms, banner 250 ms) sa pri *Obmedziť pohyb* vypnú, gestá ostanú. | Myšou aj dotykom. Overí sa v piatok. | Dotykom; systémové gesto späť Androidu hra nezachytáva. **[Predpoklad]**, nie je build. |
 

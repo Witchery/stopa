@@ -19,9 +19,12 @@ namespace Stopa.Editor
             if (scenes.Length == 0) throw new BuildFailedException("Enable the STOPA scene in Build Profiles.");
 
             var previous = PlayerSettings.WebGL.compressionFormat;
+            var previousFallback = PlayerSettings.WebGL.decompressionFallback;
             try
             {
-                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+                // Static hosts such as GitHub Pages cannot set Content-Encoding per build file.
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
                 string path = Environment.GetEnvironmentVariable("STOPA_WEB_OUTPUT");
                 if (string.IsNullOrWhiteSpace(path))
                     path = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "Builds", "WebGL"));
@@ -37,6 +40,7 @@ namespace Stopa.Editor
             finally
             {
                 PlayerSettings.WebGL.compressionFormat = previous;
+                PlayerSettings.WebGL.decompressionFallback = previousFallback;
             }
         }
     }

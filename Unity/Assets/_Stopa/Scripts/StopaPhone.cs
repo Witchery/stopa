@@ -71,6 +71,9 @@ namespace Stopa
 
         private void Awake()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebGLInput.mobileKeyboardSupport = true;
+#endif
             sk = JsonConvert.DeserializeObject<Dictionary<string, string>>(slovak.text);
             en = JsonConvert.DeserializeObject<Dictionary<string, string>>(english.text);
             trainingCompleted = (TrainingTask)PlayerPrefs.GetInt(TrainingSaveKey);
@@ -246,7 +249,7 @@ namespace Stopa
             if (notification != null) Destroy(notification);
         }
 
-        private void Show(Page page)
+        private void Show(Page page, bool refreshMessages = false)
         {
             StopVoice();
             EndPasswordCutscene();
@@ -258,9 +261,13 @@ namespace Stopa
                 pinDigits = "";
             if (page != Page.Chat)
                 dominikMenuOpen = false;
-            composerRefocus = keepComposerFocus || (composer != null && composer.isFocused);
+            // A typing indicator or incoming message must not close the native keyboard.
+            bool retainInput = refreshMessages && page == Page.Chat && !laptopMode &&
+                composer != null && composer.isFocused && !run.Completed;
+            composerRefocus = !MobileChat && (keepComposerFocus || (composer != null && composer.isFocused));
             keepComposerFocus = false;
-            composer = null;
+            if (retainInput) composer.transform.SetParent(display, false);
+            else composer = null;
             if (page != currentPage || laptopMode)
                 shadeOpen = false;
             Page previousPage = currentPage;
@@ -305,9 +312,14 @@ namespace Stopa
                 activeScroll.verticalNormalizedPosition = showRecentMessages ? 0 : 1;
             }
 
-            if (!MenuOpen && EventSystem.current != null)
+            if (retainInput && composer.transform.parent == display)
+            {
+                Destroy(composer.gameObject);
+                composer = null;
+            }
+            if (!retainInput && !MenuOpen && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(firstButton != null ? firstButton.gameObject : null);
-            if (composer != null && composerRefocus && !MenuOpen)
+            if (!retainInput && composer != null && composerRefocus && !MenuOpen)
                 FocusComposer();
         }
 
@@ -558,7 +570,7 @@ namespace Stopa
                     refreshCurrent = true;
             }
             if (allowRefresh && refreshCurrent && !laptopMode && deviceMargin.gameObject.activeInHierarchy)
-                Show(currentPage);
+                Show(currentPage, refreshMessages: true);
         }
 
         private void ShowToast(string appKey, string textKey, Action onClick) =>

@@ -617,6 +617,8 @@ namespace Stopa
             }
         }
 
+        private static bool MobileChat => Application.isMobilePlatform || TouchScreenKeyboard.isSupported;
+
         private void DrawComposer(string channel)
         {
             drafts.TryGetValue(channel, out string draft);
@@ -632,6 +634,18 @@ namespace Stopa
                 caption.textWrappingMode = TextWrappingModes.NoWrap;
             }
 
+            if (composer != null)
+                composer.transform.SetParent(pageRoot, false);
+            else
+                composer = CreateComposer(channel, draft);
+
+            var send = Circle(pageRoot, "Send", 844, 1626, 110, ColorFrom(0x1F7A6C));
+            AddButton(send, () => SubmitComposer(channel), false);
+            IconLabel(send.rectTransform, "Icon", Icon.Send, 27, 27, 56, Color.white);
+        }
+
+        private TMP_InputField CreateComposer(string channel, string draft)
+        {
             var panel = Panel(pageRoot, "Message input", 31, 1626, 790, 110, ColorFrom(0xEDF1F0));
             panel.pixelsPerUnitMultiplier = 26f / 55f;
             panel.raycastTarget = true;
@@ -644,6 +658,8 @@ namespace Stopa
             field.textComponent.textWrappingMode = TextWrappingModes.NoWrap;
             field.placeholder = Label(viewport, "Prompt", T("live.chat.placeholder"), 0, 0, 710, 90, 38, ChatMuted);
             field.lineType = TMP_InputField.LineType.SingleLine;
+            field.shouldHideSoftKeyboard = false;
+            field.shouldHideMobileInput = false;
             field.richText = false;
             field.restoreOriginalTextOnEscape = false;
             field.characterLimit = 200;
@@ -651,12 +667,9 @@ namespace Stopa
             field.caretColor = ColorFrom(0x1F7A6C);
             field.SetTextWithoutNotify(draft);
             field.onValueChanged.AddListener(value => drafts[channel] = value);
-            field.onSubmit.AddListener(_ => SubmitComposer(channel));
-
-            var send = Circle(pageRoot, "Send", 844, 1626, 110, ColorFrom(0x1F7A6C));
-            AddButton(send, () => SubmitComposer(channel), false);
-            IconLabel(send.rectTransform, "Icon", Icon.Send, 27, 27, 56, Color.white);
-            composer = field;
+            // WebGL reports keyboard dismissal (including blur) as Done. Only the arrow sends on mobile.
+            if (!MobileChat) field.onSubmit.AddListener(_ => SubmitComposer(channel));
+            return field;
         }
 
         private void FocusComposer()
@@ -743,7 +756,7 @@ namespace Stopa
             if (alreadyShown || laptopMode || currentPage != Page.Chat || shadeOpen || !deviceMargin.gameObject.activeInHierarchy)
                 return;
             quietRefresh = true;
-            try { Show(Page.Chat); }
+            try { Show(Page.Chat, refreshMessages: true); }
             finally { quietRefresh = false; }
         }
 
