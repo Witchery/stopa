@@ -147,7 +147,7 @@ namespace Stopa
             }
             phone.Label(back, "Postcard side", phone.TextForRoom("live.postcard.side"), 34 * k, 22 * k, 430 * k, 40 * k,
                 24 * k, Rgb(0x7A5C46));
-            phone.Label(back, "Postcard wish", phone.TextForRoom("live.postcard.wish"), 34 * k, 112 * k, width - 68 * k, 144 * k,
+            phone.Label(back, "Postcard wish", phone.TextForRoom("live.postcard.wish"), 34 * k, 146 * k, width - 68 * k, 120 * k,
                 38 * k, ink, alignment: TextAlignmentOptions.TopLeft);
             phone.Label(back, "Postcard signature", phone.TextForRoom("live.postcard.sign"), 34 * k, 273 * k, 408 * k,
                 120 * k, 31 * k, ink, alignment: TextAlignmentOptions.TopLeft);
