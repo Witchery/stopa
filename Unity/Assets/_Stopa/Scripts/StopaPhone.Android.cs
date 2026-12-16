@@ -671,7 +671,8 @@ namespace Stopa
             field.caretColor = ColorFrom(0x1F7A6C);
             field.SetTextWithoutNotify(draft);
             field.onValueChanged.AddListener(value => drafts[channel] = value);
-            // WebGL reports keyboard dismissal (including blur) as Done. Only the arrow sends on mobile.
+            // A separate soft keyboard can report Done on dismissal. In-place editing
+            // supports explicit submit (Enter or WebGL OK) as well as the send button.
             if (!MobileChat) field.onSubmit.AddListener(_ => SubmitComposer(channel));
             return field;
         }

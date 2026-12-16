@@ -1,26 +1,58 @@
 # STOPA v0.7.0 – WebGL a mobilný chat
 
-16. 12. 2026 · Alex · `feature/platformy` · revízia `a17d152` · Unity 6000.3.29f1 na Windows
+16. 12. 2026 · Alex · `feature/platformy` · Unity 6000.3.29f1 · Windows
 
-**Blokované pred zostavením.** WebGL Build Support je nainštalovaný. Editor volaný s `-buildTarget WebGL -executeMethod Stopa.Editor.StopaWebBuild.Build` skončil pri overení licencie s kódom 198 a hlásením `No valid Unity Editor license found. Please activate your license.` WebGL prehrávač nevznikol. Žiadny prehliadač ani mobil zatiaľ nebol otestovaný s hrou.
+## Zostavenie a spustenie
 
-## Ručné overenie po zostavení
+Prvý pokus skončil kódom 198. Po aktivácii Unity Personal v Hube Editor úspešne zostavil revíziu `5fcacfc` príkazom `-buildTarget WebGL -executeMethod Stopa.Editor.StopaWebBuild.Build`. Verzia v Player Settings zostala `0.6.0`, preto na rozlíšenie používame Git revíziu. Lokálny build obsahuje modely z `StopaPrivate` určené na osobné použitie. Na verejné nasadenie treba zostaviť čistý checkout bez tohto priečinka.
 
-V licencovanom Editore prepnúť aktívnu platformu na Web a použiť **STOPA → Build WebGL**. Výstup `Builds/WebGL/` sprístupniť cez HTTP. Zaznamenať revíziu, zariadenie, systém, prehliadač, čas do spustenia a výsledok každého priechodu. Použiť Chrome, Edge a Firefox na PC aj mobilný prehliadač na fyzickom zariadení.
+1. V Editore s WebGL Build Support prepnúť na Web a zvoliť **STOPA → Build WebGL**.
+2. V koreni repozitára spustiť `Play-STOPA-WebGL.cmd` (Windows, Python 3). Otvorí sa lokálny server len pre `Builds/WebGL/`. Zastavenie cez Ctrl+C. Pri inom systéme použiť `python3 Unity/Tools/Serve-STOPA-WebGL.py`.
 
-| Test | Stav | Kroky a očakávaný výsledok |
+## Výsledok po opravách
+
+Lokálny build z `e9e3884` skončil úspešne, návratový kód 0. Test cez Playwright a vizuálnu kontrolu snímok. Časy sú od otvorenia stránky po zmiznutie načítavacej lišty na localhoste.
+
+| Prehliadač | Čas | Overené |
 |---|---|---|
-| T08 – vlastná odpoveď | Blokované | V chate napísať krátku skúšobnú vetu s diakritikou. Počas písania počkať na „píše…“ aj príchod správy. Pole má ostať aktívne a text zachovaný. Na mobile zavrieť klávesnicu bez odoslania, znova otvoriť pole a odoslať šípkou. Na PC vyskúšať aj Enter. Správa sa zobrazí práve raz. Prepnúť vlákno a skontrolovať oddelené koncepty. |
-| TC-V07-05 | Blokované | V Kontaktoch počkať na Dominika a SMS. Bannery sa striedajú po 4 s bez prekrytia. Ťuknutie otvorí chat, Kopírovať kód prenesie kód do hernej schránky. Skúsiť aj otvorené vlákno odosielateľa, zámku a notebook, kde sa banner nemá zobraziť. |
-| TC-V07-06 | Blokované | Potiahnuť zo stavového riadku nadol myšou aj prstom. Otvoriť notifikáciu, znova stiahnuť lištu, posúvať dlhý zoznam, vymazať všetko a zavrieť potiahnutím nahor. Odznaky majú zmiznúť. Na zámke sa lišta nesmie otvoriť. |
-| TC-V07-14 | Blokované | V novej hre do 3 s odomknúť telefón a otvoriť zoznam konverzácií. Pred správou sa ukáže „píše…“. V chate Dominika aj mamy skontrolovať hlavičku a animované bodky najviac 3 s pred doručením. |
-| TC-V07-11 a R39 | Blokované | Pred koncom rána zvlášť skúsiť Zablokovať a Nahlásiť. Dominik prestane písať, jeho čakajúce správy sa zrušia a hodnotenie je 2 z 3. V ďalšej hre ukončiť ráno bez blokovania a vrátiť sa do chatu. Menu s voľbou Zablokovať aj hovor majú byť skryté. |
+| Chrome 158.0.8127.108 | 6,9 s | PIN, pohľadnica, otvorenie a vyčistenie lišty, banner, kopírovanie SMS, „píše…“, odoslanie Enterom, zachovanie konceptu pri príchode odpovede, prázdny koncept po reštarte, blokovanie a 2/3. |
+| Edge 159.0.4402.55 | 10,3 s | PIN, chat bez blokovania, ukončenie rána a návrat do chatu. Zmizli menu s blokovaním, hovor aj vstupné pole. |
+| Chrome 158.0.8127.108, emulovaný Android 844 × 390 | 9,7 s | Dotykové odomknutie, vstup HTML, odoslanie cez Enter, šípku aj OK. Ťuknutie mimo poľa zachovalo koncept aj po otvorení a zatvorení lišty potiahnutím. |
+
+V týchto troch priechodoch sa už neobjavili chyby chýbajúcich kolízií. V samostatnom pokuse s Chromium 159.0.8154.6 (8,6 s) pri rýchlom zadávaní PIN-u s odstupom približne 350 ms zostali vyplnené len dve zo štyroch pozícií. V Chrome s dlhším odstupom a čakaním na vykreslenie sa telefón odomkol. Na fyzickom mobile treba preveriť rýchle ťukanie a viditeľnosť chatu s klávesnicou. Firefox a verejný hosting sa netestovali.
+
+## Prvý priechod vo WebGL
+
+Chrome 158.0.8127.108, plocha hry 960 × 600, a Chromium 159.0.8154.6 s dotykovou emuláciou Androidu 844 × 390. Od navigácie po zmiznutie načítavacej lišty ubehlo lokálne 6,7 s a 9,2 s. Tieto časy nemerajú interaktivitu ani sťahovanie z internetu. Tabuľka zachytáva stav pred opravami.
+
+| Test | Stav | Pozorovanie |
+|---|---|---|
+| T08 – vlastná odpoveď | Čiastočne | Chrome prijal text, šípka odoslala správu raz. Enter ponechal text v poli. Pri opakovaní rána zostal koncept. Emulácia Androidu otvorila HTML pole, potvrdenie klávesnice zachovalo koncept, šípka ho odoslala a prišla odpoveď. |
+| TC-V07-05 | Čiastočne | Banner Dominika otvoril vlákno. SMS nasledovala bez prekrytia. Kopírovanie zobrazilo potvrdenie a ponuku vloženia kódu. Bez presného merania 4 s a bez všetkých kombinácií obrazoviek. |
+| TC-V07-06 | Čiastočne | Potiahnutie myšou od stavového riadka na ploche otvorilo lištu s prepínačmi, konverzáciami a SMS. Klik na Dominikovu notifikáciu otvoril chat. Na zámke sa lišta neotvorila. Zostáva dlhý zoznam a fyzický dotyk. |
+| TC-V07-14 | Čiastočne | Pred prvou správou Dominika bolo v zozname „píše…“. V otvorenom chate sa pred odpoveďou ukázal rovnaký stav v hlavičke aj bublina s bodkami. |
+| TC-V07-11 a R39 | Čiastočne | Zablokovanie zobrazilo potvrdenie, ďalšia nátlaková správa po 45 s neprišla, hodnotenie 2/3. V samostatnom priechode bez blokovania po konci rána zmizlo menu s blokovaním aj hovor. Zostáva samostatné nahlásenie. |
+| T09 | Čiastočne | Otočenie karty ukázalo obe strany. Na PIN klávesnici boli štyri odtlačky. Odomknutie fungovalo cez klávesnicu aj ťuknutím v emulácii. V SK sa prianie dotýkalo známky. |
+
+## Druhý priechod po opravách
+
+Revízia `1d6f055`, rovnaký Chrome. Načítavacia lišta zmizla po 7,3 s.
+
+- **T08.** Enter odoslal „ahoj“ práve raz. Počas prichádzajúcej odpovede sa dalo dopísať „kon“ na „koncept“. Po voľbe „Skúsiť situáciu znova“ bolo pole prázdne.
+- **TC-V07-05, 06, 14.** Banner otvoril Dominikov chat, tlačidlo SMS skopírovalo kód. Lišta zobrazila konverzácie aj SMS. „Vymazať všetko“ vyčistilo lištu aj odznaky aplikácií. Po opätovnom otvorení sa prázdna lišta zatvorila potiahnutím nahor. „píše…“ bolo viditeľné v zozname aj v chate.
+- **TC-V07-11.** Samostatné nahlásenie účtu zobrazilo „Účet bol nahlásený.“ a hodnotenie 2/3.
+- **T09.** Slovenské prianie je po úprave pod známkou. Dátum a podpis sú čitateľné.
+
+## Zistenia
+
+- Prvé dva buildy hlásili chýbajúce typy MeshCollider, SphereCollider a CapsuleCollider pri vytváraní primitívnych objektov. Izba aj telefón fungovali. Samotné zachovanie typov v C# nestačilo. Po zachovaní väzieb v `link.xml` obsahoval `UnityClassRegistration.cpp` všetky tri triedy.
+- Softvérové vykresľovanie hlásilo tri nepodporované skryté shadery URP. Vizuálne boli izba, telefón a chat vykreslené. Chrome hlásil aj neúspešný zápis dát do cache a zisťovanie dĺžky ešte nenačítaného zvuku. Zvuk nebol potvrdený posluchom.
 
 ## Čo sa podarilo skontrolovať mimo hry
 
 - Roslyn z Unity skompiloval skripty s definíciami pre WebGL, Editor a Android. Použité boli knižnice Editora, WebGL Support a balíkov zo staršieho Windows prehrávača. Kontrola nepokrýva import projektu, IL2CPP, beh hry ani klávesnicu prehliadača.
 - Samostatný test `M08Run` a `ScenarioDefinition` nad aktuálnym `m08.json` prešiel všetkými 18 kontrolami. Pokryl doručovanie v 4., 5., 8. a 45. sekunde, zrušenie správ po blokovaní a nahlásení, skóre, diakritiku v relácii, neprítomnosť skúšobnej vety v snímke stavu a odmietnutie akcií po konci rána.
-- Overené rozmery 29 obrázkov, priehľadnosť odtlačku a ikon, 5 mono WAV pri 44,1 kHz bez orezania amplitúdy, jedinečnosť GUID 35 nových súborov `.meta` a Git LFS.
+- Overené rozmery 29 obrázkov, priehľadnosť odtlačku a ikon, 5 mono WAV pri 44,1 kHz bez orezania amplitúdy, jedinečnosť GUID 36 nových súborov `.meta` a Git LFS.
 
 ## Ďalšie kontroly pre Adama
 

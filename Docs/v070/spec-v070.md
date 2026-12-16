@@ -113,7 +113,7 @@ Všetky polia sú voliteľné. Scenár bez nich sa správa presne ako doteraz, t
 - V chate s Dominikom aj s mamou je iba textové pole (`TMP_InputField`), tlačidlo Odoslať, Enter, a pri plnej schránke tlačidlo Vložiť. Navrhované odpovede nie sú.
 - Text žiaka je iba v pamäti. Neukladá sa (PlayerPrefs, `SaveProgress`) ani neexportuje (`stopa-class-v1`). Debrief ho ukáže ako dôkaz, správy oddelí „ / “.
 - Rozohraný M08 sa po reštarte hry neobnoví. Uloží sa iba dokončený výsledok a dôkazový kľúč bez textu (R24).
-- Riziko: virtuálna klávesnica pri `TMP_InputField` vo WebGL na mobile sa overí v piatok spolu s WebGL buildom.
+- Chromium v dotykovej emulácii otvorilo pri `TMP_InputField` vstupné pole HTML. Na fyzickom mobile ešte treba overiť virtuálnu klávesnicu a viditeľnosť chatu pri písaní.
 
 ## 9. Odomknutie telefónu (C, R20, R23)
 
@@ -158,14 +158,14 @@ Debrief sa zobrazí ako panel cez celú obrazovku nad izbou, ako v prototype, ni
 
 ## 13. Podklady pre PR
 
-Rozdiely medzi platformami a dočasné riešenia pre PR vetvy `feature/v070-zivy-telefon`. Zmeny vo vetve `feature/platformy` zatiaľ neprešli testom v hre. WebGL build 16. 12. zablokovala licencia Editora (O2), Android build zatiaľ nie je. [Protokol s postupom overenia](../testovanie/protokoly/2026-12-16-webgl-platformy.md).
+Lokálny WebGL build vetvy `feature/platformy` z 16. 12. prešiel prvými skúškami v Chrome a v dotykovej emulácii Chromium. Android APK zatiaľ chýba. [Protokol s výsledkami a postupom overenia](../testovanie/protokoly/2026-12-16-webgl-platformy.md).
 
 | Tiket | Windows | WebGL | Android |
 | --- | --- | --- | --- |
 | T01 hodiny | Miestny čas systému (`DateTime.Now`). | Čas prehliadača. **[Predpoklad]**, overí sa v piatok. | Systémový čas. **[Predpoklad]**, nie je build. |
-| T06 notifikačná lišta | Potiahnutie myšou zo stavového riadku alebo kliknutie naň. | Myšou aj dotykom. Overí sa v piatok. | Dotykom. **[Predpoklad]** |
-| T08 vlastná odpoveď | Tlačidlo Vložiť používa simulovanú schránku v hre. Odoslanie šípkou alebo Enterom. | Na mobile je povolená klávesnica Unity WebGL. Potvrdenie klávesnice ponechá koncept, odosiela sa šípkou. Na PC aj Enterom. Pri „píše…“ a príchode správy zostáva aktívne pole v hierarchii. **Neoverené na zariadení.** | Systémová klávesnica, odoslanie šípkou. **Neoverené na zariadení.** |
-| T09 PIN | Číslice z klávesnice aj numerického bloku a Backspace. Lampa a pohľadnica sa zapínajú alebo otvárajú kliknutím. | Ako Windows, na mobile iba ťuknutie. Overí sa v piatok. | Iba ťuknutie. **[Predpoklad]** |
+| T06 notifikačná lišta | Potiahnutie myšou zo stavového riadku alebo kliknutie naň. | Lišta sa otvorila a zatvorila potiahnutím myšou aj emulovaným dotykom. Klik na notifikáciu otvoril chat. | Dotykom. **[Predpoklad]** |
+| T08 vlastná odpoveď | Tlačidlo Vložiť používa simulovanú schránku v hre. Odoslanie šípkou alebo Enterom. | Chrome na PC odoslal správu šípkou aj Enterom. Pri príchode správy sa dalo pokračovať v písaní. V dotykovej emulácii Chrome odoslali správu šípka, Enter aj OK. Ťuknutie mimo poľa zachovalo koncept. **Fyzický mobil neoverený.** | Systémová klávesnica, odoslanie šípkou. **Neoverené na zariadení.** |
+| T09 PIN | Číslice z klávesnice aj numerického bloku a Backspace. Lampa a pohľadnica sa zapínajú alebo otvárajú kliknutím. | Odomknutie overené klávesnicou v Chrome a ťuknutím v emulácii. | Iba ťuknutie. **[Predpoklad]** |
 | T11 gestá a animácie | Gestá potiahnutím myšou: späť od ľavého alebo pravého okraja dovnútra, domov zo spodného okraja nahor. Na zámke potiahnutie zdola otvorí PIN. Animácie (appka 250 ms, banner 250 ms) sa pri *Obmedziť pohyb* vypnú, gestá ostanú. | Myšou aj dotykom. Overí sa v piatok. | Dotykom; systémové gesto späť Androidu hra nezachytáva. **[Predpoklad]**, nie je build. |
 
 Ďalšie poznámky k PR:
