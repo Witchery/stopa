@@ -502,6 +502,10 @@ namespace Stopa
             firstArrivals.Clear();
             lastArrivals.Clear();
             readCounts.Clear();
+            drafts.Clear();
+            chatClipboard = null;
+            keepComposerFocus = false;
+            typingState = "";
             activeChatThread = null;
             dominikMenuOpen = false;
             ClearToast();

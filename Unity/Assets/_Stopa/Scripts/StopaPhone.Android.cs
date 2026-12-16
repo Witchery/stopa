@@ -617,7 +617,11 @@ namespace Stopa
             }
         }
 
-        private static bool MobileChat => Application.isMobilePlatform || TouchScreenKeyboard.isSupported;
+        // Match TMP_InputField.TouchScreenKeyboardShouldBeUsed. Desktop WebGL also
+        // reports keyboard support, but edits in place and needs Enter to submit.
+        private static bool MobileChat => Application.platform is RuntimePlatform.WebGLPlayer or RuntimePlatform.Android
+            ? !TouchScreenKeyboard.isInPlaceEditingAllowed
+            : TouchScreenKeyboard.isSupported;
 
         private void DrawComposer(string channel)
         {
