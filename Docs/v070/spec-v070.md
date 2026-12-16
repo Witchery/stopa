@@ -171,4 +171,4 @@ Rozdiely medzi platformami a dočasné riešenia, ktoré sa uvedú v PR vetvy `f
 Ďalšie poznámky k PR:
 
 - 30 s čakanie po 5. zlom PIN-e beží v reálnom čase (`Time.unscaledTime`), aj keď je otvorené menu hry.
-- **[Predpoklad]** Dočasná grafika T09: odtlačok `Art/Resources/StopaUI/ui_pin_smudge.png` a predná strana pohľadnice `Art/Resources/StopaRoom/postcard-front.png`. Vygeneroval ich skript pri implementácii, nejde o cudzie assety. Finálnu grafiku dodá Alex a nahradí ich pod rovnakým názvom.
+- T09 používa odtlačok `Art/Resources/StopaUI/ui_pin_smudge.png` a obe strany pohľadnice `Art/Resources/StopaRoom/postcard-front.png` a `postcard-back.png`. Prianie aj podpis s dátumom sú lokalizované.

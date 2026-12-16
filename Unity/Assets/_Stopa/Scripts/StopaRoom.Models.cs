@@ -177,7 +177,7 @@ namespace Stopa
                 AddImportedModel("gallinera_chair", "Gallinera Chair", V(-2.05f, 0.045f, 0.92f), 180, 0.82f, 0.76f);
         }
 
-        // Pohľadnica k narodeninám (C, R23). Predná strana je dočasná textúra, finálnu grafiku dodá Alex.
+        // Pohľadnica k narodeninám (C, R23). Rovnaká ilustrácia na stole aj v detaile.
         private void BuildPostcard(Vector3 position)
         {
             var card = Group("Birthday postcard", position);

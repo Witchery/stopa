@@ -138,11 +138,18 @@ namespace Stopa
             Color ink = Rgb(0x4A3324);
             var back = StopaPhone.Box(postcardFace, "Back", 0, 0, width, height);
             postcardBack = back.gameObject;
-            phone.Label(back, "Postcard side", phone.TextForRoom("live.postcard.side"), 34 * k, 22 * k, width - 68 * k, 40 * k,
+            var paper = Resources.Load<Texture2D>("StopaRoom/postcard-back");
+            if (paper != null)
+            {
+                var stock = back.gameObject.AddComponent<RawImage>();
+                stock.texture = paper;
+                stock.raycastTarget = false;
+            }
+            phone.Label(back, "Postcard side", phone.TextForRoom("live.postcard.side"), 34 * k, 22 * k, 430 * k, 40 * k,
                 24 * k, Rgb(0x7A5C46));
-            phone.Label(back, "Postcard wish", phone.TextForRoom("live.postcard.wish"), 34 * k, 72 * k, width - 68 * k, 150 * k,
+            phone.Label(back, "Postcard wish", phone.TextForRoom("live.postcard.wish"), 34 * k, 112 * k, width - 68 * k, 144 * k,
                 38 * k, ink, alignment: TextAlignmentOptions.TopLeft);
-            phone.Label(back, "Postcard signature", phone.TextForRoom("live.postcard.sign"), 34 * k, 250 * k, width - 68 * k,
+            phone.Label(back, "Postcard signature", phone.TextForRoom("live.postcard.sign"), 34 * k, 273 * k, 408 * k,
                 120 * k, 31 * k, ink, alignment: TextAlignmentOptions.TopLeft);
             var picture = StopaPhone.Box(postcardFace, "Front", 10, 10, width - 20, height - 20);
             postcardPicture = picture.gameObject;

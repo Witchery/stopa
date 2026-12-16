@@ -72,3 +72,7 @@ Atlas `privacy-art.jpg` obsahuje dve ilustrácie vytvorené cez OpenAI ImageGen 
 `stopa-night-loop.ogg` je hudobná slučka syntetizovaná pre STOPU z pôvodnej melódie a vrstiev elektronických tónov. Záznam AI-021.
 
 Ikona reportu, ikony únikov, avatar Nika a fiktívna skúšobná fotka sú pôvodné vektorové ilustrácie pre STOPU. Zdrojové SVG sú v `Grafika-zdroje/ui`. Záznam AI-022.
+
+## STOPA v0.7.0
+
+Obe strany pohľadnice (`StopaRoom/postcard-front.png`, `StopaRoom/postcard-back.png`) a odtlačok (`StopaUI/ui_pin_smudge.png`) vznikli pre STOPU cez OpenAI ImageGen. Použitie podľa [podmienok OpenAI](https://openai.com/policies/terms-of-use/). Text priania a dátum dopĺňa hra z lokalizácie.
