@@ -158,7 +158,7 @@ Debrief sa zobrazí ako panel cez celú obrazovku nad izbou, ako v prototype, ni
 
 ## 13. Podklady pre PR
 
-Rozdiely medzi platformami a dočasné riešenia, ktoré sa uvedú v PR vetvy `feature/v070-zivy-telefon`. Overené je iba správanie v editore a vo Windows; WebGL sa overí v piatok, Android build zatiaľ nie je.
+Rozdiely medzi platformami a dočasné riešenia pre PR vetvy `feature/v070-zivy-telefon`. Zmeny vo vetve `feature/platformy` zatiaľ neprešli testom v hre. WebGL build 16. 12. zablokovala licencia Editora (O2), Android build zatiaľ nie je. [Protokol s postupom overenia](../testovanie/protokoly/2026-12-16-webgl-platformy.md).
 
 | Tiket | Windows | WebGL | Android |
 | --- | --- | --- | --- |
