@@ -5,7 +5,7 @@
 | _napr. Inter_ | font | _fonts.google.com/specimen/Inter_ | _SIL OFL 1.1_ | _UI_ |
 | Vintage Day Bed | 3D model | [Aron Łyczek, Poly Haven](https://polyhaven.com/a/vintage_day_bed) | CC0 1.0 | Posteľ |
 | Metal Office Desk | 3D model | [Ulan Cabanilla, Poly Haven](https://polyhaven.com/a/metal_office_desk) | CC0 1.0 | Stôl |
-| Classic Laptop | 3D model | [Arrangemonk, Poly Haven](https://polyhaven.com/a/classic_laptop) | CC0 1.0 | Notebook |
+| Classic Laptop | 3D model | [Arrangemonk, Poly Haven](https://polyhaven.com/a/classic_laptop) | CC0 1.0 | Notebook (náhrada, keď chýba Modern Laptop) |
 | Desk Lamp Arm 01 | 3D model | [Kuutti Siitonen a Yann Kervran, Poly Haven](https://polyhaven.com/a/desk_lamp_arm_01) | CC0 1.0 | Pracovná lampa |
 | Gallinera Chair | 3D model | [Ulan Cabanilla, Poly Haven](https://polyhaven.com/a/gallinera_chair) | CC0 1.0 | Stolička |
 | Potted Plant 04 | 3D model | [James Ray Cock, Poly Haven](https://polyhaven.com/a/potted_plant_04) | CC0 1.0 | Izbová rastlina |
@@ -52,6 +52,12 @@ Autori dali samostatné povolenie na použitie a úpravu týchto modelov v hre v
 |---|---|---|
 | ASUS Laptop | [chrissen, Free3D](https://free3d.com/3d-model/laptop-asus-802480.html) | Notebook vrátane pôvodnej klávesnice a obrazovky, export do formátu GLB |
 | iPhone X | [egosimx, Free3D](https://free3d.com/3d-model/iphonex-113534.html) | Telefón na stole, geometria upravená pre hru |
+
+Modely z Unity Asset Store sa podľa licencie môžu šíriť iba ako súčasť hry, nie ako zdrojové súbory. Každý člen tímu si ich stiahne sám (zadarmo) a vloží do `StopaPrivate/`.
+
+| Asset | Autor / zdroj | Licencia | Použitie |
+|---|---|---|---|
+| Modern Laptop 3D Model - URP, verzia 1.0 | [Mikan_123, Unity Asset Store](https://assetstore.unity.com/packages/3d/props/electronics/modern-laptop-3d-model-urp-398826), zadarmo; stránka uvádza „Created with AI“, pôvod textúr vrátane fotky na obrazovke neuvádza | [Standard Unity Asset Store EULA](https://unity.com/legal/as-terms) (Extension Asset) | Notebook na stole. Súbory `notebook_laptop.prefab`, `notebook_laptop_model.fbx`, `notebook_laptop_keyboard.mat`, `notebook_laptop_screen.mat`, `notebook_laptop_keys.png`, `notebook_laptop_screen.png` (premenované z balíka, s pôvodnými `.meta`) |
 
 Zdrojové modely a lokálne exporty sú v priečinku `Unity/Assets/_Stopa/Art/Resources/StopaPrivate/` mimo gitu.
 

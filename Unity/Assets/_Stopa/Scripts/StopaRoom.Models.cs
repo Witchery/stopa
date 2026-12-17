@@ -163,8 +163,10 @@ namespace Stopa
                 }
             }
             var laptopPosition = V(-1.20f, 1.17f, 2.16f);
-            var laptop = AddImportedModel("asus-laptop", "ASUS Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
-            if (laptop == null)
+            // Modern Laptop (Unity Asset Store) je v StopaPrivate mimo gitu; bez neho sa použije Classic Laptop (CC0).
+            var laptop = AddImportedModel("notebook_laptop", "Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
+            if (laptop != null) ShowWallpaperOnLaptop(laptop);
+            else
                 laptop = AddImportedModel("classic_laptop", "Classic Laptop", laptopPosition, 180, 0.92f, 0.73f);
             if (laptop != null) ClickModel(Target.Laptop, laptop, V(0.05f, 0.06f, 0.05f));
             if (AddImportedModel("livros-books", "Books and bookends", V(-2.64f, 1.175f, 2.10f), 180, 0.54f, 0.30f, personal: true) == null)
@@ -278,6 +280,32 @@ namespace Stopa
                 }
             }
             Clickable(Target.Door, V(-4.02f, 1.26f, 0.62f), V(0.22f, 2.48f, 1.24f));
+        }
+
+        // Obrazovka modelu Modern Laptop ukáže tú istú tapetu ako okno notebooku. Pôvodná fotka z balíka mala
+        // pomer 1280 × 848, preto sa širšia tapeta oreže na stred (ako pri zobrazení tapety v okne).
+        private void ShowWallpaperOnLaptop(GameObject laptop)
+        {
+            var wallpaper = phone.Landscape;
+            if (wallpaper == null) return;
+            const float screenAspect = 1280f / 848f;
+            float aspect = (float)wallpaper.width / wallpaper.height;
+            var scale = aspect > screenAspect ? new Vector2(screenAspect / aspect, 1) : new Vector2(1, aspect / screenAspect);
+            var offset = new Vector2((1 - scale.x) / 2, (1 - scale.y) / 2);
+            foreach (var renderer in laptop.GetComponentsInChildren<Renderer>())
+            {
+                var materials = renderer.materials;
+                bool changed = false;
+                foreach (var material in materials)
+                {
+                    if (!material.name.StartsWith("screen_image")) continue;
+                    material.mainTexture = wallpaper;
+                    material.mainTextureScale = scale;
+                    material.mainTextureOffset = offset;
+                    changed = true;
+                }
+                if (changed) renderer.materials = materials;
+            }
         }
     }
 }
