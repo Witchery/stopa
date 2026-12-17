@@ -164,10 +164,14 @@ namespace Stopa
                 }
             }
             var laptopPosition = V(-1.20f, 1.17f, 2.16f);
-            // Modern Laptop (Unity Asset Store) je v StopaPrivate mimo gitu; bez neho sa použije Classic Laptop (CC0).
-            var laptop = AddImportedModel("notebook_laptop", "Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
-            if (laptop != null) ShowWallpaperOnLaptop(laptop);
-            else
+            // WebGL includes the team's ASUS model. Keep the notebook branch fallbacks for other builds.
+            var laptop = AddImportedModel("asus-laptop", "ASUS Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
+            if (laptop == null)
+            {
+                laptop = AddImportedModel("notebook_laptop", "Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
+                if (laptop != null) ShowWallpaperOnLaptop(laptop);
+            }
+            if (laptop == null)
                 laptop = AddImportedModel("classic_laptop", "Classic Laptop", laptopPosition, 180, 0.92f, 0.73f);
             if (laptop != null) ClickModel(Target.Laptop, laptop, V(0.05f, 0.06f, 0.05f));
             if (AddImportedModel("livros-books", "Books and bookends", V(-2.64f, 1.175f, 2.10f), 180, 0.54f, 0.30f, personal: true) == null)
@@ -180,7 +184,7 @@ namespace Stopa
                 AddImportedModel("gallinera_chair", "Gallinera Chair", V(-2.05f, 0.045f, 0.92f), 180, 0.82f, 0.76f);
         }
 
-        // Pohľadnica k narodeninám (C, R23). Predná strana je dočasná textúra, finálnu grafiku dodá Alex.
+        // Pohľadnica k narodeninám (C, R23). Rovnaká ilustrácia na stole aj v detaile.
         private void BuildPostcard(Vector3 position)
         {
             var card = Group("Birthday postcard", position);

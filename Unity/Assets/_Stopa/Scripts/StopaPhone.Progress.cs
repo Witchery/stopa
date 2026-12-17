@@ -21,6 +21,7 @@ namespace Stopa
             var progress = new JObject
             {
                 ["started"] = started,
+                ["dismissedAlerts"] = dismissedAlerts,
                 ["chat"] = run.Completed ? run.Snapshot() : null,
                 ["mixed"] = caseMixReady,
                 ["rulesSeen"] = rulesSeen,
@@ -76,6 +77,7 @@ namespace Stopa
                 wardrobePhotoRead = Flag(roomProgress["photo"]);
             }
             run.Restore(progress["chat"]);
+            ReadNumber(progress["dismissedAlerts"], IncomingCount("system"), out dismissedAlerts);
             storyCardsCompleted = run.Completed && Flag(progress["storyCardsCompleted"]);
             caseMixReady = Flag(progress["mixed"]);
             if (caseMixReady)

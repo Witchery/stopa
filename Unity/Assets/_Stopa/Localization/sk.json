@@ -1062,5 +1062,6 @@
   "report.ncsi": "Slovensko má v NCSI 87,5 bodu (17. miesto). Ako si na tom ty?",
   "report.ncsi.note": "NCSI hodnotí kybernetickú bezpečnosť štátov, tvoja STOPA hodnotí tvoje správanie v hre. Je to iné meranie, porovnanie je iba orientačné.",
   "report.ncsi.link": "National Cyber Security Index: ncsi.ega.ee",
-  "report.export.info": "Do súboru sa uložia iba body za ukazovatele kategórií 2 – 5. Bez mena a bez správ či hesiel z hry. Nič sa neodosiela na internet."
+  "report.export.info": "Do súboru sa uložia iba body za ukazovatele kategórií 2 – 5. Bez mena a bez správ či hesiel z hry. Nič sa neodosiela na internet.",
+  "live.security": "Bezpečnosť účtu"
 }

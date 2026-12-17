@@ -71,6 +71,7 @@ namespace Stopa
             EnsureCaseMix();
             actionCases[NotebookCase] = new ActionScenarioRun(ActionCaseDef(NotebookCase), M09Trusted);
             m09MailTime = DateTime.Now;
+            PlayNewMail();
             SaveProgress();
             ShowLaptopToast(T("nb.app.mail"), T("nb.m09.from"), T("nb.m09.subject"), () => OpenMail(NotebookCase));
             if (currentPage is Page.Home or Page.Mail)

@@ -1062,5 +1062,6 @@
   "report.ncsi": "Slovakia scores 87.5 points in the NCSI (17th place). How do you compare?",
   "report.ncsi.note": "The NCSI rates the cyber security of countries; your STOPA rates what you did in the game. It's a different measurement, so the comparison is only a rough guide.",
   "report.ncsi.link": "National Cyber Security Index: ncsi.ega.ee",
-  "report.export.info": "The file holds only your points for the category 2–5 indicators. No name, and no messages or passwords from the game. Nothing is sent to the internet."
+  "report.export.info": "The file holds only your points for the category 2–5 indicators. No name, and no messages or passwords from the game. Nothing is sent to the internet.",
+  "live.security": "Account security"
 }
