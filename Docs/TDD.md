@@ -84,9 +84,9 @@ Vetvy M11 označujú skúšobné odovzdanie údaja pomocou `leaks` v JSON. Stav 
 
 Samostatná tímová tabuľka ukazovateľov a maxím kyberindexu nie je v repozitári. Bodovanie nových ukazovateľov je pracovné. Zhoda s finálnou tabuľkou vyžaduje kontrolu tímu.
 
-## 10. Architektúra v0.7.0 [Návrh]
+## 10. Architektúra v0.7.0
 
-> **[Návrh]** podľa R36: túto časť pripravil Claude Code z kódu na vetve `feature/v070-zivy-telefon` (stav 13. 12. 2026, commit `88136e6`). Programátor ju skontroluje a zodpovedá za obsah. Kde text opisuje niečo, čo v kóde nie je, je to označené **[Návrh]** alebo **[Predpoklad]**. Zadanie je v `Docs/v070/spec-v070.md` a `Docs/v070/tikety.md`, správanie v klikacom prototype `Docs/v070/prototyp/prototyp.html` (otvor dvojklikom v prehliadači).
+> Kontrola oproti kódu vetvy `feature/platformy` zo 17. 12. 2026. Pôvodný návrh podľa R36 zostavil Claude Code. Rozsah opisujú [špecifikácia telefónu](v070/spec-v070.md) a [zadanie notebooku](v070/notebook/README.md). Neimplementované návrhy sú označené samostatne.
 
 ### 10.1 Komponenty a súbory
 
@@ -100,10 +100,10 @@ Celé UI je naďalej uGUI postavené v kóde. `StopaPhone` je jedna `partial` tr
 | Vzhľad | `Scripts/StopaPhone.Layout.cs`, `Art/Resources/Roboto-*.ttf`, `Art/Resources/MaterialSymbolsRounded-Regular.ttf` | stavový riadok a gestová lišta Androidu, písmo Roboto, ikony Material Symbols | T03 |
 | Izba a HUD | `Scripts/StopaRoom.cs`, `StopaRoom.Hud.cs`, `StopaRoom.Models.cs`, `StopaRoom.Clues.cs`, `StopaRoom.Inspect.cs` | lampa na začiatku vypnutá a tmavšia izba bez nej, pohľadnica na stole s 2D náhľadom (otáča sa, vedľa priblíženého telefónu), HUD s *Pokračovať na popoludnie* a *Tvoja STOPA*, šírka HUD podľa textu tlačidiel. Lístok s PIN-om a otáčanie telefónu sú odstránené | T02, T09 |
 | Debrief | `Scripts/StopaPhone.Activities.cs` | panel cez celú obrazovku nad izbou s 3 časťami, textom žiaka ako dôkazom a odsekom k PIN-u | T02, T08, T09 |
-| Notebook | `Scripts/StopaPhone.Laptop.cs`, `Scripts/StopaPhone.Lab.cs` | bez Snapchatu, Správ, Kontaktov a M08. Ostali Prípady, Tréning (s kartami ochrany), Tvoja STOPA a Nastavenia | T02, R26, R29 |
+| Notebook | `Scripts/StopaPhone.Laptop.cs`, `StopaPhone.Mail.cs`, `StopaPhone.Browser.cs`, `InboxDecisions.cs` | Plocha, Pošta, Prehliadač, pracovný panel, Tréning, Prípady, report a Nastavenia. Odkazy aj povolenia sú simulované. | M09, M13, S01 |
 | Scenár M08 | `Scripts/M08Run.cs`, `Scripts/ScenarioDefinition.cs`, `Resources/StopaScenarios/m08.json` | celé správanie M08 v dátach, nové voliteľné polia schémy (10.3), akcia `message` (10.4) | T07, T08 |
 | Texty | `Localization/sk.json`, `Localization/en.json` | nové kľúče s predponou `live.` | všetky |
-| Dočasná grafika | `Art/Resources/StopaUI/ui_pin_smudge.png`, `Art/Resources/StopaRoom/postcard-front.png` | **[Predpoklad]** dočasné súbory, finálne dodá grafik pod rovnakým názvom | T09 |
+| Grafika | `Art/Resources/StopaUI/ui_pin_smudge.png`, `Art/Resources/StopaRoom/postcard-*.png`, `Resources/LaptopArtwork.asset` | Obe strany pohľadnice, odtlačky a kolekcia textúr z `Art/Laptop`. | T09, M09 |
 
 ### 10.2 Časová os scenára
 
@@ -113,7 +113,7 @@ Celé UI je naďalej uGUI postavené v kóde. `StopaPhone` je jedna `partial` tr
 - **Plánovanie:** udalosť s `delaySeconds` > 0 sa zaradí do `pending` s časom `elapsed + delaySeconds`. Udalosť s 0 sa doručí hneď. Rovnaká udalosť (`kind`, `channel`, `textKey`) sa pri štarte a pri bežných akciách nenaplánuje dvakrát. Reakcie na správy (`onMatch`, `onPartial`, `onOther`, opakované `delayedEvents`) sa plánujú vždy.
 - **Doručenie:** `Tick` presunie splatné udalosti do `fired` a vráti ich. `HandleM08Events` z nich spraví správu vo vlákne, odznak, banner alebo notifikáciu a uloží postup.
 - **Rušenie:** akcia s `cancelTags` zruší čakajúce udalosti s danou značkou (odpoveď Dominikovi zruší nátlak `pressure`). Akcia s `cancelChannels` zruší všetko čakajúce na danom kanáli (zablokovanie a nahlásenie zrušia `chat_dominik`).
-- **Koniec:** *Pokračovať na popoludnie* v HUD volá `M08Run.Finish`. Ak bol kód poslaný, doručí čakajúce notifikácie (`FlushPending("notification")`). Ak žiak neurobil nič hodnotené, zapíše akciu `ignore`. Potom `Complete` vyhodnotí bodovanie.
+- **Koniec rána.** Ak odišiel kód, `M08Run.Finish` doručí čakajúce udalosti vrátane oboch bezpečnostných oznámení a správy od Kiky. `Complete` uzavrie hodnotenie. Bez hodnotenej akcie sa predtým zapíše `ignore`. Správy o prihlásení a hesle ostanú v Správach a vo vlákne Bezpečnosť účtu. Ich odstránenie z lišty je oddelené od prečítania. Po skončení rána už nie sú dostupné blokovanie, hlásenie ani hovor s Dominikom. Odpovede v otvorených konverzáciách po zhrnutí existujú len v pamäti a nemenia skóre.
 - „píše…“ (T10) nie je samostatná udalosť: zobrazí sa pred čakajúcou `chat_reply`, ak `elapsed >= DueTime − min(3, 0,8 + 0,03 × dĺžka textu)`.
 
 ### 10.3 Rozšírenie schémy `stopa-actions-v1`
@@ -177,19 +177,25 @@ Dátová časť funguje bez C#, ale živý telefón (vlákna, smerovanie textu, 
 
 ### 10.6 Čo sa neukladá a neexportuje (M04)
 
-- Text, ktorý žiak napíše, je iba v pamäti (`FiredEvent.Text`). `Snapshot()` udalosti s textom vynecháva, takže sa nedostane do `Stopa.Progress.v1`. Debrief ho ukáže z pamäti (`M08Run.PlayerTexts`).
+- Text M08 ostáva v pamäti v `drafts`, `FiredEvent.Text` a po uzavretí rána v `followUps`. `ActionScenarioRun.Snapshot()` vynecháva udalosti s textom. Debrief číta správy priamo z pamäte. Do `PlayerPrefs` sa ukladajú iba identifikátory hodnotených akcií, kľúče scénara, stav a skóre, nie voľný text. Formulár galérie nečíta údaje pri odoslaní. Polia vyprázdni pri odoslaní, zmene stránky a odchode zo zariadenia.
 - Rozohraný M08 sa neukladá: `Stopa.Progress.v1` nesie stav chatu iba po dokončení (`["chat"] = run.Completed ? run.Snapshot() : null`). Po reštarte začne M08 odznova (R24).
 - Odomknutie telefónu (`PhonePin.Unlocked`) je iba v pamäti, `Stopa.ChatUnlocked` sa už nezapisuje, Nová hra starý kľúč iba zmaže (R23).
 - Export `stopa-class-v1` sa v0.7.0 nezmenil: nesie iba skóre ukazovateľov kategórií 2 až 5, bez textov a bez dôkazov.
 
+### 10.6.1 Pošta a Prehliadač
+
+- Klik na oznámenie Foto klubu otvorí e-mail. `open_link` nasleduje po kliknutí na odkaz. Sekunda nad odkazom alebo klik na zámok zaznamená `inspect_domain`. Zatvorenie galérie zaznamená `close_page`, odoslanie formulára `sign_in` a hlásenie `report_invite`. Skóre 4.1 vrátane rozdielu medzi pravou a falošnou pozvánkou určuje `StopaCases/m09.json`.
+- Pre štyri ďalšie správy drží `InboxDecisions` iba číslo prvej voľby a príznaky odstránenia. Otvorenie správneho odkazu alebo nahlásenie či odstránenie podvodu pred otvorením má hodnotu 25. Po štvrtej voľbe dostane report skóre 4.2. Neskoršie odstránenie nemení prvú voľbu.
+- S01 simuluje kameru pri vstupe na veľtrh a mikrofón pri prezeraní rozpisu. Zámok zaznamená `check_context`. Voľby `allow_once` a `deny` uzavrú hodnotenie 3.2 podľa `s01.json`. Kľúče starších prekladov s príponou `contacts` sú zachované pre kompatibilitu. Hra nežiada skutočné oprávnenia.
+
 ### 10.7 Rozdiely medzi platformami
 
-Tabuľka rozdielov Windows / WebGL / Android pre T01, T06, T08, T09 a T11 je v `Docs/v070/spec-v070.md` §13 (podklady pre PR). Overené je iba správanie v Editore a vo Windows builde. Stmavnutie displeja po 20 s (R32) beží rovnako na všetkých platformách. **[Predpoklad]** Na Androide môže skôr zhasnúť skutočný displej zariadenia.
+Rozdiely Windows, WebGL a Androidu sú v [špecifikácii §13](v070/spec-v070.md). Stmavnutie je nastavené na 20 s bez aktivity. Na fyzickom zariadení treba overiť aj systémové uspávanie.
 
 ### 10.8 Známe riziká a otvorené body
 
-- **WebGL (M02):** build ešte nebol zostavený (O2). Textové pole `TMP_InputField` na mobile v prehliadači nemusí otvoriť virtuálnu klávesnicu alebo ju zakryje (spec §8).
-- **Android:** build zatiaľ neexistuje. Systémové gesto späť hra nezachytáva, dotykové gestá a lišta sú overené iba myšou.
-- **Dočasná grafika:** `ui_pin_smudge.png` (256 × 208, PNG s priehľadnosťou) a `postcard-front.png` (636 × 456, PNG) vygeneroval skript. Zadná strana pohľadnice nemá textúru, kreslí ju kód z textov `live.postcard.*`.
+- **WebGL (M02).** Build aj odosielanie cez prehliadač sa overovali v Chrome a v dotykovej emulácii. Zostáva skúška systémovej klávesnice na telefóne.
+- **Android.** V lokálnom Editore chýba Android Build Support. Emulácia dotyku v prehliadači nenahrádza skúšku APK.
+- **Čitateľnosť.** Pri PIN-e treba na malom displeji preveriť čitateľnosť pohľadnice a viditeľnosť odtlačkov pri lampe.
 - **Napojenie na M08:** živý telefón nie je všeobecný (10.5, krok 5).
 - **Plynulosť animácií T11** je overená iba logicky, nie vizuálne vo Windows builde.
