@@ -34,6 +34,16 @@ namespace Stopa.Editor
             }
         }
 
+        [MenuItem("STOPA/Build Windows x64")]
+        public static void BuildWindows()
+        {
+            string folder = Environment.GetEnvironmentVariable("STOPA_WINDOWS_OUTPUT");
+            if (string.IsNullOrWhiteSpace(folder))
+                folder = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "Builds", "Windows"));
+            Directory.CreateDirectory(folder);
+            BuildPlayer(BuildTarget.StandaloneWindows64, Path.Combine(folder, "STOPA.exe"));
+        }
+
         [MenuItem("STOPA/Build Android APK")]
         public static void BuildAndroid()
         {
