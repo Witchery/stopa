@@ -164,6 +164,9 @@ namespace Stopa
                 }
             }
 
+            var note = Row(list, laptopMode ? 116 : 155);
+            Label(note, "NCSI", T("report.ncsi"), 18, 5, width - 58, laptopMode ? 106 : 145,
+                laptopMode ? 29 : 32, Mist);
             int buttonY = laptopMode ? 731 : 1480;
             int buttonWidth = laptopMode ? 735 : 872;
             ButtonAt(pageRoot, "dossier.open", 60, buttonY, buttonWidth, laptopMode ? 91 : 115,
@@ -172,9 +175,10 @@ namespace Stopa
                 laptopMode ? buttonY : buttonY + 126, buttonWidth, laptopMode ? 91 : 105, ExportReport,
                 fontSize: laptopMode ? 35 : 40);
             save.interactable = categories > 0;
-            if (exportStatus != null)
-                Label(pageRoot, "Export message", exportStatus, 64, laptopMode ? 828 : 1715,
-                    laptopMode ? 1496 : 866, 43, 26, Mist);
+            var hint = Label(pageRoot, "Export message", exportStatus ?? T("report.scope"),
+                64, laptopMode ? 830 : 1715, laptopMode ? 1496 : 866, laptopMode ? 64 : 48, 26, Mist);
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 18;
         }
 
         private void ExportReport()

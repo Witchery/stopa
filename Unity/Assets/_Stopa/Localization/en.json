@@ -833,5 +833,11 @@
   "live.debrief.pin.locked": "You did not unlock Tomáš's phone. The PIN 1904 could be worked out from greasy fingerprints on the screen in the lamp light and from the birthday date on the postcard (19 April). Attempts: {0}.",
   "live.debrief.pin.protect": "This is exactly how someone could unlock your phone. A longer PIN or a password, face or fingerprint unlock, wiping the screen and no birthday dates will protect you.",
   "live.chat.typing": "typing…",
-  "live.security": "Account security"
+  "live.security": "Account security",
+  "welcome.title": "Act as you normally would",
+  "welcome.intro": "You will use a phone and a laptop. Do what you normally do on your phone or in your browser.",
+  "welcome.local": "Nothing you do in the game is sent online.",
+  "welcome.start": "Start",
+  "report.ncsi": "The NCSI rates the cybersecurity of countries. Your STOPA score reflects your choices in the game. The two scores cannot be compared directly.",
+  "report.scope": "Only anonymous indicator IDs and scores in categories 2–5 are saved. No names, messages or passwords."
 }

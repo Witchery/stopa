@@ -10,7 +10,7 @@ namespace Stopa
 {
     public sealed partial class StopaPhone
     {
-        private enum MenuPage { Closed, Title, Pause, Settings }
+        private enum MenuPage { Closed, Title, Pause, Settings, Welcome }
 
         private StopaRoom room;
         private CanvasGroup gameInput;
@@ -33,6 +33,7 @@ namespace Stopa
             {
                 case MenuPage.Closed: ShowMenu(MenuPage.Pause); break;
                 case MenuPage.Pause: CloseMenu(); break;
+                case MenuPage.Welcome: ShowMenu(MenuPage.Title); break;
                 case MenuPage.Settings: ShowMenu(menuReturn); break;
             }
         }
@@ -78,7 +79,14 @@ namespace Stopa
                 FramedSurface(menuLayout, "Menu surface", 0, 0, 700, 802, Night, Seam);
             var priorFirstButton = firstButton;
             firstButton = null;
-            if (page == MenuPage.Settings)
+            if (page == MenuPage.Welcome)
+            {
+                Label(menuLayout, "Before play", T("welcome.title"), 50, 60, 610, 148, 58, Cream, true);
+                Label(menuLayout, "Introduction", T("welcome.intro"), 50, 210, 600, 255, 38, Cream);
+                Label(menuLayout, "Privacy", T("welcome.local"), 50, 473, 600, 116, 35, Mint, true);
+                MenuAction("welcome.start", 50, 642, 600, Mark.Play, BeginOrResume, true);
+            }
+            else if (page == MenuPage.Settings)
                 BuildMenuSettings();
             else
                 BuildMenuActions(titleScreen);
@@ -176,6 +184,11 @@ namespace Stopa
 
         private void BeginOrResume()
         {
+            if (!started && menuPage == MenuPage.Title)
+            {
+                ShowMenu(MenuPage.Welcome);
+                return;
+            }
             started = true;
             SaveProgress();
             CloseMenu();
