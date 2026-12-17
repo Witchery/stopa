@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Stopa>../../Assets/_Stopa</Stopa>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Stopa)/Scripts/ScenarioDefinition.cs;$(Stopa)/Scripts/M08Run.cs;$(Stopa)/Scripts/InboxDecisions.cs" />
+    <Reference Include="../../Library/PackageCache/com.unity.nuget.newtonsoft-json@*/Runtime/AOT/Newtonsoft.Json.dll" />
+    <None Include="$(Stopa)/Resources/StopaCases/*.json;$(Stopa)/Resources/StopaScenarios/m08.json" Link="Cases/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
