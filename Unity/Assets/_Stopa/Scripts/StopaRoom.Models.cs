@@ -58,13 +58,14 @@ namespace Stopa
             return Model(name, PrimitiveType.Cube, V(x, y, z), V(width, height, depth), color, parent, unlit);
         }
 
-        private void Clickable(Target target, Vector3 position, Vector3 size, Transform parent = null)
+        private Transform Clickable(Target target, Vector3 position, Vector3 size, Transform parent = null)
         {
             var hit = Group(target + " Hit", position, parent);
             hit.gameObject.layer = 28;
             var collider = hit.gameObject.AddComponent<BoxCollider>();
             collider.size = size;
             interactive.Add(collider, target);
+            return hit;
         }
 
         private Light MakeLight(string name, LightType type, Vector3 position, Color color, float power, float range)
@@ -279,7 +280,11 @@ namespace Stopa
                     break;
                 }
             }
+            // Pevná plocha vo dverách funguje pri zatvorených aj otvorených dverách. Druhá plocha je pripnutá na krídlo,
+            // aby sa otvorené dvere dali zavrieť aj klikom na samotné krídlo (TC-IZBA-02).
             Clickable(Target.Door, V(-4.02f, 1.26f, 0.62f), V(0.22f, 2.48f, 1.24f));
+            if (doorHinge != null)
+                Clickable(Target.Door, V(-4.02f, 1.26f, 0.62f), V(0.22f, 2.48f, 1.24f)).SetParent(doorHinge, true);
         }
 
         // Obrazovka modelu Modern Laptop ukáže tú istú tapetu ako okno notebooku. Pôvodná fotka z balíka mala
