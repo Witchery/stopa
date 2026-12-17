@@ -72,6 +72,8 @@ namespace Stopa
         private const float CopiedToastSeconds = 2.5f;
         private const float ChatListHeight = 1225f;
         private readonly Dictionary<string, string> drafts = new Dictionary<string, string>();
+        // Replies after debrief belong only to the open chat, never to the closed assessment.
+        private readonly Dictionary<string, List<string>> followUps = new();
         private string chatClipboard;
         private TMP_InputField composer;
         private bool composerRefocus;
@@ -718,9 +720,19 @@ namespace Stopa
         {
             drafts.TryGetValue(channel, out string text);
             if (string.IsNullOrWhiteSpace(text)) return;
+            if (channel == "chat_dominik" && run.DominikClosed) return;
             drafts[channel] = "";
             keepComposerFocus = true;
-            if (channel == "chat_dominik") SendM08Message("reply_dominik", text);
+            if (run.Completed)
+            {
+                if (!followUps.TryGetValue(channel, out var messages))
+                    followUps[channel] = messages = new List<string>();
+                messages.Add(text.Trim());
+                PlayEffect(sent);
+                lastArrivals[channel] = DateTime.Now;
+                Show(currentPage);
+            }
+            else if (channel == "chat_dominik") SendM08Message("reply_dominik", text);
             else if (channel == "chat_mama") SendM08Message("reply_mom", text);
             else
             {

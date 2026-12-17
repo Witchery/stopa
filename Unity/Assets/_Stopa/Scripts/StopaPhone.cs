@@ -517,6 +517,7 @@ namespace Stopa
             eventArrivals.Clear();
             readCounts.Clear();
             dismissedAlerts = 0;
+            followUps.Clear();
             drafts.Clear();
             chatClipboard = null;
             keepComposerFocus = false;
@@ -715,6 +716,8 @@ namespace Stopa
 
         private string ThreadPreview(string channel)
         {
+            if (followUps.TryGetValue(channel, out var messages) && messages.Count > 0)
+                return string.Format(T("live.chat.you"), messages[messages.Count - 1]);
             var events = run.Core.FiredEvents;
             for (int i = events.Count - 1; i >= 0; i--)
             {
@@ -779,8 +782,7 @@ namespace Stopa
                 Label(status.rectTransform, "Status text", T(run.Blocked ? "m08.status.blocked" : "m08.status.reported"),
                     30, 14, 812, 90, 36, Ink, true, TextAlignmentOptions.Center);
             }
-            else if (!run.Completed)
-                DrawComposer("chat_dominik");
+            else DrawComposer("chat_dominik");
 
             if (dominikMenuOpen && !run.Completed)
             {
@@ -802,7 +804,7 @@ namespace Stopa
             MarkRead("chat_mama");
             var conversation = Scroll(pageRoot, 60, 365, 872, ChatListHeight);
             DrawChannelMessages(conversation, "chat_mama");
-            if (!run.Completed) DrawComposer("chat_mama");
+            DrawComposer("chat_mama");
         }
 
         private void ShowThreadChat()
@@ -823,7 +825,7 @@ namespace Stopa
             MarkRead(channel);
             var conversation = Scroll(pageRoot, 60, 365, 872, ChatListHeight);
             DrawChannelMessages(conversation, channel);
-            if (!run.Completed) DrawComposer(channel);
+            DrawComposer(channel);
         }
 
         private void DrawChannelMessages(RectTransform container, string channel)
@@ -842,6 +844,8 @@ namespace Stopa
                 bool outgoing = ev.Kind is "player_reply" or "player_text";
                 Bubble(container, ev.Text ?? ev.TextKey, outgoing, ev.Text != null);
             }
+            if (followUps.TryGetValue(channel, out var messages))
+                foreach (string text in messages) Bubble(container, text, true, true);
             if (IsTyping(channel)) TypingBubble(container);
         }
 
