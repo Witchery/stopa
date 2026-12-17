@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -37,94 +38,151 @@ namespace Stopa
         {
             laptopWindow = null;
             desktopLauncher = null;
+            mailStatus = null;
             Fill(pageRoot, "Desktop", ScreenInk);
             CoverArt(pageRoot, .88f);
             Wash(pageRoot, "Desktop shadow", new Color(.02f, .07f, .09f, .04f), new Color(.02f, .07f, .09f, .72f));
 
-            LaptopShortcut("lab.nav", 26, Page.Lab);
-            LaptopShortcut("cases.title", 150, Page.Cases);
-            LaptopShortcut("report.title", 274, Page.Report);
-            LaptopShortcut("ui.settings", 398, Page.Settings);
+            // Plocha notebooku (README notebooku): Prehliadač a Pošta, Fotky a Správy prídu vo v0.8.0.
+            NotebookIcon("nb.app.browser", "ui_nb_browser", 14, 26, ColorFrom(0x2F6FDE), Mark.Window, () => OpenLaptopApp(Page.Browser));
+            NotebookIcon("nb.app.mail", "ui_nb_mail", 14, 150, ColorFrom(0x1F8A8A), Mark.Mail, () => OpenLaptopApp(Page.Mail), UnreadMail());
+            NotebookIcon("nb.app.photos", "ui_nb_photos", 14, 274, ColorFrom(0xD9822B), Mark.PhotoPin, null);
+            NotebookIcon("nb.app.messages", "ui_nb_messages", 14, 398, ColorFrom(0x6B5BD6), Mark.Chat, null);
+            // Dočasné ikony doterajších appiek, kým ich v0.8.0 nenahradí (R49).
+            LaptopShortcut("cases.title", 150, 26, Page.Cases);
+            LaptopShortcut("lab.nav", 150, 150, Page.Lab);
+            LaptopShortcut("report.title", 150, 274, Page.Report);
+            LaptopShortcut("ui.settings", 150, 398, Page.Settings);
 
-            if (page != Page.Home)
+            if (page is Page.Home or Page.Mail or Page.Browser)
+                DrawNotebookWindows(page);
+            else if (page == Page.Settings)
+            {
+                DrawNotebookWindows(Page.Home);
+                DrawSettingsWindow();
+            }
+            else
                 BuildLaptopWindow(page);
             BuildTaskbar();
         }
 
+        // Okno doterajších appiek so svetlým rámom ako Pošta a Prehliadač. Prípady a Tréning majú aj svetlý obsah
+        // (svetlá paleta), Tvoja STOPA zatiaľ ostáva tmavá (úprava reportu N3 v ďalšom tagu).
         private void BuildLaptopWindow(Page page)
         {
             var desktop = pageRoot;
-            laptopWindow = Box(desktop, "App window", 147, 53, 1484, 850);
-            Panel(laptopWindow, "Window shadow", 10, 16, 1484, 850, new Color(.012f, .025f, .034f, .69f));
-            bool darkWindow = LaptopApp(page) is Page.Cases or Page.Report || page is Page.RoomTasks or Page.Badges;
-            var surface = Panel(laptopWindow, "Window surface", 0, 0, 1484, 850, darkWindow ? Night : Paper);
-            surface.raycastTarget = true;
-            Panel(laptopWindow, "Title bar", 0, 0, 1484, 67, Night);
-            Rule(laptopWindow, "Window frame", 24, 64, 1436, 2, Seam);
             Page app = LaptopApp(page);
+            bool light = app is Page.Cases or Page.Lab;
+            const float width = 1484, height = 850, bar = 44;
+            laptopWindow = NotebookWindow("App window", 147, 53, width, height, app, true, WinBar, bar,
+                MinimizeLaptopWindow, () => ShowNotebook(Page.Mail));
+            var surface = laptopWindow.Find("Window surface").GetComponent<UnityEngine.UI.Image>();
+            // Tréning má biele karty, preto jemne sivý podklad; Prípady kreslia vlastný biely podklad.
+            surface.color = app == Page.Lab ? Paper : light ? Color.white : Night;
             string key = LaptopAppName(app);
-            Glyph(laptopWindow, AppMark(key), 25, 16, 35, AppTint(key));
-            Label(laptopWindow, "Window title", T(key), 76, 3, 1120, 57, 33, Cream, true);
-            var minimize = DesktopButton(laptopWindow, "Minimize laptop app", "", 1316, 7, 68, 51, MinimizeLaptopWindow);
-            var close = DesktopButton(laptopWindow, "Close laptop app", "", 1398, 7, 68, 51, () => Show(Page.Home));
-            Glyph(minimize, Mark.Minimize, 19, 10, 31, Cream);
-            Glyph(close, Mark.Close, 19, 10, 31, Cream);
+            var previousFont = activeFont;
+            activeFont = phoneFont;
+            if (!DrawLaptopAppArt(laptopWindow, key, 14, 8, 28))
+                Glyph(laptopWindow, AppMark(key), 16, 10, 24, WinInk);
+            Label(laptopWindow, "Window title", T(key), 52, 0, 800, bar, 20, WinInk, true);
+            activeFont = previousFont;
+            if (!light) Rule(laptopWindow, "Content backdrop", 0, bar, width, height - bar, Night);
 
-            pageRoot = Box(laptopWindow, "App content", 38, 65, 1680, 942);
+            pageRoot = Box(laptopWindow, "App content", (width - 1680 * .82f) / 2, bar + 4, 1680, 942);
             pageRoot.localScale = Vector3.one * 0.82f;
-            switch (page)
+            LightTheme = light;
+            // Svetlé okná píšu písmom Roboto ako Pošta a Prehliadač.
+            if (light) activeFont = phoneFont;
+            try
             {
-                case Page.Settings: LaptopSettings(); break;
-                case Page.Card: DrawSafetyCards(false); break;
-                case Page.Lab: ShowLab(); break;
-                case Page.Links: LaptopLinks(); break;
-                case Page.Password: DrawPasswordChallenge(); break;
-                case Page.Guide: DrawSafetyCards(true); break;
-                case Page.Dossier: DrawDossier(); break;
-                case Page.Cases: DrawCases(); break;
-                case Page.Case: DrawCase(); break;
-                case Page.Report: DrawReport(); break;
-                case Page.BrowserScan: DrawBrowserScan(); break;
-                case Page.ServerDemo: DrawServerDemo(); break;
-                case Page.RoomTasks: DrawRoomTasks(); break;
-                case Page.Badges: DrawBadges(); break;
+                switch (page)
+                {
+                    case Page.Card: DrawSafetyCards(false); break;
+                    case Page.Lab: ShowLab(); break;
+                    case Page.Links: LaptopLinks(); break;
+                    case Page.Password: DrawPasswordChallenge(); break;
+                    case Page.Guide: DrawSafetyCards(true); break;
+                    case Page.Dossier: DrawDossier(); break;
+                    case Page.Cases: DrawCases(); break;
+                    case Page.Case: DrawCase(); break;
+                    case Page.Report: DrawReport(); break;
+                    case Page.BrowserScan: DrawBrowserScan(); break;
+                    case Page.ServerDemo: DrawServerDemo(); break;
+                    case Page.RoomTasks: DrawRoomTasks(); break;
+                    case Page.Badges: DrawBadges(); break;
+                }
+            }
+            finally
+            {
+                LightTheme = false;
+                activeFont = previousFont;
             }
             pageRoot = desktop;
         }
 
-        private void LaptopShortcut(string key, int y, Page app)
-        {
-            var shortcut = Panel(pageRoot, key, 14, y, 123, 114, Color.white);
-            DarkButton(shortcut, () => OpenLaptopApp(app));
-            AppGlyph(shortcut.rectTransform, key, 28, 6, 66);
-            CompactCaption(shortcut.rectTransform, T(key), 123, 34, 75, 21);
-        }
+        private void LaptopShortcut(string key, int x, int y, Page app) =>
+            NotebookIcon(key, LaptopAppArtName(key), x, y, Color.Lerp(AppTint(key), Color.black, .45f), AppMark(key),
+                () => OpenLaptopApp(app));
 
+        private const float TaskbarY = 944, TaskbarHeight = 56, TaskbarSlot = 54;
+
+        // Svetlý panel úloh podľa návrhu notebooku: ikony v strede bez popisov, čas a dátum vpravo.
+        // Doterajšie appky (R49) sú v paneli iba vtedy, keď sú otvorené; spúšťajú sa z plochy a zo Štartu.
         private void BuildTaskbar()
         {
-            var taskbar = FramedSurface(pageRoot, "Taskbar", 11, 923, 1658, 77, Night, Seam);
-            var start = DesktopButton(taskbar, "Desktop Start", "", 16, 8, 146, 61, ToggleDesktopLauncher);
-            Glyph(start, Mark.Menu, 18, 19, 25, Mint);
-            Label(start, "Caption", T("desktop.start"), 54, 2, 78, 57, 26, Cream, true);
-            AddTaskbarApp(taskbar, Page.Lab, 176);
-            AddTaskbarApp(taskbar, Page.Cases, 326);
-            AddTaskbarApp(taskbar, Page.Report, 476);
-            AddTaskbarApp(taskbar, Page.Settings, 626);
-            Rule(taskbar, "Clock divider", 1488, 20, 2, 38, Seam);
-            LiveClock(Label(taskbar, "Clock", Clock(DateTime.Now), 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight));
+            var previousFont = activeFont;
+            activeFont = phoneFont;
+            var taskbar = Box(pageRoot, "Taskbar", 0, TaskbarY, 1680, TaskbarHeight);
+            Image(taskbar, WinBar).raycastTarget = true;
+            Rule(taskbar, "Taskbar line", 0, 0, 1680, 1, WinLine);
+
+            var pins = new System.Collections.Generic.List<Page> { Page.Home, Page.Browser, Page.Mail };
+            Page legacy = LaptopApp(currentPage);
+            if (currentPage is not (Page.Home or Page.Mail or Page.Browser) && !pins.Contains(legacy))
+                pins.Add(legacy);
+            float x = 840 - pins.Count * TaskbarSlot / 2f;
+            foreach (Page app in pins)
+            {
+                if (app == Page.Home) TaskbarStart(taskbar, x);
+                else AddTaskbarApp(taskbar, app, x);
+                x += TaskbarSlot;
+            }
+
+            LiveClock(Label(taskbar, "Clock", Clock(DateTime.Now), 1680 - 196, 6, 180, 24, 18, WinInk, false,
+                TextAlignmentOptions.MidlineRight));
+            Label(taskbar, "Date", DateTime.Now.ToString(T("nb.taskbar.date"), CultureInfo.InvariantCulture),
+                1680 - 196, 28, 180, 22, 16, WinInk, false, TextAlignmentOptions.MidlineRight);
+            activeFont = previousFont;
         }
 
-        private void AddTaskbarApp(RectTransform taskbar, Page app, int x)
+        private void TaskbarStart(RectTransform taskbar, float x)
+        {
+            var start = Panel(taskbar, "Desktop Start", x + 3, 4, 48, 48, WinBar);
+            FlatButton(start, ToggleDesktopLauncher, WinBar, WinHover);
+            if (!DrawPilotArt(start.rectTransform, "ui_nb_start", 8, 8, 32))
+                Glyph(start.rectTransform, Mark.Menu, 11, 11, 26, WinInk);
+        }
+
+        private void AddTaskbarApp(RectTransform taskbar, Page app, float x)
         {
             string key = LaptopAppName(app);
-            var pin = DesktopButton(taskbar, key + " pin", "", x, 8, 140, 61, () => OpenLaptopApp(app));
-            Glyph(pin, AppMark(key), 10, 15, 29, AppTint(key));
-            var label = Label(pin, "App label", T(key), 45, 3, 88, 55, 20, Cream, true);
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 13;
-            label.fontSizeMax = 20;
-            if (currentPage != Page.Home && LaptopApp(currentPage) == app)
-                Rule(pin, "Running", 50, 55, 40, 3, Amber);
+            var pin = Panel(taskbar, key + " pin", x + 3, 4, 48, 48, WinBar);
+            FlatButton(pin, () => OpenLaptopApp(app), WinBar, WinHover);
+            var face = pin.rectTransform;
+            if (!DrawLaptopAppArt(face, key, 8, 8, 32))
+                Glyph(face, AppMark(key), 10, 10, 28, Color.Lerp(AppTint(key), Color.black, .45f));
+            bool running = app switch
+            {
+                Page.Mail => mailOpen,
+                Page.Browser => browserOpen,
+                _ => currentPage != Page.Home && LaptopApp(currentPage) == app
+            };
+            bool active = running && LaptopApp(currentPage) == app && (laptopWindow == null || laptopWindow.gameObject.activeSelf);
+            if (running)
+                Panel(face, "Running", active ? 15 : 20, 44, active ? 18 : 8, 3, active ? WinLink : WinMuted);
+            int unread = app == Page.Mail ? UnreadMail() : 0;
+            if (unread > 0)
+                UnreadBadge(face, 30, -2, unread, 20, 13);
         }
 
         private void ToggleDesktopLauncher()
@@ -136,19 +194,30 @@ namespace Stopa
                 if (open) SelectLauncher();
                 return;
             }
-            desktopLauncher = FramedSurface(pageRoot, "Start launcher", 16, 336, 448, 574, Night, Seam);
-            Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 62, 34, Cream, true);
-            Rule(desktopLauncher, "Launcher divider", 27, 74, 394, 2, Seam);
-            int y = 84;
-            foreach (Page app in new[] { Page.Cases, Page.Lab, Page.Report, Page.Settings })
+            var apps = new[] { Page.Browser, Page.Mail, Page.Cases, Page.Lab, Page.Report, Page.Settings };
+            const float width = 460, rowHeight = 60;
+            float height = 76 + apps.Length * rowHeight + 14;
+            var previousFont = activeFont;
+            activeFont = phoneFont;
+            desktopLauncher = Box(pageRoot, "Start launcher", 840 - width / 2, TaskbarY - height - 12, width, height);
+            Panel(desktopLauncher, "Launcher shadow", 4, 8, width, height, new Color(0, 0, 0, .3f));
+            var border = Panel(desktopLauncher, "Launcher border", 0, 0, width, height, WinLine);
+            border.raycastTarget = true;
+            Panel(desktopLauncher, "Launcher surface", 1.5f, 1.5f, width - 3, height - 3, Color.white);
+            Label(desktopLauncher, "Heading", T("desktop.apps"), 26, 14, width - 52, 48, 22, WinInk, true);
+            float y = 76;
+            foreach (Page app in apps)
             {
                 string key = LaptopAppName(app);
-                var launcherApp = DesktopButton(desktopLauncher, key + " launcher", "", 23, y, 402, 58, () => OpenLaptopApp(app));
-                Glyph(launcherApp, AppMark(key), 18, 12, 34, AppTint(key));
-                Label(launcherApp, "App label", T(key), 71, 3, 280, 52, 28, Cream, true);
-                Glyph(launcherApp, Mark.Arrow, 358, 16, 24, Mist);
-                y += 66;
+                var row = Panel(desktopLauncher, key + " launcher", 12, y, width - 24, rowHeight - 4, Color.white);
+                FlatButton(row, () => OpenLaptopApp(app), Color.white, WinHover);
+                var face = row.rectTransform;
+                if (!DrawLaptopAppArt(face, key, 14, 8, 40))
+                    Glyph(face, AppMark(key), 20, 14, 28, Color.Lerp(AppTint(key), Color.black, .45f));
+                Label(face, "App label", T(key), 70, 0, width - 110, rowHeight - 4, 20, WinInk);
+                y += rowHeight;
             }
+            activeFont = previousFont;
             SelectLauncher();
         }
 
@@ -169,6 +238,16 @@ namespace Stopa
         {
             if (desktopLauncher != null)
                 desktopLauncher.gameObject.SetActive(false);
+            if (app == Page.Mail)
+            {
+                OpenMail();
+                return;
+            }
+            if (app == Page.Browser)
+            {
+                OpenBrowser();
+                return;
+            }
             if (laptopWindow != null && LaptopApp(currentPage) == app)
             {
                 laptopWindow.gameObject.SetActive(true);
@@ -178,11 +257,31 @@ namespace Stopa
             else Show(app);
         }
 
+        // Dočasné ikony appiek notebooku (StopaUI/ui_nb_*.png); appky bez ikony kreslia znak ako doteraz.
+        private static string LaptopAppArtName(string key) => key switch
+        {
+            "nb.app.browser" => "ui_nb_browser",
+            "nb.app.mail" => "ui_nb_mail",
+            "cases.title" => "ui_nb_cases",
+            "lab.nav" => "ui_nb_training",
+            "ui.settings" => "ui_nb_settings",
+            "report.title" => "ui_icon_report",
+            _ => null
+        };
+
+        private static bool DrawLaptopAppArt(RectTransform parent, string key, float x, float y, float size)
+        {
+            string art = LaptopAppArtName(key);
+            return art != null && DrawPilotArt(parent, art, x, y, size);
+        }
+
         private static Page LaptopApp(Page page) => page switch
         {
             Page.Lab or Page.Links or Page.Password or Page.Guide or Page.Card or Page.RoomTasks or Page.Badges => Page.Lab,
             Page.Cases or Page.Case or Page.BrowserScan or Page.ServerDemo => Page.Cases,
             Page.Report or Page.Dossier => Page.Report,
+            Page.Mail => Page.Mail,
+            Page.Browser => Page.Browser,
             _ => Page.Settings
         };
 
@@ -191,6 +290,8 @@ namespace Stopa
             Page.Lab => "lab.nav",
             Page.Cases => "cases.title",
             Page.Report => "report.title",
+            Page.Mail => "nb.app.mail",
+            Page.Browser => "nb.app.browser",
             _ => "ui.settings"
         };
 
@@ -275,16 +376,6 @@ namespace Stopa
             Paragraph(main, lastLinkCorrect ? "lab.links.correct" : "lab.links.incorrect", 45, lastLinkCorrect ? Teal : Warning, true);
             Paragraph(main, LinkLessons[linkIndex], 42, Ink);
             LaptopAction("lab.next", 232, AdvanceLink, true);
-        }
-
-        private void LaptopSettings()
-        {
-            LaptopHeader("ui.settings", "lab.subtitle");
-            Label(pageRoot, "Language", T("ui.language"), MainX, 227, 870, 78, 47, Ink, true);
-            ButtonAt(pageRoot, "Slovenčina", MainX, 344, 412, 113, () => SetLanguage(false), !inEnglish, literal: true);
-            ButtonAt(pageRoot, "English", MainX + 455, 344, 412, 113, () => SetLanguage(true), inEnglish, literal: true);
-            Label(pageRoot, "Gameplay", T("prefs.gameplay"), MainX, 499, 870, 70, 47, Ink, true);
-            DevicePreferences(MainX, 593, 867, 92, 102);
         }
     }
 }

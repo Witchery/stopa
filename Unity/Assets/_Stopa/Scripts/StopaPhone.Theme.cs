@@ -6,13 +6,28 @@ namespace Stopa
 {
     public sealed partial class StopaPhone
     {
-        internal static readonly Color Night = ColorFrom(0x0B181F);
-        internal static readonly Color Glass = ColorFrom(0x142932);
-        internal static readonly Color Seam = ColorFrom(0x29434A);
-        internal static readonly Color Cream = ColorFrom(0xF5F1E5);
-        internal static readonly Color Mist = ColorFrom(0xACC1C0);
-        internal static readonly Color Mint = ColorFrom(0x9FE5D4);
-        internal static readonly Color Amber = ColorFrom(0xF1CB8E);
+        // Tmavá paleta hry. Pri kreslení okien Prípady a Tréning na notebooku platí svetlá paleta (LightTheme),
+        // aby okná zodpovedali Pošte, Prehliadaču a Nastaveniam. Telefón a izba ostávajú tmavé.
+        internal static bool LightTheme;
+        private static readonly Color NightDark = ColorFrom(0x0B181F), NightLight = Color.white;
+        private static readonly Color GlassDark = ColorFrom(0x142932), GlassLight = ColorFrom(0xF3F6F6);
+        private static readonly Color SeamDark = ColorFrom(0x29434A), SeamLight = ColorFrom(0xDCE3E4);
+        private static readonly Color CreamDark = ColorFrom(0xF5F1E5), CreamLight = ColorFrom(0x1B2224);
+        private static readonly Color MistDark = ColorFrom(0xACC1C0), MistLight = ColorFrom(0x5A6568);
+        private static readonly Color MintDark = ColorFrom(0x9FE5D4), MintLight = ColorFrom(0x1F7A6C);
+        private static readonly Color AmberDark = ColorFrom(0xF1CB8E), AmberLight = ColorFrom(0xB45309);
+        internal static Color Night => LightTheme ? NightLight : NightDark;
+        internal static Color Glass => LightTheme ? GlassLight : GlassDark;
+        internal static Color Seam => LightTheme ? SeamLight : SeamDark;
+        internal static Color Cream => LightTheme ? CreamLight : CreamDark;
+        internal static Color Mist => LightTheme ? MistLight : MistDark;
+        internal static Color Mint => LightTheme ? MintLight : MintDark;
+        internal static Color Amber => LightTheme ? AmberLight : AmberDark;
+
+        // Pastelová farba textu alebo znaku: vo svetlej palete stmavená, aby bola čitateľná na bielej.
+        internal static Color Accented(Color pastel) => LightTheme ? Color.Lerp(pastel, Color.black, .55f) : pastel;
+        // Tmavé podfarbenie plochy (napr. zlá odpoveď): vo svetlej palete jemný svetlý odtieň tej istej farby.
+        internal static Color Backdrop(Color dark) => LightTheme ? Color.Lerp(dark, Color.white, .86f) : dark;
 
         internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check, Badge, School, Pin, Portrait, PhotoPin, Contacts, Lock, Code, Phone }
 
@@ -78,11 +93,22 @@ namespace Stopa
         internal static void ChromeButton(Button button, bool primary)
         {
             var colors = button.colors;
-            colors.normalColor = primary ? Amber : Glass;
-            colors.highlightedColor = primary ? ColorFrom(0xFFE0AE) : ColorFrom(0x26464B);
-            colors.selectedColor = primary ? ColorFrom(0xFFDBA1) : ColorFrom(0x24494F);
-            colors.pressedColor = primary ? ColorFrom(0xDDB173) : ColorFrom(0x0D1D23);
-            colors.disabledColor = ColorFrom(0x28373A);
+            if (LightTheme)
+            {
+                colors.normalColor = primary ? Amber : ColorFrom(0xE9EEEF);
+                colors.highlightedColor = primary ? ColorFrom(0x9A4708) : ColorFrom(0xDCE4E6);
+                colors.selectedColor = primary ? ColorFrom(0x9A4708) : ColorFrom(0xDCE4E6);
+                colors.pressedColor = primary ? ColorFrom(0x7C3906) : ColorFrom(0xCBD5D8);
+                colors.disabledColor = ColorFrom(0xF1F4F4);
+            }
+            else
+            {
+                colors.normalColor = primary ? Amber : Glass;
+                colors.highlightedColor = primary ? ColorFrom(0xFFE0AE) : ColorFrom(0x26464B);
+                colors.selectedColor = primary ? ColorFrom(0xFFDBA1) : ColorFrom(0x24494F);
+                colors.pressedColor = primary ? ColorFrom(0xDDB173) : ColorFrom(0x0D1D23);
+                colors.disabledColor = ColorFrom(0x28373A);
+            }
             colors.fadeDuration = .14f;
             button.colors = colors;
         }
@@ -104,6 +130,8 @@ namespace Stopa
             "app.contacts.name" => Mark.Phone,
             "cases.title" => Mark.Shield,
             "lab.nav" => Mark.Search,
+            "nb.app.mail" => Mark.Mail,
+            "nb.app.browser" => Mark.Window,
             _ => Mark.Tune
         };
 
@@ -115,6 +143,8 @@ namespace Stopa
             "app.contacts.name" => ColorFrom(0x9FE5C1),
             "cases.title" => Amber,
             "lab.nav" => ColorFrom(0xD5C7F8),
+            "nb.app.mail" => ColorFrom(0x7FD6D0),
+            "nb.app.browser" => ColorFrom(0x9CBDFF),
             _ => Cream
         };
 

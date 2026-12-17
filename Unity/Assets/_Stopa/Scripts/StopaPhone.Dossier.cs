@@ -13,7 +13,7 @@ namespace Stopa
         {
             ("name", "m11", Mark.Badge), ("school", "m11", Mark.School),
             ("place", "m11", Mark.Pin), ("photo", "m11", Mark.Portrait),
-            ("gps", "s02", Mark.PhotoPin), ("contacts", "s01", Mark.Contacts),
+            ("gps", "s02", Mark.PhotoPin), ("microphone", "s01", Mark.Sound),
             ("login", "m09", Mark.Lock), ("code", "m08", Mark.Code)
         };
         private readonly HashSet<string> leaks = new HashSet<string>();
@@ -120,7 +120,7 @@ namespace Stopa
                 string caused = nikoLeaks.Count == 0 ? T("m11.debrief.caused.clean") : T("m11.debrief.caused.leaked");
                 DrawDebriefCard(list, w - 16, "debrief.heading.did", did, Amber);
                 DrawDebriefCard(list, w - 16, "debrief.heading.caused", caused,
-                    nikoLeaks.Count > 0 ? ColorFrom(0xFFC3A8) : Cream);
+                    nikoLeaks.Count > 0 ? Accented(ColorFrom(0xFFC3A8)) : Cream);
                 DrawDebriefCard(list, w - 16, "debrief.heading.protect", T("m11.tip"), Mint);
 
                 int btnY = laptopMode ? 692 : 1480;
@@ -153,11 +153,12 @@ namespace Stopa
         {
             var row = Row(list, photo ? 197 : 100);
             int inset = reply ? 43 : 0;
+            // Farby bublín ako v chate telefónu (Bubble): prijatá svetlá, odoslaná mätová, tmavý text.
             var bubble = FramedSurface(row, "Conversation bubble", inset, 0, width - 43, photo ? 190 : 93,
-                ColorFrom(reply ? 0x254842u : 0x1C373Eu), Seam);
+                ColorFrom(reply ? 0xCCE8DFu : 0xFCFCF7u), ColorFrom(reply ? 0xB4D9CCu : 0xDCE3E4u));
             if (photo) DrawPilotArt(bubble, "ui_chat_photo_player", 14, 11, 164);
             Label(bubble, reply ? "Player reply" : "Niko message", text, photo ? 189 : 14, 4, width - (photo ? 246 : 71), 84,
-                laptopMode ? 27 : 36, Cream, reply);
+                laptopMode ? 27 : 36, Ink, reply);
         }
 
         private static bool DrawPilotArt(RectTransform parent, string key, float x, float y, float size)

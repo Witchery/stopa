@@ -101,6 +101,12 @@ namespace Stopa
                     }
                 }
             }
+            // M13 (Pošta) nie je v Prípadoch ani v mixe pravých a falošných variantov, obnovuje sa samostatne.
+            if (progress["cases"]?[MailCase] is JToken mailCase)
+            {
+                var mailRun = new ActionScenarioRun(ActionCaseDef(MailCase), false);
+                if (mailRun.Restore(mailCase, false)) actionCases[MailCase] = mailRun;
+            }
             if (progress["scores"] is JObject scores)
                 foreach (var category in ScoreActivities)
                     foreach (string indicator in category)

@@ -247,13 +247,13 @@ namespace Stopa
             bool answered = deck.Correct.HasValue;
             bool correct = deck.Correct == true;
             Color background = answered
-                ? ColorFrom(correct ? 0x174643u : 0x483138u)
+                ? Backdrop(ColorFrom(correct ? 0x174643u : 0x483138u))
                 : Glass;
             var stage = ActivityStage("Safety card stage", deck.Index, deck.Count, background);
             ComicIcon icon = answered ? (correct ? ComicIcon.Shield : ComicIcon.Trickster) : deck.Icon;
             var illustration = Sticker(stage, icon, "Card illustration", 256, 83, 360);
             ActivityCaption(stage, "Card message", T(topic + (answered ? (correct ? ".correct" : ".wrong") : ".prompt")),
-                420, 123, Color.white);
+                420, 123, Cream);
             StartActivityAnimation(elapsed =>
             {
                 illustration.localScale = Vector3.one * Pop(elapsed);
@@ -326,7 +326,7 @@ namespace Stopa
         {
             var stage = Panel(pageRoot, name, laptopMode ? MainX : 60, laptopMode ? 221 : 342,
                 872, 590, background).rectTransform;
-            Panel(stage, "Stage center", 23, 89, 826, 311, new Color(1, 1, 1, 0.048f));
+            Panel(stage, "Stage center", 23, 89, 826, 311, LightTheme ? new Color(0, 0, 0, .03f) : new Color(1, 1, 1, 0.048f));
             Label(stage, "Step", $"{index + 1} / {count}", 31, 13, 192, 64, 33, Mist, true);
             for (int i = 0; i < count; i++)
                 Panel(stage, "Step dot", 654 + i * 42, 36, 25, 14, i <= index ? Amber : Seam);
@@ -373,7 +373,7 @@ namespace Stopa
 
         private void AnimatePasswordStrength(RectTransform stage, RectTransform sticker, PasswordLevel level)
         {
-            Color tint = ColorFrom(level == PasswordLevel.Strong ? 0x74DABBu : 0xF5C47Eu);
+            Color tint = Accented(ColorFrom(level == PasswordLevel.Strong ? 0x74DABBu : 0xF5C47Eu));
             var fills = new RectTransform[(int)level];
             for (int i = 0; i < 3; i++)
             {

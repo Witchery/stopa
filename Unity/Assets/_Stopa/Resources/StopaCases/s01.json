@@ -15,14 +15,14 @@
       "channel": "dialog",
       "kind": "allow",
       "labelKey": "s01.act.allow_once",
-      "leak": "contacts",
+      "leak": "microphone",
       "endsScenario": true,
       "delayedEvents": [
         {
           "delaySeconds": 0.0,
           "kind": "notification",
           "channel": "system",
-          "app": "s01.app",
+          "app": "nb.app.browser",
           "textKey": "s01.conseq.leaked",
           "legitimate": false
         }

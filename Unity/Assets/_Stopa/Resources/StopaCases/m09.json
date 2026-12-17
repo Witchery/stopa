@@ -28,7 +28,7 @@
           "delaySeconds": 0.0,
           "kind": "notification",
           "channel": "system",
-          "app": "m09.tag",
+          "app": "nb.app.account",
           "textKey": "m09.conseq.stolen",
           "legitimate": false
         }

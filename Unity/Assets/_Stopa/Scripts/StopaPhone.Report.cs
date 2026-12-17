@@ -163,6 +163,7 @@ namespace Stopa
                     }
                 }
             }
+            DrawNcsiComparison(list, width - 18);
 
             int buttonY = laptopMode ? 731 : 1480;
             int buttonWidth = laptopMode ? 735 : 872;
@@ -172,10 +173,41 @@ namespace Stopa
                 laptopMode ? buttonY : buttonY + 126, buttonWidth, laptopMode ? 91 : 105, ExportReport,
                 fontSize: laptopMode ? 35 : 40);
             save.interactable = categories > 0;
-            if (exportStatus != null)
-                Label(pageRoot, "Export message", exportStatus, 64, laptopMode ? 828 : 1715,
-                    laptopMode ? 1496 : 866, 43, 26, Mist);
+            // Čo obsahuje anonymný export, sa vysvetlí až tu, pri tlačidle Uložiť (README notebooku, M18).
+            var exportNote = Label(pageRoot, "Export message", exportStatus ?? T("report.export.info"), 64,
+                laptopMode ? 828 : 1715, laptopMode ? 1496 : 866, laptopMode ? 60 : 80, 26, Mist,
+                alignment: TMPro.TextAlignmentOptions.TopLeft);
+            exportNote.enableAutoSizing = true;
+            exportNote.fontSizeMin = 20;
+            exportNote.fontSizeMax = 26;
         }
+
+        // Porovnanie s NCSI na konci reportu (M14, Docs/kyberindex.md): veta o Slovensku, poznámka a adresa stránky.
+        private void DrawNcsiComparison(RectTransform list, float width)
+        {
+            string note = T("report.ncsi.note");
+            var probe = Label(list, "Measure", note, 0, 0, width - 48, 10, 27, Mist);
+            float noteHeight = Mathf.Ceil(probe.GetPreferredValues(note, width - 48, 1000).y) + 4;
+            Destroy(probe.gameObject);
+            float height = 24 + 96 + noteHeight + 56;
+            var row = Row(list, height + 12);
+            var card = FramedSurface(row, "NCSI comparison", 0, 0, width, height, Glass, Seam);
+            Label(card, "NCSI sentence", T("report.ncsi"), 24, 18, width - 48, 96, 34, Cream, true,
+                TMPro.TextAlignmentOptions.TopLeft);
+            Label(card, "NCSI note", note, 24, 120, width - 48, noteHeight, 27, Mist, alignment: TMPro.TextAlignmentOptions.TopLeft);
+            string linkText = T("report.ncsi.link");
+            var probeLink = Label(card, "Measure link", linkText, 0, 0, 10, 10, 26, Mint, true);
+            float linkWidth = Mathf.Min(width - 48, Mathf.Ceil(probeLink.GetPreferredValues(linkText).x) + 16);
+            Destroy(probeLink.gameObject);
+            var link = Panel(card, "NCSI link", 16, 120 + noteHeight + 6, linkWidth, 44, Color.white);
+            FlatButton(link, () => Application.OpenURL(NcsiUrl), Color.clear, ColorFrom(0x26464B));
+            var caption = Label(link.rectTransform, "Caption", linkText, 8, 0, linkWidth - 8, 44, 26, Mint, true);
+            caption.fontStyle |= TMPro.FontStyles.Underline;
+            caption.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        }
+
+        // Odkaz otvorí stránku NCSI v prehliadači iba na klik žiaka; hra nič neodosiela.
+        private const string NcsiUrl = "https://ncsi.ega.ee/country/sk/";
 
         private void ExportReport()
         {
@@ -226,7 +258,7 @@ namespace Stopa
             int requestY = laptopMode ? 192 : 330;
             int responseX = laptopMode ? 829 : 60;
             int responseY = laptopMode ? requestY : 780;
-            Color lilac = ColorFrom(0xD5B7FF);
+            Color lilac = Accented(ColorFrom(0xD5B7FF));
             DrawPacket(60, requestY, width, Mark.Search, "server.request", lilac);
             Label(pageRoot, "Request endpoint", "GET /portal", 92, requestY + 120, width - 64, 59, 42, Cream, true);
             Label(pageRoot, "Request language", "Accept-Language: " + (demoEnglish ? "en" : "sk"),
@@ -269,7 +301,7 @@ namespace Stopa
             int intro = laptopMode ? 142 : 320;
 #if UNITY_WEBGL && !UNITY_EDITOR
             Label(pageRoot, "Scan instructions", T("scan.hint"), 63, intro, width, laptopMode ? 95 : 183,
-                laptopMode ? 34 : 49, Color.white, true);
+                laptopMode ? 34 : 49, Cream, true);
             int dataY = laptopMode ? 245 : 547;
             DrawSnapshot(browserBefore, null, false, 60, dataY, laptopMode ? 735 : 872);
             DrawSnapshot(browserAfter, browserBefore, true, laptopMode ? 823 : 60, laptopMode ? dataY : dataY + 389,
@@ -290,11 +322,11 @@ namespace Stopa
             int localY = laptopMode ? 785 : 1570;
 #else
             Label(pageRoot, "Live scan unavailable", T("scan.unavailable"), 63, intro, width, laptopMode ? 125 : 240,
-                laptopMode ? 41 : 56, Color.white, true);
+                laptopMode ? 41 : 56, Cream, true);
             int localY = laptopMode ? 310 : 618;
 #endif
             Label(pageRoot, "Privacy notice", T("scan.local"), 63, localY, width, 69,
-                laptopMode ? 28 : 33, ColorFrom(0xC9B9D2));
+                laptopMode ? 28 : 33, Accented(ColorFrom(0xC9B9D2)));
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -340,7 +372,7 @@ namespace Stopa
         {
             FramedSurface(pageRoot, "Measurement card", x, y, width, 362, Glass, Seam);
             Label(pageRoot, "Snapshot label", T(after ? "scan.after" : "scan.before"), x + 31, y + 19,
-                width - 62, 55, 37, ColorFrom(0xB6EEEA), true);
+                width - 62, 55, 37, Accented(ColorFrom(0xB6EEEA)), true);
             for (int i = 0; i < 3; i++)
             {
                 bool changed = baseline != null && values != null && (i == 0
@@ -356,7 +388,7 @@ namespace Stopa
                 }
                 string key = i == 0 ? "scan.size" : i == 1 ? "scan.zone" : "scan.touch";
                 int rowY = y + 80 + i * 86;
-                Label(pageRoot, "Measured field", T(key), x + 31, rowY, width / 2 - 30, 70, 32, Color.white);
+                Label(pageRoot, "Measured field", T(key), x + 31, rowY, width / 2 - 30, 70, 32, Cream);
                 Label(pageRoot, "Measured value", (changed ? "→ " : "") + value, x + width / 2, rowY,
                     width / 2 - 30, 70, 32, ColorFrom(changed ? 0xFFE0A0u : 0xAEE8DDu), true,
                     TMPro.TextAlignmentOptions.MidlineRight);

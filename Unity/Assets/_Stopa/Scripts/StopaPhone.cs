@@ -18,13 +18,15 @@ namespace Stopa
         [SerializeField] private Sprite frame;
         [SerializeField] private Sprite wallpaper;
         [SerializeField] private Texture2D landscape;
+        // Tapeta notebooku; izba ju dáva aj na obrazovku 3D modelu notebooku.
+        internal Texture2D Landscape => landscape;
         [SerializeField] private Sprite chatIcon;
         [SerializeField] private Sprite smsIcon;
         [SerializeField] private Sprite settingsIcon;
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, Dossier, Lock }
+        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, Dossier, Lock, Mail, Browser }
         private readonly Page[] devicePages = new Page[2];
         private readonly string[] deviceCases = new string[2];
         private readonly Page[] deviceDossierSources = { Page.Report, Page.Report };
@@ -142,7 +144,10 @@ namespace Stopa
             activeCase = deviceCases[device];
             dossierReturn = deviceDossierSources[device];
             reportReturn = deviceReportSources[device];
-            if (!laptop && previous is Page.Chat or Page.Pin or Page.Result)
+            if (laptop) ScheduleNotebookMail();
+            if (laptop && previous is Page.Mail or Page.Browser)
+                ShowNotebook(previous);
+            else if (!laptop && previous is Page.Chat or Page.Pin or Page.Result)
                 OpenChat();
             else if (!laptop && previous == Page.Call)
                 Show(Page.Contacts);
@@ -169,6 +174,8 @@ namespace Stopa
             dominikMenuOpen = false;
             shadeOpen = false;
             ClearToast();
+            HideLaptopToast();
+            hoverSince = -1f;
             StopVoice();
             ResetPasswordChallenge();
             activityAnimation = null;
@@ -224,6 +231,7 @@ namespace Stopa
             UpdateVoice();
             UpdatePasswordCutscene();
             UpdateM08Events();
+            UpdateNotebook();
             UpdateCall();
             UpdateClocks();
             UpdatePin();
@@ -296,6 +304,8 @@ namespace Stopa
                 toastRoot.SetAsLastSibling();
             if (copiedToast != null)
                 copiedToast.SetAsLastSibling();
+            if (laptopToast != null)
+                laptopToast.SetAsLastSibling();
 
             if (activeScroll != null)
             {

@@ -64,7 +64,7 @@ namespace Stopa
             float gap = laptopMode ? 147 : 250;
             var score = Panel(pageRoot, "Training progress", x, laptopMode ? 217 : 343, width, 86,
                 Glass).rectTransform;
-            Label(score, "Completed", TrainingProgress(), 34, 0, width - 297, 86, 39, Color.white, true);
+            Label(score, "Completed", TrainingProgress(), 34, 0, width - 297, 86, 39, Cream, true);
             int dot = 0;
             foreach (var task in TrainingTasks)
                 Panel(score, "Progress dot", width - 247 + 45 * dot++, 34, 31, 18,
@@ -174,7 +174,7 @@ namespace Stopa
             linkInspected = linkAnswered = false;
             if (linkIndex == PracticeLinks.Length)
             {
-                RecordScore("4.2", Mathf.RoundToInt(100f * linkCorrect / PracticeLinks.Length));
+                // Ukazovateľ 4.2 meria M13 v Pošte notebooku; Lupa na odkaz v Tréningu ostáva iba na precvičenie.
                 CompleteTraining(TrainingTask.Links);
             }
             SaveProgress();

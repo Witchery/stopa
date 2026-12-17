@@ -178,6 +178,10 @@ namespace Stopa
         internal IReadOnlyList<ScenarioActionDef> Actions { get; }
         internal IReadOnlyList<DelayedEventDef> InitialEvents { get; }
         internal IReadOnlyList<ActionScoringRule> Scoring { get; }
+        // Voliteľné (M13): položky, ktorých body sa sčítajú; skóre = získané / možné body.
+        internal IReadOnlyList<ActionScoreItem> Items { get; private set; } = Array.Empty<ActionScoreItem>();
+        // "ignore": položka bez rozhodnutia sa do skóre nepočíta; "zero" (predvolené): počíta sa ako 0 bodov.
+        internal bool IgnoreUnansweredItems { get; private set; }
 
         internal bool TryGetAction(string id, out ScenarioActionDef action)
         {
@@ -289,6 +293,9 @@ namespace Stopa
                     throw new FormatException($"Invalid points/score on rule '{ruleId}' in scenario '{id}'.");
 
                 bool? legitimate = ReadNullableBool(obj["legitimate"]);
+                int minScore = ReadInt(obj["minScore"], 0);
+                if (minScore < 0 || minScore > 100)
+                    throw new FormatException($"Invalid minScore on rule '{ruleId}' in scenario '{id}'.");
                 string[] whenAll = ReadActionRefs(obj["whenAll"], actionMap, id, ruleId);
                 string[] whenAny = ReadActionRefs(obj["whenAny"], actionMap, id, ruleId);
                 string[] whenNone = ReadActionRefs(obj["whenNone"], actionMap, id, ruleId);
@@ -301,14 +308,45 @@ namespace Stopa
                     throw new FormatException($"Scoring rule '{ruleId}' in scenario '{id}' requires debrief didKey, causedKey, and protectKey.");
 
                 scoring.Add(new ActionScoringRule(ruleId, legitimate, whenAll, whenAny, whenNone, points, score,
-                    ending, evidenceKey, new DebriefDef(didKey, causedKey, protectKey)));
+                    ending, evidenceKey, new DebriefDef(didKey, causedKey, protectKey)) { MinScore = minScore });
             }
 
-            return new ActionScenarioDefinition(id, indicator, maxPoints, actions, actionMap, initialEvents, scoring);
+            var definition = new ActionScenarioDefinition(id, indicator, maxPoints, actions, actionMap, initialEvents, scoring);
+            ParseItems(definition, data, actions, actionMap);
+            return definition;
+        }
+
+        private static void ParseItems(ActionScenarioDefinition definition, JObject data, List<ScenarioActionDef> actions,
+            Dictionary<string, ScenarioActionDef> actionMap)
+        {
+            string id = definition.Id;
+            string unanswered = ScenarioDefinition.ReadString(data["unansweredItems"]) ?? "zero";
+            if (unanswered != "zero" && unanswered != "ignore")
+                throw new FormatException($"unansweredItems in scenario '{id}' must be 'zero' or 'ignore'.");
+            definition.IgnoreUnansweredItems = unanswered == "ignore";
+            if (!(data["items"] is JArray itemsArray)) return;
+            var items = new List<ActionScoreItem>(itemsArray.Count);
+            foreach (var entry in itemsArray)
+            {
+                var obj = entry as JObject;
+                string itemId = ScenarioDefinition.ReadString(obj?["id"]);
+                string group = ScenarioDefinition.ReadString(obj?["group"]);
+                int points = ReadInt(obj?["points"], -1);
+                if (string.IsNullOrWhiteSpace(itemId) || string.IsNullOrWhiteSpace(group) || points < 0)
+                    throw new FormatException($"Each item in scenario '{id}' requires id, group, and non-negative points.");
+                if (!actions.Exists(action => action.Group == group))
+                    throw new FormatException($"Item '{itemId}' in scenario '{id}' refers to unknown group '{group}'.");
+                items.Add(new ActionScoreItem(itemId, group, points,
+                    ReadActionRefs(obj["whenAll"], actionMap, id, itemId),
+                    ReadActionRefs(obj["whenAny"], actionMap, id, itemId),
+                    ReadActionRefs(obj["whenNone"], actionMap, id, itemId)));
+            }
+            definition.Items = items;
         }
 
         private static void ParseActionExtensions(ScenarioActionDef def, JObject obj, string scenarioId)
         {
+            def.Group = ScenarioDefinition.ReadString(obj["group"]);
             def.CancelTags = ReadStrings(obj["cancelTags"]);
             def.CancelChannels = ReadStrings(obj["cancelChannels"]);
             def.Once = ReadBool(obj["once"], false);
@@ -418,6 +456,8 @@ namespace Stopa
         internal bool Graded { get; }
         internal bool EndsScenario { get; }
         internal IReadOnlyList<DelayedEventDef> DelayedEvents { get; }
+        // Voliteľné: zo skupiny akcií sa zapíše iba prvá (napr. jeden e-mail: otvoriť, odstrániť alebo nahlásiť).
+        internal string Group { get; set; }
         internal string[] CancelTags { get; set; } = Array.Empty<string>();
         internal string[] CancelChannels { get; set; } = Array.Empty<string>();
         internal bool Once { get; set; }
@@ -497,6 +537,8 @@ namespace Stopa
         internal string Ending { get; }
         internal string EvidenceKey { get; }
         internal DebriefDef Debrief { get; }
+        // Pri bodovaní po položkách (Items) platí pravidlo iba od tohto skóre.
+        internal int MinScore { get; set; }
 
         internal ActionScoringRule(string id, bool? legitimate, string[] whenAll, string[] whenAny, string[] whenNone,
             int points, int score, string ending, string evidenceKey, DebriefDef debrief)
@@ -517,19 +559,46 @@ namespace Stopa
         {
             if (Legitimate.HasValue && isLegitimate.HasValue && Legitimate.Value != isLegitimate.Value)
                 return false;
-            for (int i = 0; i < WhenAll.Length; i++)
-                if (!actions.Contains(WhenAll[i])) return false;
-            if (WhenAny.Length > 0)
+            return ConditionsMet(actions, WhenAll, WhenAny, WhenNone);
+        }
+
+        internal static bool ConditionsMet(HashSet<string> actions, string[] whenAll, string[] whenAny, string[] whenNone)
+        {
+            for (int i = 0; i < whenAll.Length; i++)
+                if (!actions.Contains(whenAll[i])) return false;
+            if (whenAny.Length > 0)
             {
                 bool any = false;
-                for (int i = 0; i < WhenAny.Length; i++)
-                    if (actions.Contains(WhenAny[i])) { any = true; break; }
+                for (int i = 0; i < whenAny.Length; i++)
+                    if (actions.Contains(whenAny[i])) { any = true; break; }
                 if (!any) return false;
             }
-            for (int i = 0; i < WhenNone.Length; i++)
-                if (actions.Contains(WhenNone[i])) return false;
+            for (int i = 0; i < whenNone.Length; i++)
+                if (actions.Contains(whenNone[i])) return false;
             return true;
         }
+    }
+
+    internal sealed class ActionScoreItem
+    {
+        internal string Id { get; }
+        internal string Group { get; }
+        internal int Points { get; }
+        internal string[] WhenAll { get; }
+        internal string[] WhenAny { get; }
+        internal string[] WhenNone { get; }
+
+        internal ActionScoreItem(string id, string group, int points, string[] whenAll, string[] whenAny, string[] whenNone)
+        {
+            Id = id;
+            Group = group;
+            Points = points;
+            WhenAll = whenAll;
+            WhenAny = whenAny;
+            WhenNone = whenNone;
+        }
+
+        internal bool Matches(HashSet<string> actions) => ActionScoringRule.ConditionsMet(actions, WhenAll, WhenAny, WhenNone);
     }
 
     internal readonly struct RecordedAction
@@ -678,6 +747,7 @@ namespace Stopa
         {
             immediateEvents = null;
             if (!definition.TryGetAction(actionId, out actionDef)) return false;
+            if (actionDef.Group != null && !actionSet.Contains(actionId) && IsGroupDecided(actionDef.Group)) return false;
             bool firstTime = actionSet.Add(actionId);
             if (firstTime)
             {
@@ -875,8 +945,74 @@ namespace Stopa
             return evaluation;
         }
 
+        internal bool IsGroupDecided(string group)
+        {
+            foreach (string action in actionSet)
+                if (definition.TryGetAction(action, out var def) && def.Group == group) return true;
+            return false;
+        }
+
+        internal bool HasItems => definition.Items.Count > 0;
+
+        // Výsledok jednej položky podľa pravidiel v JSON: null = bez rozhodnutia, inak či rozhodnutie získalo body.
+        internal bool? ItemCorrect(string itemId)
+        {
+            for (int i = 0; i < definition.Items.Count; i++)
+            {
+                var item = definition.Items[i];
+                if (item.Id != itemId) continue;
+                if (!IsGroupDecided(item.Group)) return null;
+                return item.Matches(actionSet);
+            }
+            return null;
+        }
+
+        internal bool AllItemsDecided
+        {
+            get
+            {
+                for (int i = 0; i < definition.Items.Count; i++)
+                    if (!IsGroupDecided(definition.Items[i].Group)) return false;
+                return HasItems;
+            }
+        }
+
+        internal bool AnyItemDecided
+        {
+            get
+            {
+                for (int i = 0; i < definition.Items.Count; i++)
+                    if (IsGroupDecided(definition.Items[i].Group)) return true;
+                return false;
+            }
+        }
+
+        // Bodovanie po položkách: sčíta body splnených položiek, skóre je podiel z možných bodov.
+        // Text dôkazu a debriefu vyberie prvé pravidlo v scoring, ktorého minScore skóre dosahuje.
+        private ActionEvaluation EvaluateItems(bool? legitimate)
+        {
+            int earned = 0, possible = 0;
+            for (int i = 0; i < definition.Items.Count; i++)
+            {
+                var item = definition.Items[i];
+                if (definition.IgnoreUnansweredItems && !IsGroupDecided(item.Group)) continue;
+                possible += item.Points;
+                if (item.Matches(actionSet)) earned += item.Points;
+            }
+            int score = possible > 0 ? (int)Math.Round(100.0 * earned / possible) : 0;
+            ActionScoringRule chosen = definition.Scoring[definition.Scoring.Count - 1];
+            for (int i = 0; i < definition.Scoring.Count; i++)
+            {
+                var rule = definition.Scoring[i];
+                if (score >= rule.MinScore && rule.Matches(actionSet, legitimate)) { chosen = rule; break; }
+            }
+            return new ActionEvaluation(chosen.Id, definition.Indicator, earned, possible, score,
+                chosen.Ending, chosen.EvidenceKey, chosen.Debrief);
+        }
+
         internal ActionEvaluation Evaluate(bool? legitimate = null)
         {
+            if (HasItems) return EvaluateItems(legitimate);
             for (int i = 0; i < definition.Scoring.Count; i++)
             {
                 var rule = definition.Scoring[i];
