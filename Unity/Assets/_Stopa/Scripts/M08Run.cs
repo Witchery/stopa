@@ -79,7 +79,7 @@ namespace Stopa
             if (!run.Completed)
             {
                 if (CodeSent)
-                    flushed = run.FlushPending("notification");
+                    flushed = run.FlushPending();
                 if (!CodeSent && !RepliedDominik && !Blocked && !Reported && !CalledDominik)
                     run.RecordAction("ignore", null, out _, out _);
                 run.Complete();

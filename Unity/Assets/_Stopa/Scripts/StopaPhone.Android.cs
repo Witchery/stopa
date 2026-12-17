@@ -175,9 +175,11 @@ namespace Stopa
                 T("live.day." + (int)date.DayOfWeek), date.Day, month);
         }
 
-        private string AgoText(string channel)
+        private string AgoText(string channel) =>
+            AgoTextAt(lastArrivals.TryGetValue(channel, out var time) ? time : scenarioStart);
+
+        private string AgoTextAt(DateTime at)
         {
-            DateTime at = lastArrivals.TryGetValue(channel, out var time) ? time : scenarioStart;
             int minutes = (int)(DateTime.Now - at).TotalMinutes;
             return minutes < 1 ? T("live.time.now") : string.Format(T("live.time.minutes"), minutes);
         }
@@ -195,6 +197,8 @@ namespace Stopa
             Math.Max(0, IncomingCount(channel) - (readCounts.TryGetValue(channel, out var read) ? read : 0));
 
         private void MarkRead(string channel) => readCounts[channel] = IncomingCount(channel);
+
+        private int dismissedAlerts;
 
         private int SnapchatUnread
         {
@@ -236,11 +240,11 @@ namespace Stopa
             notices.AddRange(new[]
             {
                 new LockNotice { Channel = "sms", AppKey = "app.sms.name", NameKey = "app.chat.name", Glyph = Icon.Mail, Tint = 0x3A4F6B, Hidden = true },
-                new LockNotice { Channel = "system", AppKey = "app.chat.name", NameKey = "app.chat.name", Initial = "S", Tint = 0x4C5B5D, Hidden = true }
+                new LockNotice { Channel = "system", AppKey = "app.chat.name", NameKey = "live.security", Initial = "S", Tint = 0x4C5B5D, Hidden = true }
             });
             notices.RemoveAll(n =>
             {
-                n.Count = Unread(n.Channel);
+                n.Count = n.Channel == "system" ? IncomingCount("system") - dismissedAlerts : Unread(n.Channel);
                 n.At = lastArrivals.TryGetValue(n.Channel, out var at) ? at : scenarioStart;
                 return n.Count == 0;
             });
@@ -251,7 +255,7 @@ namespace Stopa
         private void OpenFromLock(string channel)
         {
             pinTargetThread = ThreadOf(channel);
-            pinTarget = channel == "sms" ? Page.Messages : Page.Chat;
+            pinTarget = channel is "sms" or "system" ? Page.Messages : Page.Chat;
             Show(Page.Pin);
         }
 
@@ -327,7 +331,7 @@ namespace Stopa
             Circle(pageRoot, "Page dot", 482, 1170, 14, Cream);
             Circle(pageRoot, "Page dot", 506, 1170, 14, ColorFrom(0x6B7A7C));
             HomeApp(columns[0], 1306, Icon.Call, "app.contacts.name", 0x2E5E5A, 0, () => Show(Page.Contacts));
-            HomeApp(columns[1], 1306, Icon.Messages, "app.sms.name", 0x3A4F6B, Unread("sms"), () => Show(Page.Messages));
+            HomeApp(columns[1], 1306, Icon.Messages, "app.sms.name", 0x3A4F6B, Unread("sms") + Unread("system"), () => Show(Page.Messages));
             HomeApp(columns[2], 1306, Icon.Chat, "app.chat.short", 0x2E5E5A, SnapchatUnread, OpenChat);
             HomeApp(columns[3], 1306, Icon.Settings, "ui.settings", 0x4C5357, 0, null);
 
@@ -393,7 +397,7 @@ namespace Stopa
                     banner.SenderKey = "app.chat.name";
                     banner.Glyph = Icon.Chat;
                     banner.Tint = 0x4C5B5D;
-                    banner.Open = () => OpenChatThread(null);
+                    banner.Open = () => Show(Page.Messages);
                     break;
             }
             return banner;
@@ -477,8 +481,7 @@ namespace Stopa
         private void OpenChannel(string channel)
         {
             shadeOpen = false;
-            if (channel == "system") MarkRead("system");
-            if (channel == "sms") Show(Page.Messages);
+            if (channel is "sms" or "system") Show(Page.Messages);
             else OpenChatThread(ThreadOf(channel));
         }
 
@@ -571,6 +574,8 @@ namespace Stopa
             AddButton(clear, () =>
             {
                 foreach (var notice in LockNotices()) MarkRead(notice.Channel);
+                dismissedAlerts = IncomingCount("system");
+                SaveProgress();
                 SetShade(false);
             }, false);
             Label(clear.rectTransform, "Caption", T("live.shade.clear"), 0, 0, 332, 92, 35, ColorFrom(0xE5ECEB), false,
@@ -587,34 +592,59 @@ namespace Stopa
             {
                 bool chat = notice.Channel.StartsWith("chat_", StringComparison.Ordinal);
                 if (chat != conversations) continue;
-                bool more = notice.Count > 1;
-                float height = more ? 236 : 192;
                 if (!title)
                 {
                     Label(Row(list, 56), titleKey, T(titleKey), 15, 0, 880, 56, 32, ColorFrom(0xA9B6B4));
                     title = true;
                 }
-                var card = Panel(Row(list, height), "Notification " + notice.Channel, 0, 0, 920, height, ColorFrom(0x1C2729));
-                card.pixelsPerUnitMultiplier = 26f / 46f;
-                string channel = notice.Channel;
-                AddButton(card, () => OpenChannel(channel), false);
-                var surface = card.rectTransform;
-                var avatar = Circle(surface, "Avatar", 41, 36, 92, ColorFrom(notice.Tint)).rectTransform;
-                if (chat)
-                    Label(avatar, "Initial", notice.Initial, 0, 0, 92, 92, 40, Color.white, false, TextAlignmentOptions.Center);
-                else
-                    IconLabel(avatar, "Icon", channel == "sms" ? Icon.Messages : Icon.Chat, 21, 21, 50, Color.white);
-                var origin = Label(surface, "Origin", T(notice.AppKey) + " · " + T(notice.NameKey) + " · " + AgoText(channel),
-                    164, 28, 720, 44, 31, ColorFrom(0xA9B6B4));
-                origin.textWrappingMode = TextWrappingModes.NoWrap;
-                origin.overflowMode = TextOverflowModes.Ellipsis;
-                string key = LatestIncomingKey(channel);
-                var body = Label(surface, "Text", key != null ? T(key) : "", 164, 76, 720, 92, 36, ColorFrom(0xE5ECEB),
-                    alignment: TextAlignmentOptions.TopLeft);
-                body.overflowMode = TextOverflowModes.Ellipsis;
-                if (more)
-                    Label(surface, "More", MoreText(notice.Count - 1), 164, 176, 720, 42, 31, ColorFrom(0xA9B6B4));
+                if (notice.Channel == "system")
+                {
+                    var alerts = UnreadIncoming("system", notice.Count);
+                    for (int i = alerts.Count - 1; i >= 0; i--)
+                    {
+                        var ev = alerts[i];
+                        DateTime at = ev.TextKey != null && eventArrivals.TryGetValue(ev.TextKey, out var recorded) ? recorded : notice.At;
+                        DrawShadeCard(list, notice, chat, ev.TextKey, AgoTextAt(at), 0);
+                    }
+                    continue;
+                }
+                DrawShadeCard(list, notice, chat, LatestIncomingKey(notice.Channel), AgoText(notice.Channel), notice.Count - 1);
             }
+        }
+
+        private List<FiredEvent> UnreadIncoming(string channel, int unreadCount)
+        {
+            var result = new List<FiredEvent>();
+            var events = run.Core.FiredEvents;
+            for (int i = events.Count - 1; i >= 0 && result.Count < unreadCount; i--)
+                if (events[i].Channel == channel && IsIncoming(events[i])) result.Add(events[i]);
+            result.Reverse();
+            return result;
+        }
+
+        private void DrawShadeCard(RectTransform list, LockNotice notice, bool chat, string textKey, string ago, int extraCount)
+        {
+            bool more = extraCount > 0;
+            float height = more ? 236 : 192;
+            var card = Panel(Row(list, height), "Notification " + notice.Channel, 0, 0, 920, height, ColorFrom(0x1C2729));
+            card.pixelsPerUnitMultiplier = 26f / 46f;
+            string channel = notice.Channel;
+            AddButton(card, () => OpenChannel(channel), false);
+            var surface = card.rectTransform;
+            var avatar = Circle(surface, "Avatar", 41, 36, 92, ColorFrom(notice.Tint)).rectTransform;
+            if (chat)
+                Label(avatar, "Initial", notice.Initial, 0, 0, 92, 92, 40, Color.white, false, TextAlignmentOptions.Center);
+            else
+                IconLabel(avatar, "Icon", channel == "sms" ? Icon.Messages : Icon.Chat, 21, 21, 50, Color.white);
+            var origin = Label(surface, "Origin", T(notice.AppKey) + " · " + T(notice.NameKey) + " · " + ago,
+                164, 28, 720, 44, 31, ColorFrom(0xA9B6B4));
+            origin.textWrappingMode = TextWrappingModes.NoWrap;
+            origin.overflowMode = TextOverflowModes.Ellipsis;
+            var body = Label(surface, "Text", textKey != null ? T(textKey) : "", 164, 76, 720, 92, 36, ColorFrom(0xE5ECEB),
+                alignment: TextAlignmentOptions.TopLeft);
+            body.overflowMode = TextOverflowModes.Ellipsis;
+            if (more)
+                Label(surface, "More", MoreText(extraCount), 164, 176, 720, 42, 31, ColorFrom(0xA9B6B4));
         }
 
         // Match TMP_InputField.TouchScreenKeyboardShouldBeUsed. Desktop WebGL also

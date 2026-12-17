@@ -61,6 +61,7 @@ namespace Stopa
         private DateTime scenarioStart = DateTime.Now;
         private readonly Dictionary<string, DateTime> firstArrivals = new Dictionary<string, DateTime>();
         private readonly Dictionary<string, DateTime> lastArrivals = new Dictionary<string, DateTime>();
+        private readonly Dictionary<string, DateTime> eventArrivals = new Dictionary<string, DateTime>();
         private readonly List<TextMeshProUGUI> clockLabels = new List<TextMeshProUGUI>();
         private long shownMinute = -1;
 
@@ -218,6 +219,13 @@ namespace Stopa
             return time.Date == DateTime.Today ? Clock(time) : T("live.day." + (int)time.DayOfWeek);
         }
 
+        private string EventTime(string textKey, string channel)
+        {
+            if (textKey != null && eventArrivals.TryGetValue(textKey, out var at))
+                return at.Date == DateTime.Today ? Clock(at) : T("live.day." + (int)at.DayOfWeek);
+            return MessageTime(channel);
+        }
+
         private TextMeshProUGUI LiveClock(TextMeshProUGUI label)
         {
             clockLabels.Add(label);
@@ -328,6 +336,7 @@ namespace Stopa
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(activeScroll.content);
                 bool showRecentMessages = (page == Page.Chat && activeChatThread != null) ||
+                    page == Page.Messages ||
                     (page == Page.Case && activeCase == "m11");
                 activeScroll.verticalNormalizedPosition = showRecentMessages ? 0 : 1;
             }
@@ -467,6 +476,7 @@ namespace Stopa
             scenarioStart = DateTime.Now;
             firstArrivals.Clear();
             lastArrivals.Clear();
+            eventArrivals.Clear();
             var events = run.Core.FiredEvents;
             for (int i = 0; i < events.Count; i++)
             {
@@ -475,6 +485,7 @@ namespace Stopa
                 DateTime at = scenarioStart.AddSeconds(-ev.AgeSeconds);
                 if (!firstArrivals.TryGetValue(ev.Channel, out var first) || at < first) firstArrivals[ev.Channel] = at;
                 if (!lastArrivals.TryGetValue(ev.Channel, out var last) || at > last) lastArrivals[ev.Channel] = at;
+                if (!string.IsNullOrEmpty(ev.TextKey)) eventArrivals[ev.TextKey] = at;
                 if ((ev.Read || run.Completed) && IsIncoming(ev))
                     readCounts[ev.Channel] = (readCounts.TryGetValue(ev.Channel, out int read) ? read : 0) + 1;
             }
@@ -484,7 +495,9 @@ namespace Stopa
         {
             if (!run.Completed)
             {
-                var evaluation = run.Finish(out _);
+                var evaluation = run.Finish(out var delivered);
+                // Closing the morning early must still timestamp Kika and both account notices.
+                HandleM08Events(delivered, false);
                 ClearToast();
                 RecordScore(evaluation.Indicator, evaluation.Score, evaluation.EvidenceKey);
                 if (run.CodeSent) leaks.Add("code");
@@ -501,7 +514,9 @@ namespace Stopa
             scenarioClockStarted = false;
             firstArrivals.Clear();
             lastArrivals.Clear();
+            eventArrivals.Clear();
             readCounts.Clear();
+            dismissedAlerts = 0;
             drafts.Clear();
             chatClipboard = null;
             keepComposerFocus = false;
@@ -572,14 +587,16 @@ namespace Stopa
                 var ev = events[i];
                 if (!string.IsNullOrEmpty(ev.Channel))
                 {
-                    firstArrivals.TryAdd(ev.Channel, DateTime.Now);
-                    lastArrivals[ev.Channel] = DateTime.Now;
+                    DateTime now = DateTime.Now;
+                    firstArrivals.TryAdd(ev.Channel, now);
+                    lastArrivals[ev.Channel] = now;
+                    if (!string.IsNullOrEmpty(ev.TextKey)) eventArrivals[ev.TextKey] = now;
                 }
                 if (ev.Kind == "notification")
                 {
                     PlayEffect(notification);
                     QueueBanner(BannerFor(ev));
-                    if (currentPage is Page.Home or Page.Chat or Page.Lock || shadeOpen) refreshCurrent = true;
+                    if (currentPage is Page.Home or Page.Chat or Page.Messages or Page.Lock || shadeOpen) refreshCurrent = true;
                 }
                 else if (ev.Kind == "chat_reply")
                 {
@@ -629,6 +646,19 @@ namespace Stopa
                 ShowChatInbox();
                 return;
             }
+            if (activeChatThread == "security")
+            {
+                ConversationHeader("live.security", "app.chat.name", 0x375667, "S", () =>
+                {
+                    activeChatThread = null;
+                    Show(Page.Chat);
+                }, false);
+                MarkRead("system");
+                var alerts = Scroll(pageRoot, 60, 365, 872, 1320);
+                foreach (var ev in run.Core.FiredEvents)
+                    if (ev.Channel == "system" && IsIncoming(ev)) DrawMessageCard(alerts, ev);
+                return;
+            }
             if (activeChatThread == "mama")
             {
                 ShowMamaChat();
@@ -644,7 +674,6 @@ namespace Stopa
 
         private void ShowChatInbox()
         {
-            MarkRead("system");
             IconButton(pageRoot, "Back", Icon.Back, 20, 125, 100, 97, () => Show(Page.Home), Ink);
             var me = Circle(pageRoot, "My avatar", 128, 125, 97, ColorFrom(0xDCE6E4));
             Label(me.rectTransform, "Initial", "T", 0, 0, 97, 97, 40, ColorFrom(0x2E5E5A), false, TextAlignmentOptions.Center);
@@ -656,6 +685,8 @@ namespace Stopa
             var threads = new List<(string Channel, string Thread, string Initial, uint Tint, string Name)>();
             foreach (var chat in ChatThreads)
                 threads.Add(("chat_" + chat.Thread, chat.Thread, chat.Initial, chat.Tint, chat.NameKey));
+            if (IncomingCount("system") > 0)
+                threads.Add(("system", "security", "S", 0x375667, "live.security"));
             // Konverzácia, v ktorej niekto píše prvú správu, sa ukáže hneď s „píše…“ (prototyp, A5).
             threads.RemoveAll(t => !lastArrivals.ContainsKey(t.Channel) && !IsTyping(t.Channel));
             DateTime Latest(string channel) => lastArrivals.TryGetValue(channel, out var at) ? at : DateTime.MaxValue;
@@ -842,24 +873,55 @@ namespace Stopa
         private void ShowMessages()
         {
             MarkRead("sms");
+            MarkRead("system");
             Header("app.sms.name", "ui.sms.origin", () => Show(Page.Home), smsIcon, Teal);
-            string smsKey = LatestIncomingKey("sms");
-            if (smsKey == null)
+            var items = new List<FiredEvent>();
+            bool hasSms = false;
+            var events = run.Core.FiredEvents;
+            for (int i = 0; i < events.Count; i++)
+            {
+                var ev = events[i];
+                if (ev.Channel is not ("sms" or "system") || !IsIncoming(ev) || string.IsNullOrEmpty(ev.TextKey)) continue;
+                items.Add(ev);
+                if (ev.Channel == "sms") hasSms = true;
+            }
+            if (items.Count == 0)
             {
                 Label(pageRoot, "No messages", T("live.sms.empty"), 60, 520, 872, 80, 40, Muted, false, TextAlignmentOptions.Center);
                 return;
             }
-            Panel(pageRoot, "SMS notification", 62, 377, 868, 390, Color.white);
-            AppGlyph(pageRoot, "app.sms.name", 95, 405, 108);
-            Label(pageRoot, "Sender", T("app.chat.name"), 227, 397, 491, 64, 53, Ink, true);
-            Label(pageRoot, "SMS time", MessageTime("sms"), 745, 397, 148, 62, 33, Muted, false, TextAlignmentOptions.MidlineRight);
-            Label(pageRoot, "SMS text", T(smsKey), 96, 520, 806, 220, 44, Ink, false, TextAlignmentOptions.TopLeft);
 
-            if (!run.Completed)
+            bool showCopy = hasSms && !run.Completed;
+            var list = Scroll(pageRoot, 60, 355, 872, showCopy ? 990 : 1320);
+            for (int i = 0; i < items.Count; i++)
+                DrawMessageCard(list, items[i]);
+
+            if (showCopy)
             {
                 ButtonAt(pageRoot, run.CodeCopied ? "m08.act.copied_code" : "m08.act.copy_code",
                     60, 1380, 872, 140, () => PerformM08("copy_code"), !run.CodeCopied, fontSize: 38);
             }
+        }
+
+        private void DrawMessageCard(RectTransform list, FiredEvent ev)
+        {
+            bool alert = ev.Channel == "system";
+            string appKey = string.IsNullOrEmpty(ev.App) ? "app.chat.name" : ev.App;
+            var row = Row(list, 1);
+            var card = Panel(row, alert ? "Account alert" : "SMS notification", 0, 0, 860, 1, alert ? WarningPaper : Color.white);
+            var surface = card.rectTransform;
+            AppGlyph(surface, alert ? "app.chat.name" : "app.sms.name", 34, 28, 96);
+            Label(surface, "Sender", T(appKey), 156, alert ? 20 : 40, 520, 58, 48, Ink, true);
+            if (alert)
+                Label(surface, "Alert badge", T("m08.notice.alert"), 156, 78, 520, 40, 29, Warning, true);
+            Label(surface, "SMS time", EventTime(ev.TextKey, ev.Channel), 684, 28, 142, 54, 32, Muted, false, TextAlignmentOptions.MidlineRight);
+            float bodyY = 148;
+            var body = Label(surface, "SMS text", T(ev.TextKey), 34, bodyY, 792, 1, 42, Ink, false, TextAlignmentOptions.TopLeft);
+            float bodyHeight = Mathf.Max(70f, Mathf.Ceil(body.GetPreferredValues(body.text, 792, 10000).y) + 12f);
+            body.rectTransform.sizeDelta = new Vector2(792, bodyHeight);
+            float totalHeight = bodyY + bodyHeight + 34f;
+            surface.sizeDelta = new Vector2(860, totalHeight);
+            row.GetComponent<LayoutElement>().preferredHeight = totalHeight;
         }
 
         private void ShowContacts()
