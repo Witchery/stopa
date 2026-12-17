@@ -11,6 +11,8 @@ Docs/**/*.pdf.tmp
 # Lokálne výstupy príkazov STOPA v Unity Editore
 /Builds/WebGL/
 /Builds/Android/
+/Builds/STOPA-WebGL-Portable/
+/Builds/STOPA-WebGL-Portable.zip
 
 # Modely na osobné použitie
 /Unity/Assets/_Stopa/Art/Resources/StopaPrivate/
