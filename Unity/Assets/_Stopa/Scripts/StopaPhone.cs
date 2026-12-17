@@ -24,7 +24,7 @@ namespace Stopa
         [SerializeField] private Sprite protectedBadge;
         [SerializeField] private Sprite compromisedBadge;
 
-        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Links, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, Dossier, Lock }
+        private enum Page { Home, Chat, Messages, Contacts, Call, Settings, Result, Card, Lab, Password, Guide, Pin, Cases, Case, Report, BrowserScan, ServerDemo, RoomTasks, Badges, Dossier, Lock, Mail, Browser }
         private readonly Page[] devicePages = new Page[2];
         private readonly string[] deviceCases = new string[2];
         private readonly Page[] deviceDossierSources = { Page.Report, Page.Report };
@@ -175,6 +175,7 @@ namespace Stopa
 
         internal void CloseDevice()
         {
+            ClearLogin();
             ringer.Stop();
             FinishAppMotion();
             int device = laptopMode ? 1 : 0;
@@ -254,6 +255,7 @@ namespace Stopa
             UpdateVoice();
             UpdatePasswordCutscene();
             UpdateM08Events();
+            UpdateDesktop();
             UpdateCall();
             UpdateClocks();
             UpdatePin();
@@ -277,6 +279,8 @@ namespace Stopa
 
         private void Show(Page page, bool refreshMessages = false)
         {
+            ClearLogin();
+            hoverLink = false;
             if (currentPage == Page.Call && (page != Page.Call || callStage != 0 || laptopMode))
                 ringer.Stop();
             StopVoice();
@@ -384,7 +388,6 @@ namespace Stopa
                 case Page.Result: DrawOutcome(); break;
                 case Page.Card: DrawSafetyCards(false); break;
                 case Page.Lab: ShowLab(); break;
-                case Page.Links: ShowLinks(); break;
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Pin: ShowPin(); break;

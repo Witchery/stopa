@@ -23,6 +23,9 @@ namespace Stopa
                 ["started"] = started,
                 ["dismissedAlerts"] = dismissedAlerts,
                 ["chat"] = run.Completed ? run.Snapshot() : null,
+                ["inbox"] = decisions.Snapshot(),
+                ["delivered"] = mailDelivered,
+                ["readMail"] = new JArray(mailRead),
                 ["mixed"] = caseMixReady,
                 ["rulesSeen"] = rulesSeen,
                 ["storyCardsCompleted"] = storyCardsCompleted,
@@ -39,14 +42,6 @@ namespace Stopa
                     ["curtains"] = SavedCurtainsClosed,
                     ["note"] = wardrobeNoteRead,
                     ["photo"] = wardrobePhotoRead
-                },
-                ["links"] = new JObject
-                {
-                    ["index"] = linkIndex,
-                    ["correct"] = linkCorrect,
-                    ["inspected"] = linkInspected,
-                    ["answered"] = linkAnswered,
-                    ["lastCorrect"] = lastLinkCorrect
                 }
             };
             PlayerPrefs.SetString(ProgressSaveKey, progress.ToString(Formatting.None));
@@ -79,6 +74,10 @@ namespace Stopa
             run.Restore(progress["chat"]);
             ReadNumber(progress["dismissedAlerts"], IncomingCount("system"), out dismissedAlerts);
             storyCardsCompleted = run.Completed && Flag(progress["storyCardsCompleted"]);
+            decisions.Restore(progress["inbox"]);
+            mailDelivered = Flag(progress["delivered"]);
+            if (progress["readMail"] is JArray readMail)
+                for (int i = 0; i < Math.Min(readMail.Count, mailRead.Length); i++) mailRead[i] = Flag(readMail[i]);
             caseMixReady = Flag(progress["mixed"]);
             if (caseMixReady)
             {
@@ -120,15 +119,6 @@ namespace Stopa
                 activityEvidence.Remove("5.1");
             }
 
-            if (progress["links"] is JObject links && ReadNumber(links["index"], PracticeLinks.Length, out int index))
-            {
-                linkIndex = index;
-                linkInspected = index < PracticeLinks.Length && Flag(links["inspected"]);
-                linkAnswered = linkInspected && Flag(links["answered"]);
-                lastLinkCorrect = linkAnswered && Flag(links["lastCorrect"]);
-                if (ReadNumber(links["correct"], index + (linkAnswered ? 1 : 0), out int correct))
-                    linkCorrect = correct;
-            }
         }
 
         private static bool Flag(JToken value) => value?.Type == JTokenType.Boolean && (bool)value;

@@ -15,7 +15,7 @@
       "channel": "dialog",
       "kind": "allow",
       "labelKey": "s01.act.allow_once",
-      "leak": "contacts",
+      "leak": "microphone",
       "endsScenario": true,
       "delayedEvents": [
         {

@@ -38,17 +38,22 @@ namespace Stopa
             laptopWindow = null;
             desktopLauncher = null;
             Fill(pageRoot, "Desktop", ScreenInk);
-            CoverArt(pageRoot, .88f);
+            artwork ??= Resources.Load<LaptopArtwork>("LaptopArtwork");
+            if (artwork != null) CoverArt(pageRoot, 1, artwork.Find("wallpaper"));
             Wash(pageRoot, "Desktop shadow", new Color(.02f, .07f, .09f, .04f), new Color(.02f, .07f, .09f, .72f));
 
-            LaptopShortcut("lab.nav", 26, Page.Lab);
-            LaptopShortcut("cases.title", 150, Page.Cases);
-            LaptopShortcut("report.title", 274, Page.Report);
-            LaptopShortcut("ui.settings", 398, Page.Settings);
+            LaptopShortcut("pc.mail", 26, Page.Mail);
+            LaptopShortcut("pc.browser", 162, Page.Browser);
+            LaptopShortcut("cases.title", 298, Page.Cases);
+            LaptopShortcut("lab.nav", 434, Page.Lab);
+            LaptopShortcut("report.title", 570, Page.Report);
+            LaptopShortcut("ui.settings", 706, Page.Settings);
+            if (!mailDelivered && page == Page.Home && mailTime < 0) mailTime = Time.unscaledTime + 1.3f;
 
             if (page != Page.Home)
                 BuildLaptopWindow(page);
             BuildTaskbar();
+            DrawDesktopAlert();
         }
 
         private void BuildLaptopWindow(Page page)
@@ -66,7 +71,7 @@ namespace Stopa
             Glyph(laptopWindow, AppMark(key), 25, 16, 35, AppTint(key));
             Label(laptopWindow, "Window title", T(key), 76, 3, 1120, 57, 33, Cream, true);
             var minimize = DesktopButton(laptopWindow, "Minimize laptop app", "", 1316, 7, 68, 51, MinimizeLaptopWindow);
-            var close = DesktopButton(laptopWindow, "Close laptop app", "", 1398, 7, 68, 51, () => Show(Page.Home));
+            var close = DesktopButton(laptopWindow, "Close laptop app", "", 1398, 7, 68, 51, CloseLaptopWindow);
             Glyph(minimize, Mark.Minimize, 19, 10, 31, Cream);
             Glyph(close, Mark.Close, 19, 10, 31, Cream);
 
@@ -74,10 +79,11 @@ namespace Stopa
             pageRoot.localScale = Vector3.one * 0.82f;
             switch (page)
             {
+                case Page.Mail: DrawMail(); break;
+                case Page.Browser: DrawBrowser(); break;
                 case Page.Settings: LaptopSettings(); break;
                 case Page.Card: DrawSafetyCards(false); break;
                 case Page.Lab: ShowLab(); break;
-                case Page.Links: LaptopLinks(); break;
                 case Page.Password: DrawPasswordChallenge(); break;
                 case Page.Guide: DrawSafetyCards(true); break;
                 case Page.Dossier: DrawDossier(); break;
@@ -96,7 +102,12 @@ namespace Stopa
         {
             var shortcut = Panel(pageRoot, key, 14, y, 123, 114, Color.white);
             DarkButton(shortcut, () => OpenLaptopApp(app));
-            AppGlyph(shortcut.rectTransform, key, 28, 6, 66);
+            if (app is Page.Mail or Page.Browser)
+                DesktopImage(shortcut.rectTransform, app == Page.Mail ? "mail" : "browser", 28, 6, 66, 66);
+            else AppGlyph(shortcut.rectTransform, key, 28, 6, 66);
+            if (app == Page.Mail && UnreadMail > 0)
+                Label(Circle(shortcut.rectTransform, "Unread", 76, 2, 36, Warning).rectTransform, "Count",
+                    UnreadMail.ToString(), 0, 0, 36, 36, 22, Color.white, true, TextAlignmentOptions.Center);
             CompactCaption(shortcut.rectTransform, T(key), 123, 34, 75, 21);
         }
 
@@ -104,12 +115,20 @@ namespace Stopa
         {
             var taskbar = FramedSurface(pageRoot, "Taskbar", 11, 923, 1658, 77, Night, Seam);
             var start = DesktopButton(taskbar, "Desktop Start", "", 16, 8, 146, 61, ToggleDesktopLauncher);
-            Glyph(start, Mark.Menu, 18, 19, 25, Mint);
+            DesktopImage(start, "start", 12, 12, 38, 38);
             Label(start, "Caption", T("desktop.start"), 54, 2, 78, 57, 26, Cream, true);
-            AddTaskbarApp(taskbar, Page.Lab, 176);
-            AddTaskbarApp(taskbar, Page.Cases, 326);
-            AddTaskbarApp(taskbar, Page.Report, 476);
-            AddTaskbarApp(taskbar, Page.Settings, 626);
+            AddTaskbarApp(taskbar, Page.Mail, 176);
+            AddTaskbarApp(taskbar, Page.Browser, 326);
+            AddTaskbarApp(taskbar, Page.Lab, 476);
+            AddTaskbarApp(taskbar, Page.Cases, 626);
+            AddTaskbarApp(taskbar, Page.Report, 776);
+            AddTaskbarApp(taskbar, Page.Settings, 926);
+            int trayX = 1245;
+            foreach (string icon in new[] { "wifi", "volume", "battery", "bell" })
+            {
+                DesktopImage(taskbar, icon, trayX, 20, 36, 36);
+                trayX += 59;
+            }
             Rule(taskbar, "Clock divider", 1488, 20, 2, 38, Seam);
             LiveClock(Label(taskbar, "Clock", Clock(DateTime.Now), 1490, 3, 137, 71, 29, Mist, true, TextAlignmentOptions.MidlineRight));
         }
@@ -118,7 +137,9 @@ namespace Stopa
         {
             string key = LaptopAppName(app);
             var pin = DesktopButton(taskbar, key + " pin", "", x, 8, 140, 61, () => OpenLaptopApp(app));
-            Glyph(pin, AppMark(key), 10, 15, 29, AppTint(key));
+            if (app is Page.Mail or Page.Browser)
+                DesktopImage(pin, app == Page.Mail ? "mail" : "browser", 9, 14, 33, 33);
+            else Glyph(pin, AppMark(key), 10, 15, 29, AppTint(key));
             var label = Label(pin, "App label", T(key), 45, 3, 88, 55, 20, Cream, true);
             label.enableAutoSizing = true;
             label.fontSizeMin = 13;
@@ -140,7 +161,7 @@ namespace Stopa
             Label(desktopLauncher, "Heading", T("desktop.apps"), 27, 12, 394, 62, 34, Cream, true);
             Rule(desktopLauncher, "Launcher divider", 27, 74, 394, 2, Seam);
             int y = 84;
-            foreach (Page app in new[] { Page.Cases, Page.Lab, Page.Report, Page.Settings })
+            foreach (Page app in new[] { Page.Mail, Page.Browser, Page.Cases, Page.Lab, Page.Report, Page.Settings })
             {
                 string key = LaptopAppName(app);
                 var launcherApp = DesktopButton(desktopLauncher, key + " launcher", "", 23, y, 402, 58, () => OpenLaptopApp(app));
@@ -160,6 +181,7 @@ namespace Stopa
 
         private void MinimizeLaptopWindow()
         {
+            hoverLink = false;
             laptopWindow.gameObject.SetActive(false);
             var pin = pageRoot.Find("Taskbar").Find(LaptopAppName(LaptopApp(currentPage)) + " pin");
             EventSystem.current?.SetSelectedGameObject(pin.gameObject);
@@ -180,14 +202,17 @@ namespace Stopa
 
         private static Page LaptopApp(Page page) => page switch
         {
-            Page.Lab or Page.Links or Page.Password or Page.Guide or Page.Card or Page.RoomTasks or Page.Badges => Page.Lab,
+            Page.Lab or Page.Password or Page.Guide or Page.Card or Page.RoomTasks or Page.Badges => Page.Lab,
             Page.Cases or Page.Case or Page.BrowserScan or Page.ServerDemo => Page.Cases,
+            Page.Mail or Page.Browser => page,
             Page.Report or Page.Dossier => Page.Report,
             _ => Page.Settings
         };
 
         private static string LaptopAppName(Page app) => app switch
         {
+            Page.Mail => "pc.mail",
+            Page.Browser => "pc.browser",
             Page.Lab => "lab.nav",
             Page.Cases => "cases.title",
             Page.Report => "report.title",
@@ -229,52 +254,6 @@ namespace Stopa
         private void LaptopAction(string title, float y, Action action, bool primary = false)
         {
             ButtonAt(pageRoot, title, ToolsX, y, ToolsWidth, 102, action, primary, fontSize: 33);
-        }
-
-        private void LaptopLinks()
-        {
-            LaptopHeader("lab.links.title", "lab.subtitle");
-            var main = LaptopContent();
-            if (linkIndex == PracticeLinks.Length)
-            {
-                Paragraph(main, "lab.links.finished", 61, Ink, true);
-                var score = Row(main, 120);
-                Label(score, "Score", $"{linkCorrect} / {PracticeLinks.Length}", 0, 0, 860, 110, 99, Accent, true);
-                Paragraph(main, "lab.links.takeaway", 45, Muted);
-                LaptopAction("lab.back", 234, () => Show(Page.Lab), true);
-                LaptopAction("lab.retry", 378, ResetLinks);
-                return;
-            }
-
-            string link = PracticeLinks[linkIndex];
-            var info = Row(main, 100);
-            Label(info, "Task number", string.Format(T("lab.links.progress"), linkIndex + 1, PracticeLinks.Length),
-                0, 0, 860, 92, 54, Accent, true);
-            var pair = Row(main, 171);
-            Label(pair, "Expected domain", string.Format(T("lab.links.expected"), ExpectedDomain), 0, 0, 870, 78, 41, Muted);
-            Label(pair, "Address", link, 0, 81, 870, 89, 45, Ink, true);
-            if (!linkInspected)
-            {
-                Paragraph(main, "lab.links.instructions", 42, Muted);
-                LaptopAction("lab.links.inspect", 232, InspectLink, true);
-                return;
-            }
-
-            Paragraph(main, "lab.links.host", 35, Teal, true);
-            var host = Row(main, 96);
-            Label(host, "Domain", new Uri(link).Host, 0, 0, 870, 72, 48, Ink, true);
-            if (!linkAnswered)
-            {
-                AnimateScanTrace(host, 82);
-                Paragraph(main, "lab.links.question", 44, Ink);
-                LaptopAction("lab.links.trusted", 232, () => AnswerLink(true));
-                LaptopAction("lab.links.suspicious", 376, () => AnswerLink(false));
-                return;
-            }
-
-            Paragraph(main, lastLinkCorrect ? "lab.links.correct" : "lab.links.incorrect", 45, lastLinkCorrect ? Teal : Warning, true);
-            Paragraph(main, LinkLessons[linkIndex], 42, Ink);
-            LaptopAction("lab.next", 232, AdvanceLink, true);
         }
 
         private void LaptopSettings()

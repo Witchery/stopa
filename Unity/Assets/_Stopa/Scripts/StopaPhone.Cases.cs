@@ -44,11 +44,29 @@ namespace Stopa
         private void OpenCase(string id)
         {
             activeCase = id;
+            if (laptopMode && !IsCaseCompleted(id) && (id == "m09" || id == "s01"))
+            {
+                if (id == "m09") ReadMail(0);
+                else OpenFair();
+                return;
+            }
             if (!HasCaseRun(id)) RestartCase();
             else Show(Page.Case);
         }
 
         private void RestartCase()
+        {
+            PrepareCase();
+            if (laptopMode && activeCase == "m09")
+            {
+                webTab = -1;
+                ReadMail(0);
+            }
+            else if (laptopMode && activeCase == "s01") OpenFair();
+            else Show(Page.Case);
+        }
+
+        private void PrepareCase()
         {
             if (!caseMixReady)
             {
@@ -74,14 +92,12 @@ namespace Stopa
                 }
             }
 
-            if (laptopMode && activeCase == "m09") PlayNewMail();
             if (activeCase == "m11")
                 cases[activeCase] = new ScenarioRun(CaseGraph(activeCase));
             else
                 actionCases[activeCase] = new ActionScenarioRun(ActionCaseDef(activeCase), TrustedCase);
 
             SaveProgress();
-            Show(Page.Case);
         }
 
         private ScenarioDefinition CaseGraph(string id)
@@ -341,6 +357,12 @@ namespace Stopa
 
         private void PerformActionCase(string actionId)
         {
+            RecordCaseStep(actionId);
+            Show(Page.Case);
+        }
+
+        private void RecordCaseStep(string actionId)
+        {
             var actionRun = actionCases[activeCase];
             if (!actionRun.RecordAction(actionId, TrustedCase, out var def, out var immediate)) return;
             newMessages.Remove(activeCase);
@@ -350,7 +372,8 @@ namespace Stopa
                 for (int i = 0; i < immediate.Count; i++)
                 {
                     var ev = immediate[i];
-                    if (ev.Kind == "notification")
+                    if (ev.Kind == "notification" && currentPage == Page.Browser) DesktopAlert(ev.TextKey);
+                    else if (ev.Kind == "notification")
                         ShowToast(string.IsNullOrEmpty(ev.App) ? "cases.title" : ev.App, ev.TextKey, null);
                 }
             }
@@ -365,7 +388,6 @@ namespace Stopa
             }
 
             SaveProgress();
-            Show(Page.Case);
         }
 
         private void DrawActionCaseDebrief(ActionScenarioRun actionRun)

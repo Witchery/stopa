@@ -13,7 +13,7 @@ namespace Stopa
         {
             ("name", "m11", Mark.Badge), ("school", "m11", Mark.School),
             ("place", "m11", Mark.Pin), ("photo", "m11", Mark.Portrait),
-            ("gps", "s02", Mark.PhotoPin), ("contacts", "s01", Mark.Contacts),
+            ("gps", "s02", Mark.PhotoPin), ("microphone", "s01", Mark.Contacts),
             ("login", "m09", Mark.Lock), ("code", "m08", Mark.Code)
         };
         private readonly HashSet<string> leaks = new HashSet<string>();
