@@ -274,6 +274,12 @@ namespace Stopa
                     if (part.name != "door_leaf") continue;
                     doorHinge = part;
                     doorAtRest = part.localRotation;
+                    // Keep the frame clickable, and follow the actual leaf through the swing.
+                    foreach (var panel in part.GetComponentsInChildren<Renderer>())
+                    {
+                        Bounds bounds = panel.localBounds;
+                        Clickable(Target.Door, bounds.center, bounds.size, panel.transform);
+                    }
                     break;
                 }
             }

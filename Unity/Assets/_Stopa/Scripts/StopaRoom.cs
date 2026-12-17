@@ -36,6 +36,7 @@ namespace Stopa
         private Transform doorHinge;
         private Quaternion doorAtRest;
         private bool doorOpen;
+        private InputAction pauseAction;
         private readonly List<(Transform hinge, Quaternion closedRotation, float swing)> wardrobeDoors = new();
         private bool wardrobeOpen;
         private Transform curtainLeft;
@@ -95,6 +96,9 @@ namespace Stopa
         internal void Initialize(StopaPhone controller, RectTransform parent)
         {
             phone = controller;
+            // Bind all keyboards, even if the active input device changes during chat.
+            pauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            pauseAction.Enable();
 #if UNITY_STANDALONE && !UNITY_EDITOR
             SetFullScreen(true);
 #endif
@@ -177,7 +181,7 @@ namespace Stopa
             if (view == null) return;
             ResizeHud();
             if (Keyboard.current?.f11Key.wasPressedThisFrame == true) ToggleFullScreen();
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) phone.ToggleMenu();
+            if (pauseAction.WasPerformedThisFrame()) phone.ToggleMenu();
             if (phone.MenuOpen)
             {
                 transitionStart += Time.unscaledDeltaTime;
@@ -458,6 +462,7 @@ namespace Stopa
 
         private void OnDestroy()
         {
+            pauseAction?.Dispose();
             foreach (Material material in colors.Values)
                 if (material != null) Destroy(material);
             foreach (Material material in interiorFinishes)
