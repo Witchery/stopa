@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed9d59da66f94404a3bd4076af1a07c7, type: 3}
+  m_Name: LaptopArtwork
+  m_EditorClassIdentifier:
+  textures:
+  - {fileID: 2800000, guid: 542f63a5fe0842819765a6aa715372d3, type: 3}
+  - {fileID: 2800000, guid: 85701969b07041bb94a944db0ffe6c7a, type: 3}
+  - {fileID: 2800000, guid: 43ffdc4df4c64b91b6513102b1296c4e, type: 3}
+  - {fileID: 2800000, guid: e021ba86721a415191a905a004f8b211, type: 3}
+  - {fileID: 2800000, guid: f9252f1e8f624dc799a1de3d9ccb7b12, type: 3}
+  - {fileID: 2800000, guid: bef66366f8df426b938391f15b0ca2a2, type: 3}
+  - {fileID: 2800000, guid: 33179d6a7d544c369aaeca687e917c1d, type: 3}
+  - {fileID: 2800000, guid: 950c455220504110949d5e69f1dc2aa9, type: 3}
+  - {fileID: 2800000, guid: 5806b26b61174b048194c35192c8c78e, type: 3}
+  - {fileID: 2800000, guid: d34d5a88d8a047d7ab5a2643fd27fa44, type: 3}
+  - {fileID: 2800000, guid: e4c335d3e4204e4eaa3e464150aacc83, type: 3}
+  - {fileID: 2800000, guid: 08499d7e4def46529a33d0ec760e88e7, type: 3}
+  - {fileID: 2800000, guid: b4addfe766ce4879a72276a12c1b7ac5, type: 3}
+  - {fileID: 2800000, guid: 21b0a2d4d7a14f5aa7ba0980a5bcf65e, type: 3}
+  - {fileID: 2800000, guid: ae092a645e284468a6102ad200ac32a9, type: 3}
+  - {fileID: 2800000, guid: 1ece479b93814a47997d8cf0822c91e8, type: 3}
+  - {fileID: 2800000, guid: 05a21933edb14eef861d10db2a7d8458, type: 3}
+  - {fileID: 2800000, guid: 83de2d8a831c4e518b8d090e53851b1f, type: 3}
+  - {fileID: 2800000, guid: 96ebf9e6139c4caf854f4850c3a44261, type: 3}
+  - {fileID: 2800000, guid: 580704be8ab748d5bccf845241ea5bef, type: 3}
+  - {fileID: 2800000, guid: 3c179eb079da4a24887252d5a669a9a6, type: 3}
+  - {fileID: 2800000, guid: e19f2f5a6b8f46fa85427f48c1123b73, type: 3}
+  - {fileID: 2800000, guid: 285204575b204261a9c65b6c240534dc, type: 3}
+  - {fileID: 2800000, guid: 3a44c5dfa6594be49c547fbb0c56be37, type: 3}
+  - {fileID: 2800000, guid: 582ad13bb51344e18fb970be2438f5ad, type: 3}
+  - {fileID: 2800000, guid: abf4ef672e3c40d7b4f0af11530c030c, type: 3}
