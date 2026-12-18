@@ -100,5 +100,15 @@ Matica priorít: prínos × náročnosť (skóre 1–10), hranice kvadrantov pr�
 
 | Dátum | ID | Zmena | Dôvod | Schválila |
 |---|---|---|---|---|
-| [doplní PM] | M26 | Kanban zostáva v Trelle (vývoj); GitHub = kód, Issues (uloha.md, bug.md), PR, Milestones. Trello karty prepojené s GitHubom cez Power-Up. | Programátor pokračuje v Trelle; PM používa oba nástroje. | [na schválenie PM] |
-
+| 15. 12. 2026 | M26 | Kanban zostáva v Trelle (vývoj); GitHub = kód, Issues (uloha.md, bug.md), PR, Milestones. Trello karty prepojené s GitHubom cez Power-Up. | Programátor pokračuje v Trelle; PM používa oba nástroje. R11, R45 | schválené PM |
+| 12. 12. 2026 | M01 | Kritérium doplnené: telefón sa správa ako Android – zamknutá obrazovka so skutočným časom a notifikáciami, notifikačná lišta, odznaky neprečítaných správ, animácie a gestá; na obrazovke telefónu nie sú misie, body ani nápovedy. PIN sa zistí pozorovaním (odtlačky na displeji, osobný údaj v izbe), bez lístka a otáčania modelu. Päť appiek z pôvodného kritéria ostáva cieľom. | Audit realizmu (Top 5, bod 2); R18, R20, R21 | Zuzka |
+| 12. 12. 2026 | M06 | Kritérium preformulované: scenár = udalosti v čase, akcie žiaka v telefóne vrátane vlastnej textovej odpovede, oneskorené dôsledky a 3-časťový debrief; pravidlá bodovania v JSON (`stopa-actions-v1`); nový scenár bez zásahu do kódu. Pôvodné „uzly so 2–3 voľbami“ platí iba pre staršie scenáre. | v0.6.0 (AI-026), princípy hrania v GDD; R19 | Zuzka |
+| 12. 12. 2026 | M08 | Kritérium preformulované: správa na chat-klone, žiak odpovedá vlastným textom a hra neponúka odpovede. Kód v správe = 0 b, iná odpoveď alebo žiadna = 2 b, overenie hovorom cez Kontakty bez poslania kódu = 3 b (ukazovateľ 2.1). „Over iným kanálom“ je akcia v telefóne, nie uzol s voľbou. | Pilotné testovanie, princíp 1; R19 | Zuzka |
+| 15. 12. 2026 | M05 | Stĺpec Kyberindex: 1.5, 1.6 → – (kategória 1 sa hodnotí až po implementácii merania zariadenia vo v0.8.0, R42) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | M09 | Stĺpec Kyberindex: 2.3, 4.1, 4.2 → 4.1 (falošné prihlásenie, 3 / 2 / 0) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | M10 | Stĺpec Kyberindex: 5.1, 5.2 → 2.3 (hlasovka z nového čísla, 3 / 2 / 0) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | M11 | Stĺpec Kyberindex: 3.1, 3.2 → 3.1 (ochrana údajov, 100 − 25 za údaj), 5.1 (overenie profilu, 100 / 0) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | M12 | Stĺpec Kyberindex: 4.3, 5.3 → 5.2 (školský oznam s AI fotkou, 3 / 2 / 0) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | M13 | Stĺpec Kyberindex: 4.2, 4.4 → 4.2 (podiel správnych odpovedí v Lupe na odkaz, 0 – 100) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | M23 | Stĺpec Kyberindex: 1.1–1.4 → – (kategória 1 sa hodnotí až po implementácii merania zariadenia vo v0.8.0, R42) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |
+| 15. 12. 2026 | S01 | Stĺpec Kyberindex: 3.4 → 3.2 (povolenie pre appku, 2 / 1 / 0) | Tabuľky ukazovateľov v `kyberindex.md` prepísané podľa bodovania v hre (R16, R41) | Zuzka |

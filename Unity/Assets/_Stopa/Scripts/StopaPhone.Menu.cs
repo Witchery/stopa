@@ -10,7 +10,7 @@ namespace Stopa
 {
     public sealed partial class StopaPhone
     {
-        private enum MenuPage { Closed, Title, Pause, Settings }
+        private enum MenuPage { Closed, Title, Pause, Settings, Intro }
 
         private StopaRoom room;
         private CanvasGroup gameInput;
@@ -34,6 +34,7 @@ namespace Stopa
                 case MenuPage.Closed: ShowMenu(MenuPage.Pause); break;
                 case MenuPage.Pause: CloseMenu(); break;
                 case MenuPage.Settings: ShowMenu(menuReturn); break;
+                case MenuPage.Intro: ShowMenu(MenuPage.Title); break;
             }
         }
 
@@ -48,7 +49,7 @@ namespace Stopa
             }
             DestroyMenu();
             menuPage = page;
-            bool titleScreen = page == MenuPage.Title || (page == MenuPage.Settings && menuReturn == MenuPage.Title);
+            bool titleScreen = page is MenuPage.Title or MenuPage.Intro || (page == MenuPage.Settings && menuReturn == MenuPage.Title);
             menuRoot = Child(safeRoot, "Game menu");
             Stretch(menuRoot);
             var backdrop = Image(menuRoot, titleScreen ? Night : new Color(.022f, .046f, .062f, .89f));
@@ -80,6 +81,8 @@ namespace Stopa
             firstButton = null;
             if (page == MenuPage.Settings)
                 BuildMenuSettings();
+            else if (page == MenuPage.Intro)
+                BuildMenuIntro();
             else
                 BuildMenuActions(titleScreen);
             if (EventSystem.current != null && firstButton != null)
@@ -123,6 +126,18 @@ namespace Stopa
 #else
             MenuAction("ui.quit", x, quitY, width, Mark.Power, QuitGame);
 #endif
+        }
+
+        // „Skôr ako začneš“ (M04, README notebooku): pred prvým spustením hry, bez ďalších rád.
+        private void BuildMenuIntro()
+        {
+            TitleMark(13, 69, 73);
+            Label(menuLayout, "Title", T("menu.intro.title"), 0, 150, 696, 110, 72, Cream, true);
+            Label(menuLayout, "Body", T("menu.intro.body"), 13, 278, 640, 170, 36, Cream,
+                alignment: TextAlignmentOptions.TopLeft);
+            Glyph(menuLayout, Mark.Shield, 13, 470, 40, Mint);
+            Label(menuLayout, "Local only", T("menu.intro.local"), 70, 462, 600, 56, 34, Mist, true);
+            MenuAction("menu.intro.start", 12, 572, 555, Mark.Play, BeginOrResume, true);
         }
 
         private void BuildMenuSettings()
@@ -176,6 +191,11 @@ namespace Stopa
 
         private void BeginOrResume()
         {
+            if (!started && menuPage != MenuPage.Intro)
+            {
+                ShowMenu(MenuPage.Intro);
+                return;
+            }
             started = true;
             SaveProgress();
             CloseMenu();
@@ -231,7 +251,7 @@ namespace Stopa
             Vector2 bounds = safeRoot.rect.size;
             float scale = Mathf.Min(bounds.x / 780f, bounds.y / 925f);
             if (scale <= 0) return;
-            bool title = menuPage == MenuPage.Title || (menuPage == MenuPage.Settings && menuReturn == MenuPage.Title);
+            bool title = menuPage is MenuPage.Title or MenuPage.Intro || (menuPage == MenuPage.Settings && menuReturn == MenuPage.Title);
             float entry = ReducedMotion ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - menuOpenedAt) / .42f));
             menuAppearance.alpha = Mathf.Lerp(.28f, 1, entry);
             float offset = title && bounds.x > bounds.y ? bounds.x * .09f : (bounds.x - 700 * scale) * .5f;

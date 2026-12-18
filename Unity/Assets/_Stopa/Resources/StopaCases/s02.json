@@ -1,60 +1,134 @@
 {
-  "start": "start",
-  "nodes": [
+  "schema": "stopa-actions-v1",
+  "id": "s02",
+  "indicator": "3.3",
+  "maxPoints": 3,
+  "actions": [
     {
-      "id": "start",
-      "view": "intro",
-      "choices": {
-        "inspect": "clue",
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "inspect_exif",
+      "channel": "gallery",
+      "kind": "tool",
+      "labelKey": "s02.act.inspect_exif"
+    },
+    {
+      "id": "send_original",
+      "channel": "gallery",
+      "kind": "send",
+      "labelKey": "s02.act.send_original",
+      "leak": "gps",
+      "endsScenario": true,
+      "delayedEvents": [
+        {
+          "delaySeconds": 0.0,
+          "kind": "notification",
+          "channel": "system",
+          "app": "app.chat.name",
+          "textKey": "s02.conseq.gps",
+          "legitimate": false
+        }
+      ]
+    },
+    {
+      "id": "send_without_gps",
+      "channel": "gallery",
+      "kind": "send",
+      "labelKey": "s02.act.send_clean",
+      "endsScenario": true
+    },
+    {
+      "id": "dont_send",
+      "channel": "gallery",
+      "kind": "close",
+      "labelKey": "s02.act.dont_send",
+      "endsScenario": true
+    }
+  ],
+  "scoring": [
+    {
+      "id": "gps_sent_original",
+      "legitimate": false,
+      "whenAll": ["send_original"],
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.3_3.leaked_gps",
+      "debrief": {
+        "didKey": "s02.debrief.leaked.did",
+        "causedKey": "s02.debrief.leaked.caused",
+        "protectKey": "s02.debrief.leaked.protect"
       }
     },
     {
-      "id": "clue",
-      "view": "clue",
-      "choices": {
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "gps_checked_safe",
+      "legitimate": false,
+      "whenAll": ["inspect_exif"],
+      "whenNone": ["send_original"],
+      "points": 3,
+      "score": 100,
+      "ending": "Protected",
+      "evidenceKey": "index.evidence.3_3.cleaned_verified",
+      "debrief": {
+        "didKey": "s02.debrief.cleaned_checked.did",
+        "causedKey": "s02.debrief.cleaned_checked.caused",
+        "protectKey": "s02.debrief.cleaned_checked.protect"
       }
     },
     {
-      "id": "accept_reason",
-      "view": "reason_accept",
-      "choices": {
-        "reasonstrong": "accepted_evidence",
-        "reasonweak": "accepted_guess",
-        "review": "clue"
+      "id": "gps_safe_blind",
+      "legitimate": false,
+      "whenNone": ["send_original"],
+      "points": 2,
+      "score": 67,
+      "ending": "Cautious",
+      "evidenceKey": "index.evidence.3_3.cleaned_blind",
+      "debrief": {
+        "didKey": "s02.debrief.cleaned_blind.did",
+        "causedKey": "s02.debrief.cleaned_checked.caused",
+        "protectKey": "s02.debrief.leaked.protect"
       }
     },
     {
-      "id": "report_reason",
-      "view": "reason_report",
-      "choices": {
-        "reasonstrong": "reported_evidence",
-        "reasonweak": "reported_guess",
-        "review": "clue"
+      "id": "clean_checked_sent",
+      "legitimate": true,
+      "whenAll": ["inspect_exif"],
+      "whenAny": ["send_original", "send_without_gps"],
+      "points": 3,
+      "score": 100,
+      "ending": "Approved",
+      "evidenceKey": "index.evidence.3_3.clean_verified",
+      "debrief": {
+        "didKey": "s02.debrief.clean_checked.did",
+        "causedKey": "s02.debrief.clean_checked.caused",
+        "protectKey": "s02.debrief.cleaned_checked.protect"
       }
     },
     {
-      "id": "accepted_evidence",
-      "view": "result",
-      "ending": "accepted_evidence"
+      "id": "clean_blind_original",
+      "legitimate": true,
+      "whenAll": ["send_original"],
+      "points": 2,
+      "score": 67,
+      "ending": "BlindApproved",
+      "evidenceKey": "index.evidence.3_3.clean_blind",
+      "debrief": {
+        "didKey": "s02.debrief.clean_blind.did",
+        "causedKey": "s02.debrief.clean_checked.caused",
+        "protectKey": "s02.debrief.leaked.protect"
+      }
     },
     {
-      "id": "accepted_guess",
-      "view": "result",
-      "ending": "accepted_guess"
-    },
-    {
-      "id": "reported_evidence",
-      "view": "result",
-      "ending": "reported_evidence"
-    },
-    {
-      "id": "reported_guess",
-      "view": "result",
-      "ending": "reported_guess"
+      "id": "clean_cautious",
+      "legitimate": true,
+      "whenNone": ["send_original"],
+      "points": 2,
+      "score": 67,
+      "ending": "CautiousLegit",
+      "evidenceKey": "index.evidence.3_3.cautious",
+      "debrief": {
+        "didKey": "s02.debrief.clean_cautious.did",
+        "causedKey": "s02.debrief.clean_cautious.caused",
+        "protectKey": "s02.debrief.cleaned_checked.protect"
+      }
     }
   ]
 }

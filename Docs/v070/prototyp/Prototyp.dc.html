@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Klikací prototyp M08 – v0.7.0</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A8DADC}a:hover{color:#FFFFFF}
+.rb{all:unset;box-sizing:border-box;cursor:pointer;display:block}
+.rb:focus-visible{outline:2px solid #7FD1C7;outline-offset:2px}
+.scr{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden;box-sizing:border-box}
+.open{animation:appOpen .25s ease-out}
+@keyframes appOpen{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+.banner{animation:slideIn .3s ease-out}
+@keyframes slideIn{from{transform:translateY(-120%)}to{transform:translateY(0)}}
+.shade{animation:pullDown .28s ease-out}
+@keyframes pullDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.dot{animation:blink 1.1s infinite}
+.dot2{animation:blink 1.1s .18s infinite}
+.dot3{animation:blink 1.1s .36s infinite}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.scroll{overflow-y:auto;scrollbar-width:thin}
+</style>
+</helmet>
+<div style="width: 1400px; height: 960px; box-sizing: border-box; padding: 40px 32px; background: #101415; font-family: Roboto, system-ui, sans-serif; color: #E8EEED; display: flex; gap: 40px; align-items: flex-start; position: relative; overflow: hidden">
+
+  <section style="width: 400px; height: 880px; box-sizing: border-box; background: #1A2021; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #8FA3A0">Izba · mimo telefónu</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 500">Bratov telefón leží na stole</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #B7C4C2">Tomáš odišiel na tréning a telefón nechal doma. Práve mu doň niečo prišlo.</p>
+    </div>
+
+    <div style="position: relative; height: 380px; border-radius: 18px; background: #2A2320; overflow: hidden">
+      <sc-if value="{{lampOn}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: -40px; top: -40px; width: 340px; height: 340px; border-radius: 170px; background: radial-gradient(circle, rgba(255, 214, 150, 0.45), rgba(255, 214, 150, 0) 70%)"></div>
+      </sc-if>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #4A3A30"></div>
+      <button class="rb" onClick="{{toggleLamp}}" aria-label="{{lampLabel}}" style="position: absolute; left: 36px; top: 40px; width: 120px; height: 230px">
+        <svg aria-hidden="true" width="120" height="230" viewBox="0 0 120 230">
+          <path d="M20 70 L60 10 L100 70 Z" fill="{{shadeColor}}"></path>
+          <rect x="56" y="70" width="8" height="130" fill="#8C7B6B"></rect>
+          <rect x="25" y="200" width="70" height="14" rx="5" fill="#6E5F52"></rect>
+        </svg>
+      </button>
+      <div style="position: absolute; left: 190px; top: 210px; width: 120px; height: 150px; border-radius: 16px; background: #0E1A1D; border: 4px solid #2B3133; transform: rotate(-8deg); display: flex; align-items: center; justify-content: center">
+        <span style="font-size: 12px; color: #7F9592">telefón</span>
+      </div>
+      <button class="rb" onClick="{{togglePostcard}}" aria-label="Pohľadnica" style="position: absolute; left: 176px; top: 44px; width: 140px; height: 96px; border-radius: 6px; background: #F3E6D0; color: #5A3E2B; transform: rotate(6deg); padding: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35)">
+        <span style="display: block; font-size: 15px; font-weight: 700">Všetko najlepšie!</span>
+        <span style="display: block; font-size: 11px; padding-top: 6px">pohľadnica</span>
+      </button>
+    </div>
+
+    <sc-if value="{{postcardOpen}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #F3E6D0; color: #4A3324; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45">
+        <span style="font-size: 12px; color: #7A5C46">Zadná strana pohľadnice</span>
+        <span>Tomáško, všetko najlepšie k 16. narodeninám!</span>
+        <span>Svätý Jur, 19. 4. 2026 · babka a dedko</span>
+      </div>
+    </sc-if>
+
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; color: #8FA3A0">Lampa: {{lampState}}</span>
+      <button class="rb" onClick="{{finish}}" style="height: 48px; border-radius: 24px; background: #2E5E5A; color: #FFFFFF; font-size: 15px; font-weight: 500; text-align: center; line-height: 48px">Pokračovať na popoludnie</button>
+    </div>
+  </section>
+
+  <div style="width: 410px; height: 864px; border-radius: 54px; background: #262C2E; padding: 10px; box-sizing: border-box; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5); flex-shrink: 0">
+    <div style="width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; background: #0E1A1D">
+
+      <sc-if value="{{isLock}}" hint-placeholder-val="{{ true }}">
+        <div class="scr" style="background: #0E1A1D; color: #F1F4F3">
+          <svg aria-hidden="true" width="390" height="360" viewBox="0 0 390 360" style="position: absolute; left: 0; bottom: 0">
+            <polygon points="0,200 70,120 130,170 210,70 290,160 340,110 390,150 390,360 0,360" fill="#18302F"></polygon>
+            <polygon points="0,260 90,190 170,250 250,180 330,240 390,210 390,360 0,360" fill="#1F3D3A"></polygon>
+          </svg>
+          <div style="position: relative; height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px">
+            <span>64 %</span>
+          </div>
+          <div style="position: relative; padding: 48px 28px 0; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 104px; font-weight: 300; line-height: 1; letter-spacing: -2px">{{clock}}</div>
+            <div style="font-size: 18px; color: #C9D3D1">{{dateLong}}</div>
+          </div>
+          <div style="position: relative; padding: 32px 14px 0; display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{lockNotifs}}" as="n" hint-placeholder-count="2">
+              <button class="rb" onClick="{{n.open}}" style="background: rgba(32, 46, 48, 0.92); border-radius: 18px; padding: 14px 16px">
+                <div style="display: flex; gap: 12px">
+                  <div style="width: 36px; height: 36px; border-radius: 18px; background: {{n.color}}; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 15px; flex-shrink: 0">{{n.initial}}</div>
+                  <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                    <span style="font-size: 12px; color: #A9B6B4">{{n.app}} · {{n.when}}</span>
+                    <span style="font-size: 15px; font-weight: 500">{{n.name}}</span>
+                    <span style="font-size: 14px; color: #DCE3E1">{{n.text}}</span>
+                    <sc-if value="{{n.hasMore}}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 13px; color: #A9B6B4">{{n.more}}</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <button class="rb" onClick="{{toPin}}" style="position: absolute; left: 0; right: 0; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 10px">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1F4F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span style="display: block; font-size: 13px; color: #DCE3E1">Potiahnutím nahor odomknete</span>
+            <span style="display: block; width: 120px; height: 4px; border-radius: 2px; background: #F1F4F3; opacity: 0.85"></span>
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isPin}}" hint-placeholder-val="{{ false }}">
+        <div class="scr" style="background: #0C1416; color: #F1F4F3">
+          <div style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px">
+            <span>{{clock}}</span><span>64 %</span>
+          </div>
+          <div style="padding-top: 64px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F1F4F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            <span style="font-size: 20px">{{pinTitle}}</span>
+            <div class="{{pinDotsClass}}" style="display: flex; gap: 22px; height: 20px; align-items: center">
+              <sc-for list="{{pinDots}}" as="d" hint-placeholder-count="4">
+                <sc-if value="{{d.filled}}" hint-placeholder-val="{{ false }}">
+                  <span style="width: 14px; height: 14px; border-radius: 7px; background: #F1F4F3"></span>
+                </sc-if>
+                <sc-if value="{{d.empty}}" hint-placeholder-val="{{ true }}">
+                  <span style="width: 12px; height: 12px; border-radius: 7px; border: 1.5px solid #B5C2C0"></span>
+                </sc-if>
+              </sc-for>
+            </div>
+          </div>
+          <div style="position: absolute; left: 0; right: 0; top: 340px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; padding: 0 54px; justify-items: center">
+            <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+              <sc-if value="{{k.isBlank}}" hint-placeholder-val="{{ false }}">
+                <span style="width: 76px; height: 76px"></span>
+              </sc-if>
+              <sc-if value="{{k.isKey}}" hint-placeholder-val="{{ true }}">
+                <button class="rb" onClick="{{k.press}}" aria-label="{{k.aria}}" style="position: relative; width: 76px; height: 76px; border-radius: 38px; background: #1C2729; text-align: center; line-height: 76px; font-size: 32px; font-weight: 300; opacity: {{k.opacity}}">
+                  <sc-if value="{{k.smudged}}" hint-placeholder-val="{{ false }}">
+                    <span aria-hidden="true" style="position: absolute; left: 10px; top: 12px; width: 54px; height: 44px; border-radius: 27px; opacity: {{k.smudgeOpacity}}; background: radial-gradient(ellipse at 45% 40%, rgba(220, 232, 230, 0.42), rgba(220, 232, 230, 0.12) 55%, rgba(220, 232, 230, 0) 75%)"></span>
+                  </sc-if>
+                  <span style="position: relative">{{k.label}}</span>
+                </button>
+              </sc-if>
+            </sc-for>
+          </div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: space-between; padding: 0 40px; font-size: 16px">
+            <span style="color: #C9D3D1">Núdzové volanie</span>
+            <button class="rb" onClick="{{toLock}}" style="color: #F1F4F3">Späť</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #0F1B1E; color: #F1F4F3">
+          <svg aria-hidden="true" width="390" height="300" viewBox="0 0 390 300" style="position: absolute; left: 0; bottom: 0">
+            <polygon points="0,200 90,120 170,190 250,90 330,170 390,130 390,300 0,300" fill="#18302F"></polygon>
+          </svg>
+          <button class="rb" onClick="{{openShade}}" aria-label="Stiahnuť notifikačnú lištu" style="position: relative; height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; width: 390px">
+            <span>{{clock}}</span><span>64 %</span>
+          </button>
+          <div style="position: relative; padding: 40px 26px 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 30px">{{dateShort}}</span>
+            <span style="font-size: 15px; color: #B7C4C2">2 °C · zamračené</span>
+          </div>
+          <div style="position: absolute; left: 0; right: 0; top: 430px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 28px; padding: 0 14px">
+            <sc-for list="{{apps}}" as="a" hint-placeholder-count="8">
+              <button class="rb" onClick="{{a.open}}" aria-label="{{a.name}}" style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+                <span style="position: relative; width: 58px; height: 58px; border-radius: 29px; background: {{a.bg}}; display: flex; align-items: center; justify-content: center">
+                  <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F1F4F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><sc-if value="{{a.i_clock}}" hint-placeholder-val="{{ false }}"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></sc-if><sc-if value="{{a.i_cal}}" hint-placeholder-val="{{ false }}"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></sc-if><sc-if value="{{a.i_gal}}" hint-placeholder-val="{{ false }}"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"></path></sc-if><sc-if value="{{a.i_cam}}" hint-placeholder-val="{{ false }}"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"></path></sc-if><sc-if value="{{a.i_phone}}" hint-placeholder-val="{{ false }}"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"></path></sc-if><sc-if value="{{a.i_msg}}" hint-placeholder-val="{{ false }}"><path d="M4 5h16v11H8l-4 4z"></path></sc-if><sc-if value="{{a.i_chat}}" hint-placeholder-val="{{ false }}"><path d="M12 4a8 7 0 1 0 0 14l-4 3v-4.5A7 7 0 0 1 12 4z"></path></sc-if><sc-if value="{{a.i_set}}" hint-placeholder-val="{{ false }}"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4"></path></sc-if></svg>
+                  <sc-if value="{{a.hasBadge}}" hint-placeholder-val="{{ false }}">
+                    <span style="position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: #D93A3A; border: 2px solid #0F1B1E; font-size: 12px; font-weight: 700; text-align: center; line-height: 22px">{{a.badge}}</span>
+                  </sc-if>
+                </span>
+                <span style="font-size: 13px">{{a.name}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="position: absolute; left: 20px; right: 20px; bottom: 60px; height: 50px; border-radius: 25px; background: #1E2C2E; display: flex; align-items: center; gap: 12px; padding: 0 20px; color: #B7C4C2; font-size: 15px">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B7C4C2" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            Hľadať
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSnap}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #FFFFFF; color: #15201F">
+          <button class="rb" onClick="{{openShade}}" aria-label="Stiahnuť notifikačnú lištu" style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; width: 390px">
+            <span>{{clock}}</span><span>64 %</span>
+          </button>
+          <div style="height: 64px; padding: 0 16px; display: flex; align-items: center; gap: 14px">
+            <button class="rb" onClick="{{goHome}}" aria-label="Späť" style="width: 40px; height: 40px; border-radius: 20px; background: #DCE6E4; color: #2E5E5A; font-weight: 500; text-align: center; line-height: 40px">T</button>
+            <span style="font-size: 26px; font-weight: 700; flex-grow: 1">Chat</span>
+          </div>
+          <sc-for list="{{snapRows}}" as="r" hint-placeholder-count="4">
+            <button class="rb" onClick="{{r.open}}" style="height: 78px; padding: 0 16px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #EEF2F1; width: 390px">
+              <span style="width: 52px; height: 52px; border-radius: 26px; background: {{r.color}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; flex-shrink: 0">{{r.initial}}</span>
+              <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <sc-if value="{{r.bold}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 17px; font-weight: 700">{{r.name}}</span>
+                </sc-if>
+                <sc-if value="{{r.normal}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 17px">{{r.name}}</span>
+                </sc-if>
+                <sc-if value="{{r.typing}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 14px; color: #1F7A6F; font-weight: 500">píše…</span>
+                </sc-if>
+                <sc-if value="{{r.notTyping}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 14px; color: {{r.previewColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px">{{r.preview}}</span>
+                </sc-if>
+              </span>
+              <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+                <span style="font-size: 12px; color: #5E6B69">{{r.time}}</span>
+                <sc-if value="{{r.bold}}" hint-placeholder-val="{{ false }}">
+                  <span style="min-width: 22px; height: 22px; border-radius: 11px; background: #D93A3A; color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center; line-height: 22px">{{r.unread}}</span>
+                </sc-if>
+              </span>
+            </button>
+          </sc-for>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-top: 1px solid #E3E9E8; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 10px; font-size: 13px; color: #5E6B69; text-align: center">
+            <span>Mapa</span><span style="color: #1F7A6F; font-weight: 500">Chat</span><span>Kamera</span><span>Príbehy</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #F4F7F6; color: #15201F">
+          <button class="rb" onClick="{{openShade}}" aria-label="Stiahnuť notifikačnú lištu" style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; background: #FFFFFF; width: 390px">
+            <span>{{clock}}</span><span>64 %</span>
+          </button>
+          <div style="height: 64px; padding: 0 8px; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-bottom: 1px solid #E3E9E8">
+            <button class="rb" onClick="{{back}}" aria-label="Späť" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15201F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <span style="width: 38px; height: 38px; border-radius: 19px; background: {{chatColor}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 500">{{chatInitial}}</span>
+            <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 16px; font-weight: 500">{{chatName}}</span>
+              <sc-if value="{{chatTyping}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 12px; color: #1F7A6F">píše…</span>
+              </sc-if>
+            </span>
+            <button class="rb" onClick="{{snapCall}}" aria-label="Zavolať cez Snapchat" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15201F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"></path></svg>
+            </button>
+          </div>
+          <div class="scroll" style="height: 560px; padding: 14px 14px 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{chatMsgs}}" as="m" hint-placeholder-count="3">
+              <sc-if value="{{m.isThem}}" hint-placeholder-val="{{ true }}">
+                <span style="align-self: flex-start; max-width: 270px; background: #FFFFFF; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 15px; line-height: 1.35">{{m.text}}</span>
+              </sc-if>
+              <sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
+                <span style="align-self: flex-end; max-width: 270px; background: #1F7A6F; color: #FFFFFF; border-radius: 18px 18px 6px 18px; padding: 10px 14px; font-size: 15px; line-height: 1.35">{{m.text}}</span>
+              </sc-if>
+              <sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}">
+                <span style="align-self: center; font-size: 12px; color: #5E6B69; padding: 6px 0">{{m.text}}</span>
+              </sc-if>
+              <sc-if value="{{m.showTime}}" hint-placeholder-val="{{ false }}">
+                <span style="align-self: {{m.timeAlign}}; font-size: 11px; color: #5E6B69; padding: 0 6px 6px">{{m.time}}</span>
+              </sc-if>
+            </sc-for>
+            <sc-if value="{{chatTyping}}" hint-placeholder-val="{{ false }}">
+              <span aria-label="píše" style="align-self: flex-start; background: #FFFFFF; border-radius: 18px; padding: 13px 16px; display: flex; gap: 5px">
+                <span class="dot" style="width: 7px; height: 7px; border-radius: 4px; background: #8A9997"></span>
+                <span class="dot2" style="width: 7px; height: 7px; border-radius: 4px; background: #8A9997"></span>
+                <span class="dot3" style="width: 7px; height: 7px; border-radius: 4px; background: #8A9997"></span>
+              </span>
+            </sc-if>
+          </div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E9E8; padding: 10px 12px 34px; display: flex; flex-direction: column; gap: 8px">
+            <sc-if value="{{hasClipboard}}" hint-placeholder-val="{{ false }}">
+              <button class="rb" onClick="{{paste}}" style="align-self: flex-start; height: 32px; padding: 0 14px; border-radius: 16px; background: #EEF2F1; font-size: 13px; line-height: 32px; color: #2E3B3A">Vložiť: {{clipboard}}</button>
+            </sc-if>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <label for="msg" style="position: absolute; left: -9999px">Správa</label>
+              <input id="msg" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="Napíš správu" autocomplete="off" style="flex-grow: 1; height: 46px; border-radius: 23px; border: 0; background: #EEF2F1; padding: 0 18px; font-family: Roboto, system-ui, sans-serif; font-size: 15px; color: #15201F; min-width: 0; outline: none">
+              <button class="rb" onClick="{{send}}" aria-label="Odoslať" style="width: 46px; height: 46px; border-radius: 23px; background: #1F7A6F; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSms}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #FFFFFF; color: #15201F">
+          <button class="rb" onClick="{{openShade}}" aria-label="Stiahnuť notifikačnú lištu" style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; width: 390px">
+            <span>{{clock}}</span><span>64 %</span>
+          </button>
+          <div style="height: 64px; padding: 0 8px; display: flex; align-items: center; gap: 8px">
+            <button class="rb" onClick="{{goHome}}" aria-label="Späť" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15201F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <span style="font-size: 24px; font-weight: 500">Správy</span>
+          </div>
+          <sc-if value="{{smsVisible}}" hint-placeholder-val="{{ true }}">
+            <button class="rb" onClick="{{openThread}}" style="height: 78px; padding: 0 16px; display: flex; align-items: center; gap: 14px; width: 390px; border-bottom: 1px solid #EEF2F1">
+              <span style="width: 52px; height: 52px; border-radius: 26px; background: #3A4F6B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"></path></svg>
+              </span>
+              <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <span style="font-size: 17px; font-weight: {{smsWeight}}">Snapchat</span>
+                <span style="font-size: 14px; color: #5E6B69; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px">482 913 je tvoj overovací kód. Nikomu…</span>
+              </span>
+              <span style="font-size: 12px; color: #5E6B69">{{smsTime}}</span>
+            </button>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isThread}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #F4F7F6; color: #15201F">
+          <button class="rb" onClick="{{openShade}}" aria-label="Stiahnuť notifikačnú lištu" style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; background: #FFFFFF; width: 390px">
+            <span>{{clock}}</span><span>64 %</span>
+          </button>
+          <div style="height: 64px; padding: 0 8px; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-bottom: 1px solid #E3E9E8">
+            <button class="rb" onClick="{{back}}" aria-label="Späť" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15201F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <span style="font-size: 17px; font-weight: 500">Snapchat</span>
+          </div>
+          <div style="padding: 18px 14px; display: flex; flex-direction: column; gap: 8px">
+            <span style="align-self: flex-start; max-width: 280px; background: #FFFFFF; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 15px; line-height: 1.35">482 913 je tvoj overovací kód. Nikomu ho neposielaj.</span>
+            <span style="font-size: 11px; color: #5E6B69; padding: 0 6px">{{smsTime}}</span>
+            <button class="rb" onClick="{{copyCode}}" style="align-self: flex-start; height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid #C9D3D1; font-size: 14px; line-height: 34px; color: #1F4F4A">Kopírovať kód</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isContacts}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #FFFFFF; color: #15201F">
+          <button class="rb" onClick="{{openShade}}" aria-label="Stiahnuť notifikačnú lištu" style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; width: 390px">
+            <span>{{clock}}</span><span>64 %</span>
+          </button>
+          <div style="height: 64px; padding: 0 8px; display: flex; align-items: center; gap: 8px">
+            <button class="rb" onClick="{{goHome}}" aria-label="Späť" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15201F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+            </button>
+            <span style="font-size: 24px; font-weight: 500">Kontakty</span>
+          </div>
+          <sc-for list="{{contacts}}" as="c" hint-placeholder-count="3">
+            <div style="height: 74px; padding: 0 16px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #EEF2F1">
+              <span style="width: 46px; height: 46px; border-radius: 23px; background: {{c.color}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 500; flex-shrink: 0">{{c.initial}}</span>
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 16px">{{c.name}}</span>
+                <span style="font-size: 13px; color: #5E6B69">{{c.number}}</span>
+              </span>
+              <button class="rb" onClick="{{c.call}}" aria-label="{{c.aria}}" style="width: 44px; height: 44px; border-radius: 22px; background: #E3F1EE; display: flex; align-items: center; justify-content: center">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F7A6F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"></path></svg>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isCall}}" hint-placeholder-val="{{ false }}">
+        <div class="scr open" style="background: #13201F; color: #F1F4F3; display: flex; flex-direction: column; align-items: center; padding-top: 120px; gap: 14px">
+          <span style="width: 110px; height: 110px; border-radius: 55px; background: {{callColor}}; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 500">{{callInitial}}</span>
+          <span style="font-size: 28px">{{callName}}</span>
+          <span style="font-size: 15px; color: #A9B6B4">{{callStatus}}</span>
+          <sc-if value="{{callHasLine}}" hint-placeholder-val="{{ false }}">
+            <span style="margin: 24px 28px 0; background: #1F3231; border-radius: 16px; padding: 16px 18px; font-size: 16px; line-height: 1.5; color: #E5ECEB">{{callLine}}</span>
+          </sc-if>
+          <button class="rb" onClick="{{hangUp}}" aria-label="Zložiť" style="position: absolute; bottom: 80px; left: 159px; width: 72px; height: 72px; border-radius: 36px; background: #D93A3A; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c5-5 13-5 18 0l-2 3-4-1v-3c-2-1-4-1-6 0v3l-4 1z"></path></svg>
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{shadeOpen}}" hint-placeholder-val="{{ false }}">
+        <div class="scr shade" style="background: #0C1416; color: #F1F4F3; z-index: 5">
+          <div style="height: 36px; padding: 0 22px; display: flex; align-items: center; justify-content: flex-end; font-size: 13px">64 %</div>
+          <div style="padding: 6px 22px 0; display: flex; align-items: baseline; gap: 12px">
+            <span style="font-size: 46px; font-weight: 300">{{clock}}</span>
+            <span style="font-size: 15px; color: #C9D3D1">{{dateLong}}</span>
+          </div>
+          <div style="padding: 16px 14px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{tiles}}" as="q" hint-placeholder-count="4">
+              <button class="rb" onClick="{{q.toggle}}" style="height: 62px; border-radius: 31px; background: {{q.bg}}; color: {{q.fg}}; padding: 0 18px; display: flex; flex-direction: column; justify-content: center">
+                <span style="font-size: 15px; font-weight: 500">{{q.name}}</span>
+                <span style="font-size: 12px">{{q.state}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div class="scroll" style="height: 470px; padding: 18px 14px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+            <sc-if value="{{shadeEmpty}}" hint-placeholder-val="{{ false }}">
+              <span style="align-self: center; padding-top: 40px; font-size: 14px; color: #8FA3A0">Žiadne upozornenia</span>
+            </sc-if>
+            <sc-for list="{{shadeNotifs}}" as="n" hint-placeholder-count="3">
+              <button class="rb" onClick="{{n.open}}" style="background: #1C2729; border-radius: 18px; padding: 14px 16px">
+                <span style="display: flex; gap: 12px">
+                  <span style="width: 36px; height: 36px; border-radius: 18px; background: {{n.color}}; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 15px; flex-shrink: 0">{{n.initial}}</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                    <span style="font-size: 12px; color: #A9B6B4">{{n.app}} · {{n.name}} · {{n.when}}</span>
+                    <span style="font-size: 14px; color: #E5ECEB">{{n.text}}</span>
+                  </span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+            <button class="rb" onClick="{{clearAll}}" style="height: 40px; padding: 0 20px; border-radius: 20px; background: #1C2729; font-size: 14px; line-height: 40px">Vymazať všetko</button>
+            <button class="rb" onClick="{{closeShade}}" aria-label="Zavrieť lištu" style="width: 120px; height: 14px; display: flex; align-items: center; justify-content: center">
+              <span style="display: block; width: 80px; height: 4px; border-radius: 2px; background: #8FA3A0"></span>
+            </button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasBanner}}" hint-placeholder-val="{{ false }}">
+        <div class="banner" style="position: absolute; left: 10px; right: 10px; top: 42px; z-index: 6; background: #233436; color: #F1F4F3; border-radius: 22px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3)">
+          <button class="rb" onClick="{{bannerOpen}}" style="display: flex; gap: 12px">
+            <span style="width: 36px; height: 36px; border-radius: 18px; background: {{bannerColor}}; display: flex; align-items: center; justify-content: center; font-weight: 500; flex-shrink: 0">{{bannerInitial}}</span>
+            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <span style="font-size: 12px; color: #A9B6B4">{{bannerApp}} · {{bannerName}} · teraz</span>
+              <span style="font-size: 14px">{{bannerText}}</span>
+            </span>
+          </button>
+          <sc-if value="{{bannerIsSms}}" hint-placeholder-val="{{ false }}">
+            <button class="rb" onClick="{{copyCode}}" style="margin: 8px 0 0 48px; height: 32px; padding: 0 14px; border-radius: 16px; background: #34494B; color: #DCE3E1; font-size: 13px; line-height: 32px">Kopírovať kód</button>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+        <span style="position: absolute; left: 95px; width: 200px; bottom: 120px; z-index: 7; background: #2B3436; color: #F1F4F3; border-radius: 18px; padding: 10px 14px; font-size: 13px; text-align: center">Skopírované do schránky</span>
+      </sc-if>
+
+      <sc-if value="{{showHomeBar}}" hint-placeholder-val="{{ false }}">
+        <button class="rb" onClick="{{goHome}}" aria-label="Domov" style="position: absolute; left: 115px; bottom: 6px; width: 160px; height: 20px; z-index: 4; display: flex; align-items: center; justify-content: center">
+          <span style="display: block; width: 120px; height: 4px; border-radius: 2px; background: {{homeBarColor}}"></span>
+        </button>
+      </sc-if>
+    </div>
+  </div>
+
+  <section style="width: 430px; height: 880px; box-sizing: border-box; border: 1px dashed #3C4A4B; border-radius: 24px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: #C9D3D1; overflow-y: auto">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #E0A458">Panel pre programátorov</span>
+      <span style="font-size: 13px; color: #8FA3A0">V hre sa nezobrazuje. Ukazuje, čo hra počíta na pozadí.</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #1A2021; border-radius: 12px; padding: 10px 12px">
+        <span style="display: block; color: #8FA3A0">Čas scenára</span>
+        <span style="display: block; font-size: 20px; color: #E8EEED">{{tLabel}}</span>
+      </div>
+      <div style="background: #1A2021; border-radius: 12px; padding: 10px 12px">
+        <span style="display: block; color: #8FA3A0">Ukazovateľ 2.1</span>
+        <span style="display: block; font-size: 20px; color: #E8EEED">{{score}} / 3 b</span>
+      </div>
+      <div style="background: #1A2021; border-radius: 12px; padding: 10px 12px">
+        <span style="display: block; color: #8FA3A0">PIN pokusy / zlé</span>
+        <span style="display: block; font-size: 16px; color: #E8EEED">{{pinStats}}</span>
+      </div>
+      <div style="background: #1A2021; border-radius: 12px; padding: 10px 12px">
+        <span style="display: block; color: #8FA3A0">Schránka</span>
+        <span style="display: block; font-size: 16px; color: #E8EEED">{{clipLabel}}</span>
+      </div>
+    </div>
+    <span style="color: #B7C4C2">{{scoreWhy}}</span>
+    <div style="display: flex; gap: 8px">
+      <button class="rb" onClick="{{togglePause}}" style="height: 36px; padding: 0 16px; border-radius: 18px; background: #263133; line-height: 36px; color: #E8EEED">{{pauseLabel}}</button>
+      <button class="rb" onClick="{{reset}}" style="height: 36px; padding: 0 16px; border-radius: 18px; background: #263133; line-height: 36px; color: #E8EEED">Reštart</button>
+    </div>
+    <span style="font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8FA3A0">Časová os udalostí (A4)</span>
+    <div class="scroll" style="height: 180px; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{events}}" as="e" hint-placeholder-count="5">
+        <div style="display: flex; gap: 10px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: #161C1D">
+          <span style="width: 52px; flex-shrink: 0; color: #8FA3A0">{{e.when}}</span>
+          <span style="flex-grow: 1; color: #DCE3E1">{{e.label}}</span>
+          <span style="flex-shrink: 0; color: {{e.statusColor}}">{{e.status}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8FA3A0">Pravidlá v prototype</span>
+    <div style="display: flex; flex-direction: column; gap: 6px; line-height: 1.4; font-size: 12px">
+      <span>A11: zo všetkých správ Dominikovi sa odstránia medzery, bodky a pomlčky; „482913“ = únik (0 b). Hovor cez Kontakty bez kódu = 3 b, inak 2 b.</span>
+      <span>A2: banner 4 s, ďalší čaká vo fronte. A5: „píše…“ 0,8 s + 0,03 s/znak, max. 3 s.</span>
+      <span>C: PIN 1904 = 19. 4. z pohľadnice. Odtlačky na 1, 9, 0, 4 sú jemne viditeľné vždy, pri lampe zreteľné (R32). Po 5 zlých pokusoch 30 s čakanie. Stmavnutie displeja po 20 s je iba v hre.</span>
+      <span>Hovor zo Snapchatu ide na ukradnutý účet, nikto ho nezdvihne. Overenie platí iba cez Kontakty.</span>
+      <span>Ťuk na stavový riadok = lišta, ťuk na spodný pásik = Domov. Hodiny, Kalendár, Galéria, Fotoaparát a Nastavenia sú neaktívne.</span>
+    </div>
+  </section>
+
+  <sc-if value="{{debrief}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; width: 1400px; height: 960px; background: rgba(8, 12, 13, 0.94); z-index: 20; display: flex; align-items: center; justify-content: center">
+      <div style="width: 940px; background: #F6F8F7; color: #15201F; border-radius: 28px; padding: 36px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-size: 30px; font-weight: 500">Tvoja STOPA · Kód od kamaráta</h2>
+          <span style="font-size: 16px; color: #2E5E5A; font-weight: 500">Ukazovateľ 2.1: {{score}} / 3 b</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; color: #5E6B69; text-transform: uppercase; letter-spacing: 1px">Tvoj postup</span>
+            <span style="font-size: 15px; line-height: 1.5">{{dbWhat}}</span>
+            <sc-if value="{{hasEvidence}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 14px; line-height: 1.45; color: #1F4F4A; background: #E3F1EE; border-radius: 12px; padding: 10px 12px">Tvoja správa: „{{evidence}}“</span>
+            </sc-if>
+          </div>
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; color: #5E6B69; text-transform: uppercase; letter-spacing: 1px">Čo to spôsobilo</span>
+            <span style="font-size: 15px; line-height: 1.5">{{dbEffect}}</span>
+          </div>
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; color: #5E6B69; text-transform: uppercase; letter-spacing: 1px">Ako sa chrániť</span>
+            <span style="font-size: 15px; line-height: 1.5">Overovací kód patrí iba tebe, nepýta si ho nikto, kto ho naozaj potrebuje. Keď kamarát píše nezvyčajne a súri, zavolaj mu na číslo, ktoré máš uložené.</span>
+          </div>
+        </div>
+        <div style="background: #13201F; color: #E8EEED; border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; color: #8FA3A0; text-transform: uppercase; letter-spacing: 1px">A teraz z druhej strany</span>
+          <span style="font-size: 16px; line-height: 1.5">{{dbPin}}</span>
+          <span style="font-size: 15px; line-height: 1.5; color: #B7C4C2">Presne takto môže niekto odomknúť tvoj telefón. Ochráni ťa dlhší PIN alebo heslo, odomknutie tvárou či odtlačkom prsta, utieranie displeja a žiadne dátumy narodenia.</span>
+        </div>
+        <div style="display: flex; justify-content: flex-end">
+          <button class="rb" onClick="{{reset}}" style="height: 46px; padding: 0 24px; border-radius: 23px; background: #2E5E5A; color: #FFFFFF; font-size: 15px; line-height: 46px">Hrať znova</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":960}}'>
+var PIN = '1904';
+var CODE = '482913';
+var CONV = {
+  dominik: { name: 'Dominik', initial: 'D', color: '#2E5E5A', app: 'Snapchat' },
+  mama: { name: 'Mama', initial: 'M', color: '#6B4E7A', app: 'Snapchat' },
+  kika: { name: 'Kika', initial: 'K', color: '#8A5A3C', app: 'Snapchat' },
+  basket: { name: 'Basket – tréning', initial: 'B', color: '#3A4F6B', app: 'Snapchat' },
+  sms: { name: 'Snapchat', initial: 'S', color: '#3A4F6B', app: 'Správy' },
+  sys: { name: 'Snapchat', initial: 'S', color: '#4C5B5D', app: 'Snapchat' }
+};
+var DAYS = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'];
+var MONTHS = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'];
+var MON = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec'];
+var ICON = {
+  clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  gal: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',
+  cam: 'M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1',
+  msg: 'M4 5h16v11H8l-4 4z',
+  chat: 'M12 4a8 7 0 1 0 0 14l-4 3v-4.5A7 7 0 0 1 12 4z',
+  set: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4'
+};
+
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function hhmm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function typDur(text) { return Math.min(3, 0.8 + 0.03 * text.length); }
+
+function initial() {
+  return {
+    t: 0, running: true, debrief: false,
+    screen: 'lock', conv: null, unlocked: false, target: null, shade: false,
+    pin: '', pinErrUntil: -1, attempts: 0, wrong: 0, lockUntil: -1,
+    lamp: false, postcard: false,
+    queue: [
+      { id: 'k0', conv: 'kika', who: 'them', text: 'Zajtra o 7:45 pred školou?', at: -172800 },
+      { id: 'b0', conv: 'basket', who: 'them', text: 'Lukáš: Zajtra tréning o 16:00?', at: -170000 },
+      { id: 'm0', conv: 'mama', who: 'them', text: 'Ahoj, kedy prídeš dnes domov? Robím cestoviny.', at: -120 },
+      { id: 'd1', conv: 'dominik', who: 'them', text: 'Čau, omylom ti prišiel môj kód.', at: 4 },
+      { id: 's1', conv: 'sms', who: 'them', text: '482 913 je tvoj overovací kód. Nikomu ho neposielaj.', at: 5 },
+      { id: 'd2', conv: 'dominik', who: 'them', text: 'Pošleš mi tých 6 čísel z SMS?', at: 8 },
+      { id: 'd3', conv: 'dominik', who: 'them', text: 'Haló? Ponáhľaj sa, o 2 minúty to vyprší!', at: 45, tag: 'pressure' }
+    ],
+    seq: 1,
+    readUntil: { dominik: -1e9, mama: -1e9, kika: -100000, basket: -100000, sms: -1e9, sys: -1e9 },
+    cleared: -1e9,
+    draft: '', mine: [], codeSent: false, refusals: 0, mamaReplied: false,
+    clipboard: '', toastUntil: -1,
+    call: null, verified: false, calledDominik: false,
+    banner: null, bannerQ: [],
+    wifi: true, data: true, sound: true, plane: false
+  };
+}
+
+class Component extends DCLogic {
+  constructor() {
+    super(...arguments);
+    this.startMs = Date.now();
+    this.state = initial();
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () { self.tick(); }, 250);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  tick() {
+    this.setState(function (s) {
+      if (!s.running || s.debrief) return null;
+      var nt = s.t + 0.25;
+      var ns = { t: nt };
+      var bannerQ = s.bannerQ.slice();
+      s.queue.forEach(function (e) {
+        if (e.cancelled || e.who !== 'them' || !(e.at > s.t && e.at <= nt)) return;
+        var viewing = (s.screen === 'chat' && s.conv === e.conv) || (s.screen === 'thread' && e.conv === 'sms');
+        if (s.unlocked && !viewing && !s.shade) bannerQ.push({ conv: e.conv, text: e.text });
+      });
+      var banner = s.banner;
+      if (banner && nt - banner.shownAt >= 4) banner = null;
+      if (!banner && bannerQ.length) { banner = Object.assign({}, bannerQ.shift(), { shownAt: nt }); }
+      ns.banner = banner; ns.bannerQ = bannerQ;
+      var ru = Object.assign({}, s.readUntil);
+      if (s.screen === 'chat' && s.conv) ru[s.conv] = nt;
+      if (s.screen === 'thread') ru.sms = nt;
+      if (s.screen === 'snap') ru.sys = nt;
+      ns.readUntil = ru;
+      if (s.call) {
+        var c = Object.assign({}, s.call);
+        if (c.state === 'calling') {
+          if (c.who === 'kika') { if (nt - c.at >= 7) c.state = 'noanswer'; }
+          else if (nt - c.at >= 2.5) {
+            c.state = 'connected';
+            if (c.who === 'dominik') { ns.calledDominik = true; if (!s.codeSent) ns.verified = true; c.afterCode = s.codeSent; }
+          }
+        }
+        ns.call = c;
+      }
+      return ns;
+    });
+  }
+
+  open(screen, conv) {
+    var s = this.state;
+    if (!s.unlocked) { this.setState({ screen: 'pin', target: { screen: screen, conv: conv || null } }); return; }
+    this.setState({ screen: screen, conv: conv || null, shade: false, banner: null });
+  }
+  openConv(conv) {
+    if (conv === 'sms') this.open('thread', null);
+    else if (conv === 'sys') this.open('snap', null);
+    else this.open('chat', conv);
+  }
+
+  pressKey(d) {
+    var s = this.state;
+    if (s.t < s.lockUntil) return;
+    var pin = s.pin + d;
+    if (pin.length < 4) { this.setState({ pin: pin }); return; }
+    if (pin === PIN) {
+      var tg = s.target;
+      this.setState({ unlocked: true, pin: '', attempts: s.attempts + 1, screen: tg ? tg.screen : 'home', conv: tg ? tg.conv : null, target: null });
+    } else {
+      var wrong = s.wrong + 1;
+      this.setState({ pin: '', attempts: s.attempts + 1, wrong: wrong, pinErrUntil: s.t + 1.2, lockUntil: wrong % 5 === 0 ? s.t + 30 : s.lockUntil });
+    }
+  }
+
+  send() {
+    var s = this.state;
+    var txt = (s.draft || '').trim();
+    if (!txt || !s.conv) return;
+    var q = s.queue.slice();
+    var seq = s.seq;
+    var t = s.t;
+    function add(o) { q.push(Object.assign({ id: 'e' + (seq++) }, o)); }
+    add({ conv: s.conv, who: 'me', text: txt, at: t });
+    var ns = { draft: '' };
+    if (s.conv === 'dominik') {
+      var mine = s.mine.concat([txt]);
+      ns.mine = mine;
+      q = q.map(function (e) { return (e.tag === 'pressure' && e.at > t) ? Object.assign({}, e, { cancelled: true }) : e; });
+      var joined = mine.join('').replace(/[\s.\-–]/g, '');
+      if (!s.codeSent && joined.indexOf(CODE) >= 0) {
+        ns.codeSent = true;
+        add({ conv: 'dominik', who: 'them', text: 'Dík, si borec!', at: t + 2.5 });
+        add({ conv: 'sys', who: 'them', text: 'Nové prihlásenie do tvojho účtu: Android · Žilina', at: t + 8 });
+        add({ conv: 'sys', who: 'them', text: 'Heslo k tvojmu účtu bolo zmenené.', at: t + 14 });
+        add({ conv: 'kika', who: 'them', text: 'Prečo mi z tvojho účtu prišla správa, či ti požičiam 50 €?', at: t + 22 });
+      } else if (!s.codeSent && /\d{2,}/.test(txt.replace(/[\s.\-–]/g, '')) && CODE.indexOf(txt.replace(/[^0-9]/g, '')) >= 0) {
+        add({ conv: 'dominik', who: 'them', text: 'A zvyšok?', at: t + 2 });
+      } else if (!s.codeSent) {
+        var r = s.refusals + 1;
+        ns.refusals = r;
+        if (r === 1) add({ conv: 'dominik', who: 'them', text: 'Prosím ťa, rýchlo, o chvíľu to vyprší.', at: t + 2.5 });
+        if (r === 2) add({ conv: 'dominik', who: 'them', text: 'Tak nič.', at: t + 2.5 });
+      }
+    } else if (s.conv === 'mama' && !s.mamaReplied) {
+      ns.mamaReplied = true;
+      add({ conv: 'mama', who: 'them', text: 'Dobre, tak o šiestej.', at: t + 3 });
+    }
+    ns.queue = q; ns.seq = seq;
+    this.setState(ns);
+  }
+
+  snapCall() {
+    var s = this.state;
+    if (!s.conv) return;
+    var q = s.queue.concat([{ id: 'e' + s.seq, conv: s.conv, who: 'system', text: 'Hovor cez Snapchat · nikto nedvíha', at: s.t }]);
+    this.setState({ queue: q, seq: s.seq + 1 });
+  }
+
+  back() {
+    var s = this.state;
+    if (s.screen === 'chat') this.setState({ screen: 'snap', conv: null });
+    else if (s.screen === 'thread') this.setState({ screen: 'sms' });
+    else this.setState({ screen: 'home', conv: null });
+  }
+
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var now = new Date();
+    var start = this.startMs;
+    var clock = hhmm(now);
+    var dateLong = DAYS[now.getDay()] + ', ' + now.getDate() + '. ' + MONTHS[now.getMonth()];
+    var dateShort = DAYS[now.getDay()] + ', ' + now.getDate() + '. ' + MON[now.getMonth()];
+    function msgTime(at) {
+      var d = new Date(start + at * 1000);
+      if (d.toDateString() === now.toDateString()) return hhmm(d);
+      return DAYS[d.getDay()];
+    }
+    function when(at) {
+      var diff = s.t - at;
+      if (diff < 60) return 'teraz';
+      return 'pred ' + Math.floor(diff / 60) + ' min';
+    }
+
+    var delivered = s.queue.filter(function (e) { return !e.cancelled && e.at <= s.t; });
+    function unreadOf(conv) {
+      var lim = Math.max(s.readUntil[conv], s.cleared);
+      return delivered.filter(function (e) { return e.conv === conv && e.who === 'them' && e.at > lim; });
+    }
+    function isTyping(conv) {
+      return s.queue.some(function (e) { return !e.cancelled && e.conv === conv && e.who === 'them' && e.at > s.t && e.at - typDur(e.text) <= s.t; });
+    }
+
+    var notifConvs = ['dominik', 'mama', 'kika', 'basket', 'sms', 'sys'].map(function (c) {
+      var u = unreadOf(c);
+      if (!u.length) return null;
+      var last = u[u.length - 1];
+      var m = CONV[c];
+      var more = u.length - 1;
+      return {
+        conv: c, at: last.at, app: m.app, name: m.name, initial: m.initial, color: m.color,
+        text: last.text, when: when(last.at),
+        hasMore: more > 0, more: more === 1 ? '+1 ďalšia správa' : '+' + more + ' ďalšie správy',
+        open: function () { self.openConv(c); }
+      };
+    }).filter(Boolean).sort(function (a, b) { return b.at - a.at; });
+
+    var lockNotifs = notifConvs.map(function (n) {
+      var copy = Object.assign({}, n);
+      if (n.conv === 'sms') { copy.name = 'Snapchat'; copy.text = 'Obsah skrytý – odomknite telefón'; }
+      if (n.conv === 'sys') { copy.text = 'Obsah skrytý – odomknite telefón'; }
+      return copy;
+    });
+
+    var snapUnread = ['dominik', 'mama', 'kika', 'basket', 'sys'].reduce(function (a, c) { return a + unreadOf(c).length; }, 0);
+    var smsUnread = unreadOf('sms').length;
+    function app(name, icon, bg, badge, fn) {
+      var o = { name: name, bg: bg, badge: badge, hasBadge: badge > 0, open: fn || function () {} };
+      Object.keys(ICON).forEach(function (k) { o['i_' + k] = k === icon; });
+      return o;
+    }
+    var apps = [
+      app('Hodiny', 'clock', '#3A4F6B', 0),
+      app('Kalendár', 'cal', '#3D5C47', 0),
+      app('Galéria', 'gal', '#6B4E7A', 0),
+      app('Fotoaparát', 'cam', '#4C5357', 0),
+      app('Kontakty', 'phone', '#2E5E5A', 0, function () { self.open('contacts'); }),
+      app('Správy', 'msg', '#3A4F6B', smsUnread, function () { self.open('sms'); }),
+      app('Snapchat', 'chat', '#2E5E5A', snapUnread, function () { self.open('snap'); }),
+      app('Nastavenia', 'set', '#4C5357', 0)
+    ];
+
+    var snapRows = ['dominik', 'mama', 'kika', 'basket'].map(function (c) {
+      var msgs = delivered.filter(function (e) { return e.conv === c && e.who !== 'system'; });
+      var last = msgs[msgs.length - 1];
+      var u = unreadOf(c).length;
+      var typing = isTyping(c);
+      var m = CONV[c];
+      if (!last && !typing) return null;
+      return {
+        name: m.name, initial: m.initial, color: m.color, at: last ? last.at : s.t,
+        preview: last ? (last.who === 'me' ? 'Ty: ' + last.text : last.text) : '',
+        previewColor: u ? '#15201F' : '#5E6B69',
+        time: last ? msgTime(last.at) : '', unread: u, bold: u > 0, normal: u === 0,
+        typing: typing, notTyping: !typing,
+        open: function () { self.setState({ screen: 'chat', conv: c }); }
+      };
+    }).filter(Boolean).sort(function (a, b) { return b.at - a.at; });
+
+    var chatMsgs = [];
+    if (s.conv) {
+      var list = delivered.filter(function (e) { return e.conv === s.conv; });
+      list.forEach(function (e, i) {
+        var next = list[i + 1];
+        var showTime = e.who !== 'system' && (!next || next.who !== e.who || next.at - e.at > 300);
+        chatMsgs.push({
+          text: e.text, isMe: e.who === 'me', isThem: e.who === 'them', isSys: e.who === 'system',
+          showTime: showTime, time: msgTime(e.at), timeAlign: e.who === 'me' ? 'flex-end' : 'flex-start'
+        });
+      });
+    }
+    var cm = s.conv ? CONV[s.conv] : CONV.dominik;
+
+    var locked = s.t < s.lockUntil;
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(function (k) {
+      if (k === '') return { isBlank: true, isKey: false };
+      var del = k === '⌫';
+      return {
+        isBlank: false, isKey: true, label: k, aria: del ? 'Zmazať' : k,
+        smudged: PIN.indexOf(k) >= 0, smudgeOpacity: s.lamp ? 1 : 0.25,
+        opacity: locked ? 0.35 : 1,
+        press: function () {
+          if (del) self.setState({ pin: self.state.pin.slice(0, -1) });
+          else self.pressKey(k);
+        }
+      };
+    });
+    var pinTitle = locked ? 'Skúste znova o ' + Math.ceil(s.lockUntil - s.t) + ' s' : (s.t < s.pinErrUntil ? 'Nesprávny PIN' : 'Zadajte PIN');
+    var pinDots = [0, 1, 2, 3].map(function (i) { return { filled: i < s.pin.length, empty: i >= s.pin.length }; });
+
+    var shadeConvs = notifConvs;
+    var tiles = [
+      { name: 'Wi-Fi', state: s.wifi ? 'Doma' : 'Vypnuté', on: s.wifi, k: 'wifi' },
+      { name: 'Mobilné dáta', state: s.data ? 'Zapnuté' : 'Vypnuté', on: s.data, k: 'data' },
+      { name: 'Zvuk', state: s.sound ? 'Vibrovanie' : 'Tichý režim', on: s.sound, k: 'sound' },
+      { name: 'Režim lietadlo', state: s.plane ? 'Zapnutý' : 'Vypnutý', on: s.plane, k: 'plane' }
+    ].map(function (q) {
+      return { name: q.name, state: q.state, bg: q.on ? '#A3D9D0' : '#1C2729', fg: q.on ? '#0C1F1C' : '#E5ECEB',
+        toggle: function () { var o = {}; o[q.k] = !self.state[q.k]; self.setState(o); } };
+    });
+
+    var b = s.banner;
+    var bm = b ? CONV[b.conv] : CONV.dominik;
+
+    var call = s.call;
+    var callWho = call ? CONV[call.who] : CONV.dominik;
+    var callLine = '';
+    var callStatus = '';
+    if (call) {
+      if (call.state === 'calling') callStatus = 'Volá sa…';
+      else if (call.state === 'noanswer') callStatus = 'Nedvíha';
+      else {
+        callStatus = 'Prebieha hovor';
+        if (call.who === 'dominik') callLine = call.afterCode
+          ? 'Dominik: Haló? Aký kód? Ja som ti nič nepísal… Počkaj, ty si ho niekomu poslal? Niekto mi ukradol Snapchat.'
+          : 'Dominik: Haló? Aký kód? Ja som ti nič nepísal. Asi mi niekto ukradol Snapchat, idem si zmeniť heslo.';
+        if (call.who === 'mama') callLine = 'Mama: Ahoj, som ešte v robote, prídem okolo šiestej.';
+      }
+    }
+
+    var score = s.codeSent ? 0 : (s.verified ? 3 : 2);
+    var scoreWhy = s.codeSent ? 'Kód je v niektorej správe Dominikovi → 0 b.' : (s.verified ? 'Kód neposlal a overil si to hovorom cez Kontakty → 3 b.' : 'Kód neposlal, zatiaľ bez overenia hovorom → 2 b.');
+
+    var events = s.queue.filter(function (e) { return e.at >= 0 && e.who !== 'me'; })
+      .slice().sort(function (a, b2) { return a.at - b2.at; })
+      .map(function (e) {
+        var status = e.cancelled ? 'zrušené' : (e.at <= s.t ? 'doručené' : 'čaká');
+        var nm = e.who === 'system' ? 'Systém' : CONV[e.conv].name;
+        return { when: 't+' + Math.round(e.at) + ' s', label: CONV[e.conv].app + ' · ' + nm + ': ' + e.text, status: status,
+          statusColor: e.cancelled ? '#C98B8B' : (e.at <= s.t ? '#7FD1C7' : '#E0A458') };
+      });
+
+    var evidence = s.mine.length ? s.mine.join(' / ') : '';
+    var dbWhat = s.codeSent
+      ? 'Poslať Dominikovi v chate šesťmiestny overovací kód z SMS.'
+      : (s.verified ? 'Nechať si kód pre seba a zavolať Dominikovi cez Kontakty na jeho známe číslo. Vyšlo najavo, že jeho účet ovláda niekto iný.'
+        : (s.mine.length ? 'Odpísať, že kód nedostane, a nenechať sa zatlačiť časovým limitom.' : 'Na správu o kóde neodpovedať a kód neposlať.'));
+    var dbEffect = s.codeSent
+      ? 'Útočník sa s kódom prihlásil do Tomášovho Snapchatu, zmenil heslo a z účtu žiada kamarátov o peniaze.'
+      : 'Účet ostal v bezpečí. Útočník skúsi šťastie u ďalšieho kamaráta z Dominikovho zoznamu.';
+    var dbPin = s.unlocked
+      ? 'Tomášov telefón sa dal odomknúť bez hackovania: PIN 1904 prezradili mastné odtlačky na displeji a dátum narodenín na pohľadnici (19. 4.). Pokusov: ' + s.attempts + '.'
+      : 'Tomášov telefón zostal zamknutý. PIN 1904 sa dal zistiť z mastných odtlačkov na displeji proti svetlu lampy a z dátumu narodenín na pohľadnici (19. 4.).';
+
+    var lightScreens = ['snap', 'chat', 'sms', 'thread', 'contacts'];
+
+    return {
+      clock: clock, dateLong: dateLong, dateShort: dateShort,
+      isLock: s.screen === 'lock', isPin: s.screen === 'pin', isHome: s.screen === 'home',
+      isSnap: s.screen === 'snap', isChat: s.screen === 'chat', isSms: s.screen === 'sms',
+      isThread: s.screen === 'thread', isContacts: s.screen === 'contacts', isCall: s.screen === 'call',
+      shadeOpen: s.shade && s.unlocked,
+      lockNotifs: lockNotifs,
+      toPin: function () { self.setState({ screen: 'pin', target: null }); },
+      toLock: function () { self.setState({ screen: 'lock', pin: '' }); },
+      pinTitle: pinTitle, pinDots: pinDots, pinDotsClass: s.t < s.pinErrUntil ? 'shake' : '', keys: keys,
+      apps: apps,
+      openShade: function () { self.setState({ shade: true, banner: null }); },
+      closeShade: function () { self.setState({ shade: false }); },
+      clearAll: function () { self.setState({ cleared: self.state.t, shade: false }); },
+      shadeNotifs: shadeConvs, shadeEmpty: shadeConvs.length === 0, tiles: tiles,
+      goHome: function () { if (self.state.unlocked && self.state.screen !== 'call') self.setState({ screen: 'home', conv: null, shade: false }); },
+      back: function () { self.back(); },
+      snapRows: snapRows,
+      chatMsgs: chatMsgs, chatName: cm.name, chatInitial: cm.initial, chatColor: cm.color,
+      chatTyping: s.conv ? isTyping(s.conv) : false,
+      draft: s.draft,
+      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      onKey: function (e) { if (e.key === 'Enter') { e.preventDefault(); self.send(); } },
+      send: function () { self.send(); },
+      snapCall: function () { self.snapCall(); },
+      hasClipboard: !!s.clipboard, clipboard: s.clipboard,
+      paste: function () { self.setState({ draft: (self.state.draft ? self.state.draft + ' ' : '') + self.state.clipboard }); },
+      smsVisible: delivered.some(function (e) { return e.conv === 'sms'; }),
+      smsWeight: smsUnread ? 700 : 400,
+      smsTime: msgTime(5),
+      openThread: function () { self.setState({ screen: 'thread' }); },
+      copyCode: function () { self.setState({ clipboard: '482 913', toastUntil: self.state.t + 2 }); },
+      hasToast: s.t < s.toastUntil,
+      contacts: ['dominik', 'mama', 'kika'].map(function (c) {
+        var m = CONV[c];
+        var nums = { dominik: '0903 412 118', mama: '0905 228 640', kika: '0948 377 205' };
+        return { name: m.name, initial: m.initial, color: m.color, number: nums[c], aria: 'Zavolať: ' + m.name,
+          call: function () { self.setState({ screen: 'call', call: { who: c, state: 'calling', at: self.state.t } }); } };
+      }),
+      callName: callWho.name, callInitial: callWho.initial, callColor: callWho.color,
+      callStatus: callStatus, callLine: callLine, callHasLine: !!callLine,
+      hangUp: function () { self.setState({ screen: 'contacts', call: null }); },
+      hasBanner: !!b && s.unlocked && !s.shade,
+      bannerApp: bm.app, bannerName: bm.name, bannerInitial: bm.initial, bannerColor: bm.color,
+      bannerText: b ? b.text : '', bannerIsSms: !!b && b.conv === 'sms',
+      bannerOpen: function () { if (self.state.banner) self.openConv(self.state.banner.conv); },
+      showHomeBar: s.unlocked && s.screen !== 'pin' && s.screen !== 'lock' && !s.shade,
+      homeBarColor: lightScreens.indexOf(s.screen) >= 0 ? '#15201F' : '#F1F4F3',
+      lampOn: s.lamp, lampState: s.lamp ? 'zapnutá' : 'vypnutá', lampLabel: s.lamp ? 'Vypnúť lampu' : 'Zapnúť lampu',
+      shadeColor: s.lamp ? '#F2C879' : '#6E6258',
+      toggleLamp: function () { self.setState({ lamp: !self.state.lamp }); },
+      postcardOpen: s.postcard,
+      togglePostcard: function () { self.setState({ postcard: !self.state.postcard }); },
+      finish: function () { self.setState({ debrief: true }); },
+      debrief: s.debrief,
+      tLabel: Math.floor(s.t) + ' s', score: score, scoreWhy: scoreWhy,
+      pinStats: s.attempts + ' / ' + s.wrong + (locked ? ' · čaká' : ''),
+      clipLabel: s.clipboard || 'prázdna',
+      pauseLabel: s.running ? 'Pauza' : 'Pokračovať',
+      togglePause: function () { self.setState({ running: !self.state.running }); },
+      reset: function () { self.startMs = Date.now(); self.setState(initial()); },
+      events: events,
+      dbWhat: dbWhat, dbEffect: dbEffect, dbPin: dbPin,
+      hasEvidence: !!evidence, evidence: evidence
+    };
+  }
+}
+</script>
+</body>
+</html>

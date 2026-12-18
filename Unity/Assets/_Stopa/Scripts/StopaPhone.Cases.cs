@@ -12,13 +12,18 @@ namespace Stopa
         private static readonly uint[] CaseColors = { 0xFFA9BB, 0x98E7EA, 0xCEBAFF, 0xFFE0A0, 0x95ECD0, 0xF9B985 };
         private readonly Dictionary<string, ScenarioRun> cases = new Dictionary<string, ScenarioRun>();
         private readonly Dictionary<string, ScenarioDefinition> caseGraphs = new Dictionary<string, ScenarioDefinition>();
+        private readonly Dictionary<string, ActionScenarioRun> actionCases = new Dictionary<string, ActionScenarioRun>();
+        private readonly Dictionary<string, ActionScenarioDefinition> actionCaseDefs = new Dictionary<string, ActionScenarioDefinition>();
         private readonly HashSet<string> trustedCases = new HashSet<string>();
-        private readonly HashSet<string> evidenceFirst = new HashSet<string>();
         private readonly HashSet<string> solvedCases = new HashSet<string>();
         private string activeCase;
         private Texture2D caseAtlas;
         private Texture2D privacyAtlas;
         private bool caseMixReady;
+        private readonly System.Random caseRandom = new System.Random();
+        private bool rulesSeen;
+        private bool showRules;
+        private readonly HashSet<string> newMessages = new HashSet<string>();
         private AudioSource voiceSource;
         private AudioClip[] voiceClips;
         private TextMeshProUGUI voiceCaption;
@@ -30,37 +35,58 @@ namespace Stopa
         private int voicePart;
         private bool TrustedCase => trustedCases.Contains(activeCase);
 
+        private bool HasCaseRun(string id) => id == "m11" ? cases.ContainsKey(id) : actionCases.ContainsKey(id);
+
+        private bool IsCaseCompleted(string id) => id == "m11"
+            ? cases.TryGetValue(id, out var legacy) && legacy.Current.Ending != null
+            : actionCases.TryGetValue(id, out var action) && action.Completed;
+
         private void OpenCase(string id)
         {
             activeCase = id;
-            if (!cases.ContainsKey(id)) RestartCase();
+            if (!HasCaseRun(id)) RestartCase();
             else Show(Page.Case);
         }
+
+        private void EnsureCaseMix()
+        {
+            if (caseMixReady) return;
+            var ids = Array.FindAll(CaseIds, id => id != "m11");
+            for (int i = ids.Length - 1; i > 0; i--)
+            {
+                int swap = caseRandom.Next(i + 1);
+                (ids[i], ids[swap]) = (ids[swap], ids[i]);
+            }
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (i < ids.Length / 2) trustedCases.Add(ids[i]);
+            }
+            caseMixReady = true;
+        }
+
+        // M09 sa hrá v Pošte a Prehliadači notebooku; v Prípadoch je až po skončení, s debriefom (R49).
+        // M09 a S01 sa hrajú v Pošte a Prehliadači notebooku; v Prípadoch sa ukážu až s debriefom.
+        private bool ShownInCases(string id) => (id != NotebookCase && id != FairCase) || IsCaseCompleted(id);
 
         private void RestartCase()
         {
             if (!caseMixReady)
+                EnsureCaseMix();
+            else if (HasCaseRun(activeCase))
             {
-                var ids = (string[])CaseIds.Clone();
-                var random = new System.Random();
-                for (int i = ids.Length - 1; i > 0; i--)
+                if (activeCase == "m11") nikoLeaks.Clear();
+                else
                 {
-                    int swap = random.Next(i + 1);
-                    (ids[i], ids[swap]) = (ids[swap], ids[i]);
+                    if (caseRandom.Next(2) == 0) trustedCases.Add(activeCase); else trustedCases.Remove(activeCase);
+                    newMessages.Add(activeCase);
                 }
-                for (int i = 0; i < ids.Length; i++)
-                {
-                    if (i < ids.Length / 2) trustedCases.Add(ids[i]);
-                    if (i % 2 == 0) evidenceFirst.Add(ids[i]);
-                }
-                caseMixReady = true;
             }
-            else if (cases.ContainsKey(activeCase))
-            {
-                if (!trustedCases.Remove(activeCase)) trustedCases.Add(activeCase);
-                if (!evidenceFirst.Remove(activeCase)) evidenceFirst.Add(activeCase);
-            }
-            cases[activeCase] = new ScenarioRun(CaseGraph(activeCase));
+
+            if (activeCase == "m11")
+                cases[activeCase] = new ScenarioRun(CaseGraph(activeCase));
+            else
+                actionCases[activeCase] = new ActionScenarioRun(ActionCaseDef(activeCase), TrustedCase);
+
             SaveProgress();
             Show(Page.Case);
         }
@@ -75,12 +101,36 @@ namespace Stopa
             return graph;
         }
 
-        private Color CaseTint(string id) => ColorFrom(CaseColors[Array.IndexOf(CaseIds, id)]);
+        private ActionScenarioDefinition ActionCaseDef(string id)
+        {
+            if (!actionCaseDefs.TryGetValue(id, out var def))
+            {
+                def = ActionScenarioDefinition.Parse(Resources.Load<TextAsset>("StopaCases/" + id).text);
+                actionCaseDefs.Add(id, def);
+            }
+            return def;
+        }
+
+        private Color CaseTint(string id) => id == MailCase ? ColorFrom(0x7FD6D0) : ColorFrom(CaseColors[Array.IndexOf(CaseIds, id)]);
+
+        // M13 nie je v CaseIds (umenie, mix variantov, odznak); v Prípadoch sa ukáže až po rozhodnutí o všetkých e-mailoch.
+        private bool MailCaseShown => laptopMode && M13 != null && M13.Completed;
+
+        private bool CaseSolved(string id) => id == MailCase
+            ? M13?.Evaluation != null && M13.Evaluation.Score == 100
+            : solvedCases.Contains(id);
 
         private string CaseText(string key) => T(activeCase + "." + key);
 
         private void CaseArt(RectTransform parent, string id, float x, float y, float width, float height)
         {
+            if (id == MailCase)
+            {
+                Panel(parent, "Case color", x, y, width, height, ColorFrom(0x1F4A50));
+                float icon = Mathf.Min(width, height) * .5f;
+                DrawPilotArt(parent, "ui_nb_mail", x + (width - icon) / 2, y + height * .12f, icon);
+                return;
+            }
             int index = Array.IndexOf(CaseIds, id);
             bool privacy = index >= 4;
             if (privacy && privacyAtlas == null) privacyAtlas = Resources.Load<Texture2D>("StopaCases/privacy-art");
@@ -109,7 +159,7 @@ namespace Stopa
         private void CaseFrame(string title, string subtitle, Action back)
         {
             if (laptopMode) Fill(pageRoot, "Casebook surface", Night);
-            Wash(pageRoot, "Casebook lighting", new Color(.21f, .43f, .42f, .18f), Color.clear);
+            if (!LightTheme) Wash(pageRoot, "Casebook lighting", new Color(.21f, .43f, .42f, .18f), Color.clear);
             int y = laptopMode ? 22 : 124;
             ButtonAt(pageRoot, "ui.back", 56, y + 6, 166, laptopMode ? 74 : 112, back, fontSize: laptopMode ? 27 : 36);
             int titleWidth = laptopMode ? 1200 : 680;
@@ -125,13 +175,42 @@ namespace Stopa
 
         private void DrawCases()
         {
-            CaseFrame(T("cases.title"), string.Format(T("cases.progress"), solvedCases.Count, CaseIds.Length), () => Show(Page.Home));
-            for (int i = 0; i < CaseIds.Length; i++)
+            var shownCases = Array.FindAll(CaseIds, ShownInCases);
+            if (MailCaseShown)
             {
-                string id = CaseIds[i];
-                int x = 60 + (i % 2) * (laptopMode ? 765 : 447);
-                int y = (laptopMode ? 146 : 300) + (i / 2) * (laptopMode ? 199 : 387);
-                int w = laptopMode ? 744 : 425;
+                Array.Resize(ref shownCases, shownCases.Length + 1);
+                shownCases[shownCases.Length - 1] = MailCase;
+            }
+            int solvedShown = Array.FindAll(shownCases, CaseSolved).Length;
+            CaseFrame(T("cases.title"), string.Format(T("cases.progress"), solvedShown, shownCases.Length), () => Show(Page.Home));
+            if (!rulesSeen || showRules)
+            {
+                int y = laptopMode ? 185 : 328;
+                int width = laptopMode ? 1250 : 872;
+                var card = FramedSurface(pageRoot, "Case rules", 60, y, width, laptopMode ? 554 : 760, Glass, Seam);
+                Glyph(card, Mark.Search, 28, 29, 49, Mint);
+                Label(card, "Rules title", T("cases.rulesTitle"), 103, 23, width - 135, 67, 45, Cream, true);
+                Label(card, "Rules", T("cases.rules"), 36, 119, width - 72, laptopMode ? 305 : 464,
+                    laptopMode ? 40 : 49, Cream);
+                ButtonAt(card, "cases.rulesOk", 36, laptopMode ? 429 : 601, width - 72, 105, () =>
+                {
+                    rulesSeen = true;
+                    showRules = false;
+                    SaveProgress();
+                    Show(Page.Cases);
+                }, true);
+                return;
+            }
+            ButtonAt(pageRoot, "cases.rulesHelp", laptopMode ? 1474 : 832, laptopMode ? 25 : 133, 98,
+                laptopMode ? 70 : 88, () => { showRules = true; Show(Page.Cases); });
+            // Pri siedmich kartách (M13) sa na notebooku kreslia tri stĺpce, aby sa karty nezrazili s tlačidlami dole.
+            int columns = laptopMode && shownCases.Length > 6 ? 3 : 2;
+            for (int i = 0; i < shownCases.Length; i++)
+            {
+                string id = shownCases[i];
+                int w = laptopMode ? (columns == 3 ? 492 : 744) : 425;
+                int x = 60 + (i % columns) * (laptopMode ? w + 21 : 447);
+                int y = (laptopMode ? 146 : 300) + (i / columns) * (laptopMode ? 199 : 387);
                 int h = laptopMode ? 182 : 359;
                 var card = Panel(pageRoot, "case." + id, x, y, w, h, Color.white);
                 DarkButton(card, () => OpenCase(id));
@@ -147,30 +226,35 @@ namespace Stopa
                 name.fontSizeMin = laptopMode ? 31 : 29;
                 name.fontSizeMax = laptopMode ? 39 : 38;
                 Label(face, "Case type", T(id + ".tag"), 62, h - 48, w - 146, 34, laptopMode ? 24 : 30, CaseTint(id), true);
-                bool solved = solvedCases.Contains(id);
-                bool attempted = cases.TryGetValue(id, out var runForCase) && runForCase.Current.Ending != null;
+                bool solved = CaseSolved(id);
+                bool attempted = IsCaseCompleted(id);
                 Panel(face, "Case state badge", w - 84, 20, 64, 54, ColorFrom(solved ? 0x17493Fu : 0x122429u));
                 Glyph(face, solved ? Mark.Check : attempted ? Mark.Replay : Mark.Arrow, w - 70, 29, 36,
-                    solved ? Mint : CaseTint(id));
+                    solved ? ColorFrom(0x9FE5D4) : CaseTint(id));
             }
 
             int footer = laptopMode ? 759 : 1502;
             int footerHeight = laptopMode ? 102 : 112;
             ButtonAt(pageRoot, "report.title", 60, footer, laptopMode ? 484 : 872, footerHeight,
-                () => Show(Page.Report), true, fontSize: laptopMode ? 38 : 45);
+                () => OpenReport(Page.Cases), true, fontSize: laptopMode ? 38 : 45);
             int toolsY = footer + (laptopMode ? 0 : 128);
             int toolWidth = laptopMode ? 484 : 422;
+#if (UNITY_WEBGL || UNITY_ANDROID) && !UNITY_EDITOR
             ButtonAt(pageRoot, ScanTitleKey, laptopMode ? 570 : 60, toolsY, toolWidth, footerHeight,
                 () => Show(Page.BrowserScan), fontSize: 35);
+#endif
             ButtonAt(pageRoot, "server.title", laptopMode ? 1080 : 510, toolsY, toolWidth, footerHeight,
                 () => Show(Page.ServerDemo), fontSize: 35);
         }
 
         private void DrawCase()
         {
-            var runForCase = cases[activeCase];
-            var node = runForCase.Current;
             CaseFrame(CaseText("title"), CaseText("tag"), () => Show(Page.Cases));
+            if (activeCase == MailCase)
+            {
+                DrawMailCaseSummary();
+                return;
+            }
             var tint = CaseTint(activeCase);
             int y = laptopMode ? 151 : 315;
             int bannerHeight = laptopMode ? 410 : 405;
@@ -183,65 +267,193 @@ namespace Stopa
             int actionY = laptopMode ? 532 : 1284;
             int actionHeight = laptopMode ? 102 : 134;
             int gap = laptopMode ? 13 : 17;
-            if (node.Ending != null)
+
+            if (activeCase == "m11")
             {
-                DrawCaseResult(runForCase, x, w, contentY, actionY, actionHeight, gap);
+                DrawNikoChat(cases[activeCase], x, w, contentY, actionY, actionHeight, gap);
                 return;
             }
 
-            bool reasoning = node.View.StartsWith("reason_", StringComparison.Ordinal);
-            if (reasoning)
-                DrawDecisionProof(x, w, contentY, node.View == "reason_accept", tint);
-            else if (activeCase == "m09" && node.View is "preview" or "clue")
-                DrawFakeSignIn(x, w, contentY, node.View == "clue");
-            else if (node.View == "voice")
-                DrawVoicePlayer(x, w, contentY);
-            else if (activeCase == "m11")
-                DrawBotChat(x, w, contentY, node.View == "clue");
-            else if (activeCase is "s01" or "s02")
-                DrawPrivacyEvidence(x, w, contentY, node.View == "clue", tint);
-            else
+            var actionRun = actionCases[activeCase];
+            if (actionRun.Completed)
             {
-                bool clue = node.View == "clue";
-                FramedSurface(pageRoot, "Evidence card", x, contentY, w, laptopMode ? 329 : 395, Glass, Seam);
-                Label(pageRoot, "Evidence sender", CaseText(clue ? "clue" : "tag"), x + 36, contentY + 27, w - 72, 58, 34, tint, true);
-                Label(pageRoot, "Evidence message", CaseText(clue ? TrustedCase ? "confirmed" : "detail" : "intro"),
-                    x + 36, contentY + 91, w - 72, laptopMode ? 204 : 253, laptopMode ? 39 : 51, Cream, true);
+                DrawActionCaseDebrief(actionRun);
+                return;
             }
 
-            if (reasoning)
+            var actions = new List<string>();
+            if (activeCase == "m09")
             {
-                bool first = evidenceFirst.Contains(activeCase);
-                AddCaseChoice(first ? "reasonstrong" : "reasonweak", 0);
-                AddCaseChoice(first ? "reasonweak" : "reasonstrong", 1);
-                AddCaseChoice("review", 2);
-            }
-            else
-            {
-                int i = 0;
-                foreach (string choice in node.Choices.Keys) AddCaseChoice(choice, i++);
-            }
-
-            void AddCaseChoice(string choice, int index)
-            {
-                string key = choice == "review" ? "cases.review" : activeCase + "." + choice;
-                bool proof = choice is "reasonstrong" or "reasonweak";
-                var button = ButtonAt(pageRoot, key, x, actionY + index * (actionHeight + gap), w, actionHeight,
-                    () => ChooseCase(choice), false, literal: proof, fontSize: laptopMode ? 33 : 42);
-                if (proof)
+                bool opened = actionRun.HasAction("open_link");
+                bool inspected = actionRun.HasAction("inspect_domain");
+                if (opened)
                 {
-                    bool confirm = TrustedCase == (choice == "reasonstrong");
-                    button.GetComponentInChildren<TextMeshProUGUI>().text = CaseText(confirm ? "proofconfirm" : "proofdeny");
+                    DrawFakeSignIn(x, w, contentY, inspected);
+                    if (!inspected) actions.Add("inspect_domain");
+                    actions.Add("sign_in");
+                    actions.Add("close_page");
+                    actions.Add("report_invite");
+                }
+                else
+                {
+                    DrawCaseCard(x, w, contentY, CaseText("tag"), CaseText("intro"), tint);
+                    actions.Add("open_link");
+                    actions.Add("close_page");
+                    actions.Add("report_invite");
                 }
             }
+            else if (activeCase == "m10")
+            {
+                bool checkedOld = actionRun.HasAction("contact_original");
+                if (checkedOld)
+                    DrawCaseCard(x, w, contentY, CaseText("clue"), CaseText(TrustedCase ? "confirmed" : "detail"), tint);
+                else
+                    DrawVoicePlayer(x, w, contentY);
+
+                if (!checkedOld) actions.Add("contact_original");
+                actions.Add("save_number");
+                actions.Add("block_number");
+                actions.Add("ignore");
+            }
+            else if (activeCase == "m12")
+            {
+                bool checkedSchool = actionRun.HasAction("check_school");
+                DrawCaseCard(x, w, contentY,
+                    CaseText(checkedSchool ? "clue" : "tag"),
+                    CaseText(checkedSchool ? (TrustedCase ? "confirmed" : "detail") : "intro"), tint);
+                if (!checkedSchool) actions.Add("check_school");
+                actions.Add("share_class");
+                actions.Add("mark_ai");
+                actions.Add("ignore");
+            }
+            else if (activeCase == "s01")
+            {
+                bool checkedContext = actionRun.HasAction("check_context");
+                DrawPrivacyEvidence(x, w, contentY, checkedContext, tint);
+                if (!checkedContext) actions.Add("check_context");
+                actions.Add("allow_once");
+                actions.Add("deny");
+            }
+            else
+            {
+                bool inspected = actionRun.HasAction("inspect_exif");
+                DrawPrivacyEvidence(x, w, contentY, inspected, tint);
+                if (!inspected) actions.Add("inspect_exif");
+                actions.Add("send_original");
+                actions.Add("send_without_gps");
+                actions.Add("dont_send");
+            }
+
+            if (newMessages.Contains(activeCase))
+            {
+                var hint = FramedSurface(pageRoot, "New message note", x, actionY - (laptopMode ? 54 : 68), w,
+                    laptopMode ? 48 : 60, Night, Seam);
+                Label(hint, "Mission", T("cases.newMessage"), 13, 1, w - 26, laptopMode ? 46 : 58,
+                    laptopMode ? 24 : 30, Mint, true);
+            }
+
+            int count = actions.Count;
+            int btnH = count >= 4 ? (laptopMode ? 76 : 98) : (laptopMode ? 96 : 124);
+            int btnGap = count >= 4 ? (laptopMode ? 10 : 12) : (laptopMode ? 13 : 16);
+            int startY = count >= 4 ? (laptopMode ? 516 : 1264) : actionY;
+
+            for (int i = 0; i < count; i++)
+            {
+                string actionId = actions[i];
+                if (!actionRun.Definition.TryGetAction(actionId, out var def)) continue;
+                ButtonAt(pageRoot, def.LabelKey, x, startY + i * (btnH + btnGap), w, btnH,
+                    () => PerformActionCase(actionId), false, fontSize: count >= 4 ? (laptopMode ? 28 : 35) : (laptopMode ? 32 : 40));
+            }
+        }
+
+        private void DrawCaseCard(int x, int w, int y, string heading, string body, Color tint)
+        {
+            FramedSurface(pageRoot, "Case card", x, y, w, laptopMode ? 342 : 445, Glass, Seam);
+            Label(pageRoot, "Card sender", heading, x + 36, y + 24, w - 72, 58, 34, Accented(tint), true);
+            Label(pageRoot, "Card body", body, x + 36, y + 90, w - 72, laptopMode ? 220 : 300,
+                laptopMode ? 36 : 46, Cream, true);
+        }
+
+        private void PerformActionCase(string actionId)
+        {
+            if (ApplyCaseAction(activeCase, actionId,
+                    ev => ShowToast(string.IsNullOrEmpty(ev.App) ? "cases.title" : ev.App, ev.TextKey, null)))
+                Show(Page.Case);
+        }
+
+        // Zapíše akciu prípadu, doručí okamžité notifikácie a pri konci scenára vyhodnotí bodovanie z JSON.
+        private bool ApplyCaseAction(string caseId, string actionId, Action<FiredEvent> notify)
+        {
+            if (!actionCases.TryGetValue(caseId, out var actionRun) || actionRun.Completed) return false;
+            bool trusted = trustedCases.Contains(caseId);
+            if (!actionRun.RecordAction(actionId, trusted, out var def, out var immediate)) return false;
+            newMessages.Remove(caseId);
+
+            if (immediate != null)
+            {
+                for (int i = 0; i < immediate.Count; i++)
+                {
+                    var ev = immediate[i];
+                    if (ev.Kind == "notification") notify(ev);
+                }
+            }
+
+            if (def.EndsScenario)
+            {
+                var eval = actionRun.Complete(trusted);
+                if (!string.IsNullOrEmpty(def.Leak) && !trusted)
+                    leaks.Add(def.Leak);
+                if (eval.Score == 100) solvedCases.Add(caseId);
+                RecordScore(eval.Indicator, eval.Score, eval.EvidenceKey);
+            }
+
+            SaveProgress();
+            return true;
+        }
+
+        private void DrawActionCaseDebrief(ActionScenarioRun actionRun)
+        {
+            ActionEvaluation eval = actionRun.Evaluation;
+            bool compromised = eval.Score == 0;
+            int x = laptopMode ? 966 : 60;
+            int w = laptopMode ? 600 : 872;
+            int listY = laptopMode ? 151 : 748;
+            int listH = laptopMode ? 548 : 740;
+
+            var list = Scroll(pageRoot, x, listY, w, listH);
+
+            var scoreRow = Row(list, 106);
+            var badge = FramedSurface(scoreRow, "Case debrief score", 0, 0, w - 16, 94,
+                compromised ? Backdrop(ColorFrom(0x3A2D32)) : Glass,
+                compromised ? Warning : Seam);
+            Label(badge, "Indicator label",
+                string.Format(T("debrief.indicator"), eval.Indicator, eval.Points, eval.MaxPoints, eval.Score),
+                24, 10, w - 64, 74, laptopMode ? 28 : 34, compromised ? Accented(ColorFrom(0xFFC3A8)) : Mint, true);
+
+            DrawDebriefCard(list, w - 16, "debrief.heading.did", T(eval.Debrief.DidKey), Amber);
+            DrawDebriefCard(list, w - 16, "debrief.heading.caused", T(eval.Debrief.CausedKey),
+                compromised ? Accented(ColorFrom(0xFFC3A8)) : Cream);
+            DrawDebriefCard(list, w - 16, "debrief.heading.protect", T(eval.Debrief.ProtectKey), Mint);
+
+            string summary = FormatRecordedActions(actionRun);
+            if (!string.IsNullOrEmpty(summary))
+                DrawDebriefCard(list, w - 16, "debrief.heading.actions", summary, Mist);
+
+            int btnY = laptopMode ? 720 : 1514;
+            int btnH = laptopMode ? 76 : 102;
+            int btnGap = laptopMode ? 12 : 16;
+            ButtonAt(pageRoot, "cases.all", x, btnY, w, btnH, () => Show(Page.Cases), true, fontSize: laptopMode ? 32 : 38);
+            if (activeCase != NotebookCase && activeCase != FairCase)
+                ButtonAt(pageRoot, "cases.recheck", x, btnY + btnH + btnGap, w, btnH, RestartCase, fontSize: laptopMode ? 32 : 38);
         }
 
         private void DrawPrivacyEvidence(int x, int w, int y, bool inspected, Color tint)
         {
             bool permissions = activeCase == "s01";
+            tint = Accented(tint);
             FramedSurface(pageRoot, "Privacy evidence", x, y, w, laptopMode ? 342 : 445, Glass, Seam);
             Glyph(pageRoot, permissions ? Mark.Shield : Mark.Search, x + 26, y + 20, 49, tint);
-            Label(pageRoot, "Privacy request heading", CaseText(permissions ? "prompt" : "file"), x + 93, y + 14,
+            Label(pageRoot, "Privacy request heading", CaseText(permissions ? "app" : "file"), x + 93, y + 14,
                 w - 120, 62, laptopMode ? 35 : 44, Cream, true);
             Rule(pageRoot, "Evidence line", x + 30, y + 87, w - 60, 2, Seam);
 
@@ -249,14 +461,15 @@ namespace Stopa
             {
                 Label(pageRoot, "Requested access", CaseText(TrustedCase ? "camera" : "contacts"),
                     x + 33, y + 99, w - 66, 77, laptopMode ? 46 : 58, tint, true);
-                Label(pageRoot, "Request context", CaseText(inspected ? "taskLabel" : "intro"),
-                    x + 33, y + 188, w - 66, laptopMode ? 68 : 126, laptopMode ? 33 : 42, Mist);
+                var context = Label(pageRoot, "Request context", CaseText(inspected ? "taskLabel" : "intro"),
+                    x + 33, y + 181, w - 66, inspected ? 65 : laptopMode ? 127 : 155,
+                    laptopMode ? 28 : 36, Mist);
+                context.enableAutoSizing = true;
+                context.fontSizeMin = laptopMode ? 22 : 29;
+                context.fontSizeMax = laptopMode ? 28 : 36;
                 if (inspected)
                     Label(pageRoot, "App feature", CaseText(TrustedCase ? "scan" : "schedule"), x + 33, y + 254,
                         w - 66, 74, laptopMode ? 35 : 51, Cream, true);
-                else
-                    Label(pageRoot, "Simulation label", CaseText("preview"), x + 33, y + (laptopMode ? 270 : 330),
-                        w - 66, 55, 30, tint, true);
             }
             else if (inspected)
             {
@@ -270,25 +483,12 @@ namespace Stopa
                     laptopMode ? 196 : 248, laptopMode ? 43 : 54, Cream, true);
         }
 
-        private void DrawDecisionProof(int x, int w, int y, bool accept, Color tint)
-        {
-            FramedSurface(pageRoot, "Decision card", x, y, w, laptopMode ? 342 : 404, Glass, Seam);
-            Glyph(pageRoot, Mark.Search, x + 31, y + 28, 52, tint);
-            Label(pageRoot, "Proof title", T("cases.verdictTitle"), x + 102, y + 21, w - 134,
-                72, laptopMode ? 45 : 55, Cream, true);
-            Label(pageRoot, "Proof question", T("cases.verdict"), x + 37, y + 110, w - 74,
-                laptopMode ? 98 : 117, laptopMode ? 34 : 43, Cream);
-            Rule(pageRoot, "Decision divider", x + 34, y + 218, w - 68, 2, Seam);
-            Label(pageRoot, "Selected decision", T("cases.decided") + " · " + CaseText(accept ? "trust" : "report"),
-                x + 37, y + 235, w - 74, laptopMode ? 81 : 139, laptopMode ? 29 : 38, tint, true);
-        }
-
         private void DrawFakeSignIn(int x, int w, int y, bool inspected)
         {
             FramedSurface(pageRoot, "Simulated browser", x, y, w, laptopMode ? 331 : 466, Glass, Seam);
             Panel(pageRoot, "Address strip", x + 20, y + 19, w - 40, 72, ColorFrom(0x233F45));
             Label(pageRoot, "Gallery host", TrustedCase ? "foto.klub.stopa.example" : "foto.klub-stopa.example",
-                x + 43, y + 24, w - 86, 62, 33, inspected ? Mint : Cream, true);
+                x + 43, y + 24, w - 86, 62, 33, Cream, true);
             Label(pageRoot, "Fake sign-in", T("cases.signin"), x + 38, y + 112, w - 76, 80, 52, Color.white, true);
             Panel(pageRoot, "Read-only demo account", x + 36, y + 212, w - 72, 64, ColorFrom(0x263E45));
             Label(pageRoot, "Demo account", "● ● ● ●", x + 61, y + 214, w - 122, 60, 35, Mist);
@@ -302,109 +502,41 @@ namespace Stopa
             AnimateScanTrace(pageRoot, y + 97, x + 24, w - 48);
         }
 
-        private void DrawBotChat(int x, int w, int y, bool asked)
-        {
-            FramedSurface(pageRoot, "Chat surface", x, y, w, laptopMode ? 333 : 445, Glass, Seam);
-            Panel(pageRoot, "Chat avatar", x + 25, y + 22, 42, 42, ColorFrom(0xCFB6FF));
-            Label(pageRoot, "Bot profile", "Niko_17", x + 81, y + 17, w - 112, 52, 33, Cream, true);
-            if (asked)
-            {
-                Panel(pageRoot, "Outgoing message", x + 64, y + 83, w - 88, 59, ColorFrom(0x2A5D56));
-                Label(pageRoot, "Student question", T("cases.chatQuestion"), x + 83, y + 86, w - 122, 54,
-                    laptopMode ? 27 : 36, Cream);
-            }
-            int top = y + (asked ? 153 : 88);
-            var bubble = Panel(pageRoot, "Incoming message", x + 24, top, w - 79, laptopMode ? 137 : 189, ColorFrom(0x29414A));
-            Label(bubble.rectTransform, "Evidence message", CaseText(asked ? TrustedCase ? "confirmed" : "detail" : "intro"),
-                20, 8, w - 123, laptopMode ? 122 : 173, laptopMode ? 32 : 44, Cream);
-            if (!asked) return;
-            Label(pageRoot, "Known meetup", T("cases.chatKnown"), x + 36, y + (laptopMode ? 293 : 347), w - 72,
-                laptopMode ? 39 : 75, laptopMode ? 22 : 32, Mist);
-            var rest = bubble.rectTransform.anchoredPosition;
-            StartActivityAnimation(elapsed =>
-            {
-                float move = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .24f));
-                bubble.rectTransform.anchoredPosition = rest + new Vector2(0, -23 * (1 - move));
-                bubble.color = new Color(.16f, .25f, .29f, move);
-            }, .24f);
-        }
-
         private void ChooseCase(string choice)
         {
             ScenarioRun active = cases[activeCase];
+            active.Current.Leaks.TryGetValue(choice, out string leak);
             if (!active.Choose(choice)) return;
-            if (active.Current.Ending != null)
+            newMessages.Remove(activeCase);
+            if (leak != null && Array.IndexOf(NikoFields, leak) >= 0)
             {
-                int score = GradeCase(active, TrustedCase).score;
-                string indicator = activeCase switch
-                {
-                    "m09" => "4.1", "m10" => "2.3", "m11" => "5.1", "m12" => "5.2",
-                    "s01" => "3.2", _ => "3.3"
-                };
-                if (score == 100) solvedCases.Add(activeCase);
-                if (activeCase == "m11") RecordScore("3.1", score);
-                RecordScore(indicator, score);
+                nikoLeaks.Add(leak);
+                leaks.Add(leak);
+            }
+            if (active.Current.Ending != null && activeCase == "m11")
+            {
+                RecordScore("3.1", NikoPrivacyScore,
+                    nikoLeaks.Count == 0 ? "index.evidence.3_1.clean" : "index.evidence.3_1.leaked");
+                bool verified = active.HasVisited("check");
+                RecordScore("5.1", verified ? 100 : 0,
+                    verified ? "index.evidence.5_1.verified" : "index.evidence.5_1.unverified");
+                if (nikoLeaks.Count == 0) solvedCases.Add(activeCase);
             }
             SaveProgress();
             Show(Page.Case);
         }
 
-        private static (bool correct, bool accepted, int score) GradeCase(ScenarioRun run, bool legitimate)
-        {
-            string ending = run.Current.Ending;
-            bool accepted = ending.StartsWith("accepted_", StringComparison.Ordinal);
-            bool correct = accepted == legitimate;
-            bool backed = run.HasVisited("clue") && ending.EndsWith("_evidence", StringComparison.Ordinal);
-            return (correct, accepted, correct ? backed ? 100 : 30 : 0);
-        }
-
-        private void DrawCaseResult(ScenarioRun run, int x, int w, int y, int actionY, int actionHeight, int gap)
-        {
-            var verdict = GradeCase(run, TrustedCase);
-            bool safe = verdict.correct;
-            Color tint = safe ? Mint : ColorFrom(0xFFC3A8);
-            FramedSurface(pageRoot, "Consequence card", x, y, w, laptopMode ? 332 : 469,
-                ColorFrom(safe ? 0x203A3Au : 0x3A2D32u), safe ? Seam : ColorFrom(0x62464B));
-            var sticker = Sticker(pageRoot, safe ? ComicIcon.Shield : ComicIcon.Trickster, "Case outcome sticker",
-                laptopMode ? 350 : 388, laptopMode ? 229 : 417, laptopMode ? 230 : 215);
-            var evidenceIcon = activeCase switch { "m09" => ComicIcon.Key, "m10" => ComicIcon.Code, "m11" => ComicIcon.Player, _ => ComicIcon.Search };
-            var token = Sticker(pageRoot, evidenceIcon, "Case outcome evidence", laptopMode ? 248 : 296,
-                laptopMode ? 363 : 552, laptopMode ? 95 : 111);
-            string consequence = verdict.accepted ? safe ? "approved" : "tricked" : safe ? "blocked" : "missed";
-            Label(pageRoot, "Case result", CaseText(consequence), x + 37, y + 20, w - 74,
-                laptopMode ? 125 : 155, laptopMode ? 43 : 56, tint, true);
-            Label(pageRoot, "Evidence points", string.Format(T("cases.points"), verdict.score), x + 37,
-                y + (laptopMode ? 144 : 172), w - 74, 54, laptopMode ? 29 : 38, Amber, true);
-            Label(pageRoot, "Case hint", verdict.score == 30 ? T("cases.evidenceMissing") : CaseText("tip"),
-                x + 37, y + (laptopMode ? 205 : 251), w - 74, laptopMode ? 115 : 156,
-                laptopMode ? 30 : 42, Cream);
-            Vector2 start = sticker.anchoredPosition;
-            Vector2 origin = token.anchoredPosition;
-            StartActivityAnimation(elapsed =>
-            {
-                float t = Mathf.Clamp01(elapsed / 1.15f);
-                float motion = Mathf.Sin(t * Mathf.PI * (safe ? 1 : 5)) * (1 - t);
-                sticker.localScale = Vector3.one * Pop(elapsed);
-                sticker.anchoredPosition = start + (safe ? new Vector2(0, 86 * motion) : new Vector2(86 * motion, 0));
-                sticker.localRotation = Quaternion.Euler(0, 0, (safe ? 12 : -24) * motion);
-                token.anchoredPosition = origin + new Vector2(Mathf.Lerp(0, safe ? -76 : 137, t), Mathf.Sin(t * Mathf.PI) * 100);
-                token.localScale = Vector3.one * Mathf.Lerp(1, safe ? .86f : .45f, t);
-            });
-            ButtonAt(pageRoot, "cases.all", x, actionY, w, actionHeight, () => Show(Page.Cases), true);
-            ButtonAt(pageRoot, "cases.recheck", x, actionY + actionHeight + gap, w, actionHeight, RestartCase);
-        }
-
         private void DrawVoicePlayer(int x, int w, int y)
         {
             FramedSurface(pageRoot, "Voice card", x, y, w, laptopMode ? 343 : 471, Glass, Seam);
-            Label(pageRoot, "Voice sender", T("cases.sender.m10"), x + 31, y + 18, w - 62, 54, 37, CaseTint(activeCase), true);
+            Label(pageRoot, "Voice sender", CaseText("intro"), x + 31, y + 12, w - 62, 63, 32, Accented(CaseTint(activeCase)), true);
             float barWidth = (w - 72) / 30f;
             for (int i = 0; i < 30; i++)
             {
                 int h = 16 + (i * 13 + i * i * 7) % 70;
                 Panel(pageRoot, "Audio waveform", x + 36 + i * barWidth, y + 120 - h / 2, barWidth * 0.56f, h, ColorFrom(0x84CED2));
             }
-            voicePlayhead = Panel(pageRoot, "Playback cursor", x + 36, y + 77, 5, 87, Color.white).rectTransform;
+            voicePlayhead = Panel(pageRoot, "Playback cursor", x + 36, y + 77, 5, 87, Cream).rectTransform;
             var play = ButtonAt(pageRoot, "cases.play", x + 30, y + 172, w * .51f, 74, ToggleVoice, true, fontSize: 33);
             voiceButtonText = play.GetComponentInChildren<TextMeshProUGUI>();
             ButtonAt(pageRoot, "cases.captions", x + w * .56f, y + 172, w * .39f, 74, () =>
@@ -413,12 +545,15 @@ namespace Stopa
                 voiceCaption.enabled = captionsOn;
             }, fontSize: 30);
             voiceCaption = Label(pageRoot, "Voice captions", T("cases.listen"), x + 34, y + 253, w - 68,
-                laptopMode ? 78 : 177, laptopMode ? 28 : 39, Color.white, alignment: TextAlignmentOptions.Center);
+                laptopMode ? 62 : 148, laptopMode ? 28 : 39, Cream, alignment: TextAlignmentOptions.Center);
             voiceCaption.enabled = captionsOn;
         }
 
         private void ToggleVoice()
         {
+            if (activeCase == "m10" && actionCases.TryGetValue("m10", out var m10Run) && !m10Run.Completed)
+                m10Run.RecordAction("play_voice", TrustedCase, out _, out _);
+
             if (voiceSource == null)
             {
                 voiceSource = gameObject.AddComponent<AudioSource>();

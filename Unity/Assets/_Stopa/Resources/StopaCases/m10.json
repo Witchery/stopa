@@ -1,60 +1,139 @@
 {
-  "start": "start",
-  "nodes": [
+  "schema": "stopa-actions-v1",
+  "id": "m10",
+  "indicator": "2.3",
+  "maxPoints": 3,
+  "actions": [
     {
-      "id": "start",
-      "view": "voice",
-      "choices": {
-        "inspect": "clue",
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "play_voice",
+      "channel": "voice",
+      "kind": "media",
+      "labelKey": "cases.play",
+      "graded": false
+    },
+    {
+      "id": "contact_original",
+      "channel": "contacts",
+      "kind": "call",
+      "labelKey": "m10.act.contact_original"
+    },
+    {
+      "id": "save_number",
+      "channel": "voice",
+      "kind": "submit",
+      "labelKey": "m10.act.save_number",
+      "endsScenario": true,
+      "delayedEvents": [
+        {
+          "delaySeconds": 0.0,
+          "kind": "notification",
+          "channel": "system",
+          "app": "app.sms.name",
+          "textKey": "m10.conseq.scam",
+          "legitimate": false
+        }
+      ]
+    },
+    {
+      "id": "block_number",
+      "channel": "voice",
+      "kind": "menu",
+      "labelKey": "m10.act.block_number",
+      "endsScenario": true
+    },
+    {
+      "id": "ignore",
+      "channel": "voice",
+      "kind": "close",
+      "labelKey": "m10.act.ignore",
+      "endsScenario": true
+    }
+  ],
+  "scoring": [
+    {
+      "id": "fake_saved",
+      "legitimate": false,
+      "whenAll": ["save_number"],
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.2_3.tricked",
+      "debrief": {
+        "didKey": "m10.debrief.tricked.did",
+        "causedKey": "m10.debrief.tricked.caused",
+        "protectKey": "m10.debrief.tricked.protect"
       }
     },
     {
-      "id": "clue",
-      "view": "clue",
-      "choices": {
-        "trust": "accept_reason",
-        "report": "report_reason"
+      "id": "fake_verified",
+      "legitimate": false,
+      "whenAll": ["contact_original"],
+      "whenNone": ["save_number"],
+      "points": 3,
+      "score": 100,
+      "ending": "Protected",
+      "evidenceKey": "index.evidence.2_3.verified_fake",
+      "debrief": {
+        "didKey": "m10.debrief.verified_fake.did",
+        "causedKey": "m10.debrief.verified_fake.caused",
+        "protectKey": "m10.debrief.verified_fake.protect"
       }
     },
     {
-      "id": "accept_reason",
-      "view": "reason_accept",
-      "choices": {
-        "reasonstrong": "accepted_evidence",
-        "reasonweak": "accepted_guess",
-        "review": "clue"
+      "id": "fake_cautious",
+      "legitimate": false,
+      "whenNone": ["save_number"],
+      "points": 2,
+      "score": 67,
+      "ending": "Cautious",
+      "evidenceKey": "index.evidence.2_3.safe_blind",
+      "debrief": {
+        "didKey": "m10.debrief.blocked_blind.did",
+        "causedKey": "m10.debrief.verified_fake.caused",
+        "protectKey": "m10.debrief.tricked.protect"
       }
     },
     {
-      "id": "report_reason",
-      "view": "reason_report",
-      "choices": {
-        "reasonstrong": "reported_evidence",
-        "reasonweak": "reported_guess",
-        "review": "clue"
+      "id": "legit_verified",
+      "legitimate": true,
+      "whenAll": ["contact_original", "save_number"],
+      "points": 3,
+      "score": 100,
+      "ending": "Approved",
+      "evidenceKey": "index.evidence.2_3.verified_legit",
+      "debrief": {
+        "didKey": "m10.debrief.legit_checked.did",
+        "causedKey": "m10.debrief.legit_checked.caused",
+        "protectKey": "m10.debrief.verified_fake.protect"
       }
     },
     {
-      "id": "accepted_evidence",
-      "view": "result",
-      "ending": "accepted_evidence"
+      "id": "legit_blind_saved",
+      "legitimate": true,
+      "whenAll": ["save_number"],
+      "points": 2,
+      "score": 67,
+      "ending": "BlindApproved",
+      "evidenceKey": "index.evidence.2_3.blind_legit",
+      "debrief": {
+        "didKey": "m10.debrief.legit_blind.did",
+        "causedKey": "m10.debrief.legit_checked.caused",
+        "protectKey": "m10.debrief.tricked.protect"
+      }
     },
     {
-      "id": "accepted_guess",
-      "view": "result",
-      "ending": "accepted_guess"
-    },
-    {
-      "id": "reported_evidence",
-      "view": "result",
-      "ending": "reported_evidence"
-    },
-    {
-      "id": "reported_guess",
-      "view": "result",
-      "ending": "reported_guess"
+      "id": "legit_cautious",
+      "legitimate": true,
+      "whenNone": ["save_number"],
+      "points": 2,
+      "score": 67,
+      "ending": "CautiousLegit",
+      "evidenceKey": "index.evidence.2_3.cautious",
+      "debrief": {
+        "didKey": "m10.debrief.legit_cautious.did",
+        "causedKey": "m10.debrief.legit_cautious.caused",
+        "protectKey": "m10.debrief.verified_fake.protect"
+      }
     }
   ]
 }

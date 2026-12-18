@@ -30,8 +30,8 @@ namespace Stopa
                 int x = 60 + (i % columns) * (width + 26);
                 int y = (laptopMode ? 151 : 315) + (i / columns) * (height + 25);
                 var tile = FramedSurface(pageRoot, "Badge " + badge.id, x, y, width, height,
-                    badge.earned ? ColorFrom(0x21443E) : Glass, badge.earned ? badge.tint : Seam);
-                var trim = badge.earned ? badge.tint : Mist;
+                    badge.earned ? Backdrop(ColorFrom(0x21443E)) : Glass, badge.earned ? badge.tint : Seam);
+                var trim = badge.earned ? Accented(badge.tint) : Mist;
                 Rule(tile, "Badge trim", 24, 22, 107, 3, trim);
                 Glyph(tile, badge.earned ? Mark.Check : Mark.Shield, width - 63, 24, 34, trim);
                 int size = laptopMode ? 114 : 164;

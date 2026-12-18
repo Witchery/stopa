@@ -18,7 +18,7 @@ namespace Stopa
         private enum Target
         {
             Phone, Laptop, Window, Curtains, Lamp, Bed, WalkEntrance, WalkDesk, WalkWindow, WalkBed, Door,
-            Wardrobe, WalkWardrobe, WardrobeEnvelope, WardrobePhoto
+            Wardrobe, WalkWardrobe, WardrobeEnvelope, WardrobePhoto, Postcard
         }
         private enum Mode { Room, Approaching, Device, Returning, Sleeping, Walking }
         private readonly Dictionary<Collider, Target> interactive = new();
@@ -65,7 +65,8 @@ namespace Stopa
         private Target focused;
         private bool windowOpen;
         private bool curtainsClosed;
-        private bool lampOn = true;
+        private bool lampOn;
+        private Color RoomAmbient => lampOn ? Rgb(0x88717C) : Rgb(0x6A5862);
         private CameraPose from;
         private CameraPose to;
         private float transitionStart;
@@ -107,9 +108,8 @@ namespace Stopa
 
             geometry = new GameObject("STOPA Room").transform;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Rgb(0x88717C);
+            RenderSettings.ambientLight = RoomAmbient;
             BuildRoom();
-            BuildPhoneInspection();
             BuildHud(parent);
             Apply(RoomPose());
             SyncHud();
@@ -186,6 +186,7 @@ namespace Stopa
 
             AnimateRoom();
             AnimateNavigationMarkers();
+            AnimatePostcardFlip();
             switch (mode)
             {
                 case Mode.Room:
@@ -200,7 +201,7 @@ namespace Stopa
                     UpdateTravel();
                     break;
                 case Mode.Device:
-                    if (focused == Target.Phone) UpdatePhoneInspection();
+                    if (focused == Target.Phone) InspectDevicePointer();
                     break;
             }
         }
@@ -283,6 +284,23 @@ namespace Stopa
             }
         }
 
+        // Pri priblíženom telefóne sa dá kliknúť iba na pohľadnicu vedľa neho (C, pripomienka PM k T09).
+        private void InspectDevicePointer()
+        {
+            var touch = Touchscreen.current?.primaryTouch;
+            bool touchPressed = touch?.press.wasPressedThisFrame == true;
+            if (!touchPressed && Mouse.current?.leftButton.wasPressedThisFrame != true) return;
+            Vector2 point = touchPressed ? touch.position.ReadValue() : Mouse.current.position.ReadValue();
+            int pointer = touchPressed ? touch.touchId.ReadValue() : -1;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointer)) return;
+            if (Physics.Raycast(view.ScreenPointToRay(point), out RaycastHit hit, 50f, 1 << 28)
+                && interactive.TryGetValue(hit.collider, out Target target) && target == Target.Postcard)
+            {
+                phone.PlayRoomSound();
+                InspectPostcard();
+            }
+        }
+
         private void Act(Target target)
         {
             if (mode != Mode.Room) return;
@@ -307,6 +325,7 @@ namespace Stopa
                 case Target.Lamp:
                     lampOn = !lampOn;
                     Status(lampOn ? "room.lamp.on" : "room.lamp.off");
+                    phone.RefreshPinSmudges();
                     break;
                 case Target.Bed:
                     CloseWardrobeClue();
@@ -327,6 +346,9 @@ namespace Stopa
                 case Target.WardrobePhoto:
                     if (wardrobeOpen) InspectWardrobeClue(target);
                     break;
+                case Target.Postcard:
+                    InspectPostcard();
+                    break;
                 case Target.WalkEntrance:
                 case Target.WalkDesk:
                 case Target.WalkWindow:
@@ -337,11 +359,26 @@ namespace Stopa
             }
         }
 
+        internal void FocusLaptop()
+        {
+            if (mode == Mode.Device)
+            {
+                callPreviewReady = false;
+                CloseWardrobeClue();
+                RestorePhoneProp();
+                phone.CloseDevice();
+                mode = Mode.Room;
+            }
+            if (mode == Mode.Sleeping) mode = Mode.Room;
+            Act(Target.Laptop);
+        }
+
         private void ReturnToRoom()
         {
             if (mode != Mode.Device) return;
             callPreviewReady = false;
-            ClosePhoneInspection();
+            CloseWardrobeClue();
+            RestorePhoneProp();
             phone.CloseDevice();
             Begin(Mode.Returning, RoomPose());
         }
@@ -370,7 +407,8 @@ namespace Stopa
                 new Vector3(curtainsClosed ? 1.23f : 0.43f, 1, 1), frame);
             deskLight.intensity = Mathf.Lerp(deskLight.intensity, lampOn ? 3.25f : 0, frame);
             windowFill.intensity = Mathf.Lerp(windowFill.intensity, curtainsClosed ? 0.16f : 3.5f, frame);
-            keyLight.intensity = Mathf.Lerp(keyLight.intensity, curtainsClosed ? 0.65f : 1.12f, frame);
+            keyLight.intensity = Mathf.Lerp(keyLight.intensity, (curtainsClosed ? 0.65f : 1.12f) * (lampOn ? 1f : .8f), frame);
+            RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, RoomAmbient, frame);
         }
 
         private void AnimateWardrobe(float frame)
@@ -413,7 +451,10 @@ namespace Stopa
             statusUntil = Time.unscaledTime + 2.15f;
         }
 
-        private static string Key(Target target) => "room." + target.ToString().ToLowerInvariant();
+        private static string Key(Target target) =>
+            target == Target.Postcard ? "live.room.postcard" : "room." + target.ToString().ToLowerInvariant();
+
+        internal bool LampOn => lampOn;
 
         private void OnDestroy()
         {

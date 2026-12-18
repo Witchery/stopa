@@ -9,71 +9,155 @@ namespace Stopa
     {
         private const string ComicAtlasResource = "StopaUI/comic-stickers";
         private Texture2D comicAtlas;
-        private int outcomeBeatIndex;
         private SafetyDeck safetyDeck;
+        private SafetyDeck storySafetyDeck;
+        private bool storyCardsCompleted;
+        private SafetyDeck CurrentSafetyDeck => currentPage == Page.Guide ? safetyDeck : storySafetyDeck;
         private Action<float> activityAnimation;
         private float animationTime;
         private float activityDuration;
+        private RectTransform debriefOverlay;
+        private RectTransform debriefFit;
+        private RectTransform debriefSurface;
+        private RectTransform debriefContent;
+
+        internal bool DebriefOpen => debriefOverlay != null && debriefOverlay.gameObject.activeSelf;
+
+        private void ShowDebrief()
+        {
+            ClearToast();
+            if (debriefOverlay == null)
+            {
+                debriefOverlay = Child((RectTransform)gameInput.transform, "Debrief overlay");
+                Stretch(debriefOverlay);
+                Image(debriefOverlay, new Color(.02f, .04f, .06f, .88f)).raycastTarget = true;
+                debriefFit = Child(debriefOverlay, "Debrief fit");
+                Stretch(debriefFit);
+                debriefFit.anchorMin = new Vector2(.02f, .03f);
+                debriefFit.anchorMax = new Vector2(.98f, .97f);
+                var fitter = debriefFit.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fitter.aspectRatio = 1680f / 1000f;
+                debriefSurface = Child(debriefFit, "Debrief surface");
+                debriefSurface.anchorMin = debriefSurface.anchorMax = debriefSurface.pivot = new Vector2(0.5f, 0.5f);
+                debriefSurface.sizeDelta = new Vector2(1680, 1000);
+            }
+            debriefOverlay.SetAsLastSibling();
+            debriefOverlay.gameObject.SetActive(true);
+            if (debriefContent != null) Destroy(debriefContent.gameObject);
+            debriefContent = Box(debriefSurface, "Debrief", 0, 0, 1680, 1000);
+            Fill(debriefContent, "Debrief paper", Paper);
+
+            var (savedRoot, savedLaptop, savedFirst, savedScroll) = (pageRoot, laptopMode, firstButton, activeScroll);
+            pageRoot = debriefContent;
+            laptopMode = true;
+            DrawOutcome();
+            ButtonAt(pageRoot, "live.debrief.close", ToolsX, 630, ToolsWidth, 110, CloseDebrief, fontSize: 34);
+            var focus = firstButton;
+            var scroll = activeScroll;
+            (pageRoot, laptopMode, firstButton, activeScroll) = (savedRoot, savedLaptop, savedFirst, savedScroll);
+
+            if (scroll != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                scroll.verticalNormalizedPosition = 1;
+            }
+            ResizePhone();
+            if (!MenuOpen && UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(focus != null ? focus.gameObject : null);
+        }
+
+        private void CloseDebrief()
+        {
+            if (!DebriefOpen) return;
+            debriefOverlay.gameObject.SetActive(false);
+            room.RefreshLabels();
+            if (deviceMargin.gameObject.activeSelf) Show(currentPage);
+        }
 
         private void DrawOutcome()
         {
             if (laptopMode)
-                LaptopHeader("story.title", "app.chat.name");
+                LaptopHeader("debrief.title", "m08.title");
             else
-                Header("story.title", "app.chat.name", () => Show(Page.Home), chatIcon, Accent);
+                Header("debrief.title", "m08.title", () => Show(Page.Home), chatIcon, Accent);
 
-            OutcomeBeat[] beats = OutcomeStoryboard.For(run.Ending);
-            OutcomeBeat beat = beats[outcomeBeatIndex];
-            bool last = outcomeBeatIndex == beats.Length - 1;
-            bool compromised = run.Ending == M08Ending.Compromised;
-            var stage = ActivityStage("Outcome stage", outcomeBeatIndex, beats.Length,
-                compromised ? ColorFrom(0x473238) : Glass);
-            AnimateOutcome(stage, beat);
-            ActivityCaption(stage, "Outcome caption", T(beat.Caption), 425, 125, Color.white);
+            ActionEvaluation eval = run.Evaluation;
+            bool compromised = eval.Score == 0;
+            int x = laptopMode ? MainX : 60;
+            int width = laptopMode ? 900 : 872;
+            int listY = laptopMode ? 210 : 345;
+            int listH = laptopMode ? 700 : 1070;
 
+            var list = Scroll(pageRoot, x, listY, width, listH);
+
+            var scoreRow = Row(list, 118);
+            var badge = FramedSurface(scoreRow, "Debrief score", 0, 0, width - 16, 104,
+                compromised ? ColorFrom(0x3A2D32) : Glass,
+                compromised ? Warning : Seam);
+            Label(badge, "Indicator label",
+                string.Format(T("debrief.indicator"), eval.Indicator, eval.Points, eval.MaxPoints, eval.Score),
+                28, 12, width - 72, 80, laptopMode ? 33 : 38, compromised ? ColorFrom(0xFFC3A8) : Mint, true);
+
+            DrawDebriefCard(list, width - 16, "debrief.heading.did", T(eval.Debrief.DidKey), Amber);
+            DrawDebriefCard(list, width - 16, "debrief.heading.caused", T(eval.Debrief.CausedKey),
+                compromised ? ColorFrom(0xFFC3A8) : Cream);
+            DrawDebriefCard(list, width - 16, "debrief.heading.protect", T(eval.Debrief.ProtectKey), Mint);
+
+            string messages = string.Join(" / ", run.PlayerTexts("chat_dominik"));
+            if (messages.Length > 0)
+                DrawDebriefCard(list, width - 16, "live.debrief.messages", messages, Amber);
+
+            string summary = FormatRecordedActions(run.Core);
+            if (!string.IsNullOrEmpty(summary))
+                DrawDebriefCard(list, width - 16, "debrief.heading.actions", summary, Mist);
+
+            string pinStory = string.Format(T(pin.Unlocked ? "live.debrief.pin.unlocked" : "live.debrief.pin.locked"),
+                pin.Attempts);
+            DrawDebriefCard(list, width - 16, "live.debrief.pin.title", pinStory + "\n\n" + T("live.debrief.pin.protect"), Mist);
+
+            string nextLabel = storyCardsCompleted ? "story.toTraining"
+                : storySafetyDeck == null ? "ui.result.card" : "story.continueCards";
             if (laptopMode)
             {
-                if (last)
+                firstButton = ButtonAt(pageRoot, nextLabel, ToolsX, 224, ToolsWidth, 118, () =>
                 {
-                    var summary = Box(pageRoot, "Account summary", ToolsX, 221, ToolsWidth, 108);
-                    SummaryStatus(summary, compromised, ToolsWidth);
-                }
-                LaptopAction(last ? "ui.result.card" : "lab.next", 365,
-                    last ? () => OpenSafetyCards(false) : NextOutcome, true);
-                LaptopAction("story.replay", 504, ReplayOutcome);
-                LaptopAction("ui.restart", 643, Restart);
-                return;
+                    storySafetyDeck ??= new SafetyDeck(false);
+                    OpenOnLaptop(storyCardsCompleted ? Page.Lab : Page.Card);
+                }, true, fontSize: 34);
+                ButtonAt(pageRoot, "debrief.retry", ToolsX, 366, ToolsWidth, 110, RestartM08, fontSize: 34);
+                ButtonAt(pageRoot, "report.title", ToolsX, 498, ToolsWidth, 110, () => OpenOnLaptop(Page.Report), fontSize: 34);
             }
-
-            if (last)
+            else
             {
-                var summary = Box(pageRoot, "Account summary", 60, 988, 872, 108);
-                SummaryStatus(summary, compromised, 872);
+                firstButton = ButtonAt(pageRoot, nextLabel, 60, 1448, 872, 126, () => OpenSafetyCards(false), true, fontSize: 40);
+                ButtonAt(pageRoot, "debrief.retry", 60, 1592, 872, 116, RestartM08, fontSize: 38);
             }
-            ButtonAt(pageRoot, last ? "ui.result.card" : "lab.next", 60, 1198, 872, 151,
-                last ? () => OpenSafetyCards(false) : NextOutcome, true);
-            ButtonAt(pageRoot, "story.replay", 60, 1367, 872, 142, ReplayOutcome);
-            ButtonAt(pageRoot, "ui.restart", 60, 1527, 872, 142, Restart);
         }
 
-        private void SummaryStatus(RectTransform summary, bool compromised, float width)
+        private void DrawDebriefCard(RectTransform list, int width, string headingKey, string bodyText, Color accent)
         {
-            var surface = Panel(summary, "Status", 0, 0, width, 117,
-                compromised ? ColorFrom(0xFFF0F2) : ColorFrom(0xE4F4E9));
-            Label(surface.rectTransform, "Account state", T(compromised ? "story.account_lost" : "story.account_safe"),
-                26, 0, width - 52, 117, 42, compromised ? Warning : Teal, true, TextAlignmentOptions.Center);
+            var probe = Label(list, "Measure", bodyText, 0, 0, width - 56, 1, laptopMode ? 30 : 37, Cream);
+            float bodyH = Mathf.Ceil(probe.GetPreferredValues(bodyText, width - 64, 10000).y) + 14;
+            Destroy(probe.gameObject);
+            float cardH = Math.Max(148f, bodyH + 84f);
+            var row = Row(list, cardH + 14f);
+            var card = FramedSurface(row, headingKey, 0, 0, width, cardH, Glass, Seam);
+            Label(card, "Heading", T(headingKey), 28, 16, width - 56, 48, laptopMode ? 28 : 34, accent, true);
+            Label(card, "Body", bodyText, 28, 68, width - 56, bodyH + 8, laptopMode ? 30 : 37, Cream,
+                alignment: TextAlignmentOptions.TopLeft);
         }
 
-        private void NextOutcome()
+        private string FormatRecordedActions(ActionScenarioRun scenarioRun)
         {
-            outcomeBeatIndex++;
-            Show(Page.Result);
-        }
-
-        private void ReplayOutcome()
-        {
-            outcomeBeatIndex = 0;
-            Show(Page.Result);
+            var names = new System.Collections.Generic.List<string>();
+            var list = scenarioRun.Evidence;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!scenarioRun.Definition.TryGetAction(list[i].ActionId, out var def)) continue;
+                names.Add(T(def.LabelKey));
+            }
+            return string.Join(" → ", names);
         }
 
         private void AnimateOutcome(RectTransform stage, OutcomeBeat beat)
@@ -137,28 +221,39 @@ namespace Stopa
 
         private void OpenSafetyCards(bool training)
         {
-            safetyDeck = new SafetyDeck(training);
-            Show(training ? Page.Guide : Page.Card);
+            if (training)
+            {
+                safetyDeck = new SafetyDeck(true);
+                Show(Page.Guide);
+            }
+            else if (storyCardsCompleted)
+                Show(Page.Lab);
+            else
+            {
+                storySafetyDeck ??= new SafetyDeck(false);
+                Show(Page.Card);
+            }
         }
 
         private void DrawSafetyCards(bool training)
         {
-            Action back = () => Show(training ? Page.Lab : Page.Result);
+            var deck = CurrentSafetyDeck;
+            Action back = () => Show(Page.Lab);
             if (laptopMode)
-                LaptopHeader("lab.guide.title", training ? "lab.subtitle" : "app.chat.name");
+                LaptopHeader("lab.guide.title", training ? "lab.subtitle" : "m08.title");
             else
                 Header("lab.guide.title", training ? "lab.nav" : "app.chat.name", back, protectedBadge, Accent);
-            string topic = "lesson." + safetyDeck.Topic;
-            bool answered = safetyDeck.Correct.HasValue;
-            bool correct = safetyDeck.Correct == true;
+            string topic = "lesson." + deck.Topic;
+            bool answered = deck.Correct.HasValue;
+            bool correct = deck.Correct == true;
             Color background = answered
-                ? ColorFrom(correct ? 0x174643u : 0x483138u)
+                ? Backdrop(ColorFrom(correct ? 0x174643u : 0x483138u))
                 : Glass;
-            var stage = ActivityStage("Safety card stage", safetyDeck.Index, safetyDeck.Count, background);
-            ComicIcon icon = answered ? (correct ? ComicIcon.Shield : ComicIcon.Trickster) : safetyDeck.Icon;
+            var stage = ActivityStage("Safety card stage", deck.Index, deck.Count, background);
+            ComicIcon icon = answered ? (correct ? ComicIcon.Shield : ComicIcon.Trickster) : deck.Icon;
             var illustration = Sticker(stage, icon, "Card illustration", 256, 83, 360);
             ActivityCaption(stage, "Card message", T(topic + (answered ? (correct ? ".correct" : ".wrong") : ".prompt")),
-                420, 123, Color.white);
+                420, 123, Cream);
             StartActivityAnimation(elapsed =>
             {
                 illustration.localScale = Vector3.one * Pop(elapsed);
@@ -180,34 +275,43 @@ namespace Stopa
             }
             else if (correct)
             {
-                ActivityAction(safetyDeck.Finished ? "lesson.finish" : "lab.next", first,
-                    safetyDeck.Finished ? back : AdvanceCard, true);
+                ActivityAction(deck.Finished ? "story.toTraining" : "lesson.nextCard", first,
+                    deck.Finished ? () => Show(Page.Lab) : AdvanceCard, true);
             }
             else
             {
                 ActivityAction("lab.retry", first, RetryCard, true);
             }
 
-            if (laptopMode)
-                LaptopAction(training ? "lab.back" : "ui.result.return", 683, back);
+            if (laptopMode && !deck.Finished)
+                LaptopAction("lab.back", 683, back);
         }
 
         private void AnswerCard(int option)
         {
-            safetyDeck.Answer(option);
-            if (currentPage == Page.Guide && safetyDeck.Finished) CompleteTraining(TrainingTask.Cards);
+            var deck = CurrentSafetyDeck;
+            deck.Answer(option);
+            if (deck.Finished)
+            {
+                if (currentPage == Page.Guide) CompleteTraining(TrainingTask.Cards);
+                else
+                {
+                    storyCardsCompleted = true;
+                    SaveProgress();
+                }
+            }
             Show(currentPage);
         }
 
         private void RetryCard()
         {
-            safetyDeck.Retry();
+            CurrentSafetyDeck.Retry();
             Show(currentPage);
         }
 
         private void AdvanceCard()
         {
-            if (safetyDeck.Advance()) Show(currentPage);
+            if (CurrentSafetyDeck.Advance()) Show(currentPage);
         }
 
         private void ActivityAction(string label, float y, Action action, bool primary = false)
@@ -222,7 +326,7 @@ namespace Stopa
         {
             var stage = Panel(pageRoot, name, laptopMode ? MainX : 60, laptopMode ? 221 : 342,
                 872, 590, background).rectTransform;
-            Panel(stage, "Stage center", 23, 89, 826, 311, new Color(1, 1, 1, 0.048f));
+            Panel(stage, "Stage center", 23, 89, 826, 311, LightTheme ? new Color(0, 0, 0, .03f) : new Color(1, 1, 1, 0.048f));
             Label(stage, "Step", $"{index + 1} / {count}", 31, 13, 192, 64, 33, Mist, true);
             for (int i = 0; i < count; i++)
                 Panel(stage, "Step dot", 654 + i * 42, 36, 25, 14, i <= index ? Amber : Seam);
@@ -269,7 +373,7 @@ namespace Stopa
 
         private void AnimatePasswordStrength(RectTransform stage, RectTransform sticker, PasswordLevel level)
         {
-            Color tint = ColorFrom(level == PasswordLevel.Strong ? 0x74DABBu : 0xF5C47Eu);
+            Color tint = Accented(ColorFrom(level == PasswordLevel.Strong ? 0x74DABBu : 0xF5C47Eu));
             var fills = new RectTransform[(int)level];
             for (int i = 0; i < 3; i++)
             {

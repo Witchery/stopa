@@ -3,7 +3,7 @@
 ## Pilot v triede
 
 1. Na čistom štandardnom účte spustiť hru a poznačiť platformu, verziu a prípadnú výzvu Windows.
-2. Dať hráčovi 20 minút. Úlohy sú odomknúť Bodkruh, preskúmať adresu v M09, prehrať hlasovku v M10 a skúsiť overiť fotku v M12.
+2. Dať hráčovi 20 minút. Úlohy sú odomknúť Snapchat, preskúmať adresu v M09, prehrať hlasovku v M10 a skúsiť overiť fotku v M12.
 3. Pri sledovaní zapísať moment, keď hráč nevie nájsť ďalšiu voľbu, a prípad, ktorý si skúsil druhýkrát. Odpovede nehodnotiť známkou.
 4. Po hraní vyplniť otázky bez mena. Na súhrn hry otvoriť [Triedny súhrn](triedny-suhrn.html) a vybrať po jednom exporte JSON od každého hráča.
 

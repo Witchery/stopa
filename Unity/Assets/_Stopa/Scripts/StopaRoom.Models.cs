@@ -58,13 +58,14 @@ namespace Stopa
             return Model(name, PrimitiveType.Cube, V(x, y, z), V(width, height, depth), color, parent, unlit);
         }
 
-        private void Clickable(Target target, Vector3 position, Vector3 size, Transform parent = null)
+        private Transform Clickable(Target target, Vector3 position, Vector3 size, Transform parent = null)
         {
             var hit = Group(target + " Hit", position, parent);
             hit.gameObject.layer = 28;
             var collider = hit.gameObject.AddComponent<BoxCollider>();
             collider.size = size;
             interactive.Add(collider, target);
+            return hit;
         }
 
         private Light MakeLight(string name, LightType type, Vector3 position, Color color, float power, float range)
@@ -98,7 +99,7 @@ namespace Stopa
             keyLight.shadows = LightShadows.Soft;
             windowFill = MakeLight("Cool window bounce", LightType.Point, V(-1.3f, 2.7f, 2.5f), Rgb(0xB3CDFF), 3.5f, 5.5f);
             MakeLight("Soft front fill", LightType.Point, V(2, 3.2f, -1.8f), Rgb(0xFFE4DF), 3.4f, 8);
-            deskLight = MakeLight("Desk lamp glow", LightType.Point, V(-3.22f, 2.04f, 2.08f), Rgb(0xFFD394), 3.25f, 4.1f);
+            deskLight = MakeLight("Desk lamp glow", LightType.Point, V(-3.22f, 2.04f, 2.08f), Rgb(0xFFD394), lampOn ? 3.25f : 0, 4.1f);
         }
 
         private void BuildWindow()
@@ -163,7 +164,13 @@ namespace Stopa
                 }
             }
             var laptopPosition = V(-1.20f, 1.17f, 2.16f);
+            // WebGL includes the team's ASUS model. Keep the notebook branch fallbacks for other builds.
             var laptop = AddImportedModel("asus-laptop", "ASUS Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
+            if (laptop == null)
+            {
+                laptop = AddImportedModel("notebook_laptop", "Laptop", laptopPosition, 180, 0.92f, 0.73f, personal: true);
+                if (laptop != null) ShowWallpaperOnLaptop(laptop);
+            }
             if (laptop == null)
                 laptop = AddImportedModel("classic_laptop", "Classic Laptop", laptopPosition, 180, 0.92f, 0.73f);
             if (laptop != null) ClickModel(Target.Laptop, laptop, V(0.05f, 0.06f, 0.05f));
@@ -171,9 +178,33 @@ namespace Stopa
                 AddImportedModel("project-book-leather", "Leather book on desk", V(-2.65f, 1.175f, 1.89f), 10, 0.32f, 0.39f);
             AddImportedModel("desk_lamp_arm_01", "Articulated Desk Lamp", V(-3.22f, 1.12f, 2.32f), -15, 0.53f, 0.61f);
             Clickable(Target.Lamp, V(-3.22f, 1.68f, 2.31f), V(0.57f, 0.99f, 0.58f));
+            BuildPostcard(V(-2.48f, 1.176f, 1.68f));
             if (AddImportedModel("fil-chair", "Fil Noir Chair", V(-2.05f, 0.045f, 0.88f), 0, 0.80f, 0.76f, personal: true) == null &&
                 AddImportedModel("modern-chair", "Modern fabric chair", V(-2.05f, 0.045f, 0.88f), 0, 0.84f, 0.79f, personal: true) == null)
                 AddImportedModel("gallinera_chair", "Gallinera Chair", V(-2.05f, 0.045f, 0.92f), 180, 0.82f, 0.76f);
+        }
+
+        // Pohľadnica k narodeninám (C, R23). Rovnaká ilustrácia na stole aj v detaile.
+        private void BuildPostcard(Vector3 position)
+        {
+            var card = Group("Birthday postcard", position);
+            card.localRotation = Quaternion.Euler(0, 14, 0);
+            Model("Postcard stock", PrimitiveType.Cube, V(0, .001f, 0), V(.16f, .002f, .113f), 0xF3E6D0, card);
+            var front = postcardFront = Resources.Load<Texture2D>("StopaRoom/postcard-front");
+            if (front != null)
+            {
+                var picture = Model("Postcard picture", PrimitiveType.Quad, V(0, .0026f, 0),
+                    V(.156f, .156f * front.height / front.width, 1), 0xFFFFFF, card);
+                picture.localRotation = Quaternion.Euler(90, 0, 0);
+                var print = new Material(surface);
+                print.SetTexture("_BaseMap", front);
+                print.SetColor("_BaseColor", Color.white);
+                interiorFinishes.Add(print);
+                var renderer = picture.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = print;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Clickable(Target.Postcard, V(0, .02f, 0), V(.22f, .06f, .17f), card);
         }
 
         private void BuildBed()
@@ -253,7 +284,37 @@ namespace Stopa
                     break;
                 }
             }
+            // Pevná plocha vo dverách funguje pri zatvorených aj otvorených dverách. Druhá plocha je pripnutá na krídlo,
+            // aby sa otvorené dvere dali zavrieť aj klikom na samotné krídlo (TC-IZBA-02).
             Clickable(Target.Door, V(-4.02f, 1.26f, 0.62f), V(0.22f, 2.48f, 1.24f));
+            if (doorHinge != null)
+                Clickable(Target.Door, V(-4.02f, 1.26f, 0.62f), V(0.22f, 2.48f, 1.24f)).SetParent(doorHinge, true);
+        }
+
+        // Obrazovka modelu Modern Laptop ukáže tú istú tapetu ako okno notebooku. Pôvodná fotka z balíka mala
+        // pomer 1280 × 848, preto sa širšia tapeta oreže na stred (ako pri zobrazení tapety v okne).
+        private void ShowWallpaperOnLaptop(GameObject laptop)
+        {
+            var wallpaper = phone.Landscape;
+            if (wallpaper == null) return;
+            const float screenAspect = 1280f / 848f;
+            float aspect = (float)wallpaper.width / wallpaper.height;
+            var scale = aspect > screenAspect ? new Vector2(screenAspect / aspect, 1) : new Vector2(1, aspect / screenAspect);
+            var offset = new Vector2((1 - scale.x) / 2, (1 - scale.y) / 2);
+            foreach (var renderer in laptop.GetComponentsInChildren<Renderer>())
+            {
+                var materials = renderer.materials;
+                bool changed = false;
+                foreach (var material in materials)
+                {
+                    if (!material.name.StartsWith("screen_image")) continue;
+                    material.mainTexture = wallpaper;
+                    material.mainTextureScale = scale;
+                    material.mainTextureOffset = offset;
+                    changed = true;
+                }
+                if (changed) renderer.materials = materials;
+            }
         }
     }
 }

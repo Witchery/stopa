@@ -10,7 +10,9 @@ namespace Stopa
     public sealed partial class StopaPhone
     {
         private readonly Dictionary<string, int> activityScores = new Dictionary<string, int>();
+        private readonly Dictionary<string, string> activityEvidence = new Dictionary<string, string>();
         private string exportStatus;
+        private Page reportReturn = Page.Home;
         private static readonly string[][] ScoreActivities =
         {
             Array.Empty<string>(),
@@ -26,7 +28,12 @@ namespace Stopa
         [DllImport("__Internal")] private static extern int StopaBrowserValue(int field);
 #endif
 
-        private void RecordScore(string activity, int score) => activityScores[activity] = Mathf.Clamp(score, 0, 100);
+        private void RecordScore(string activity, int score, string evidenceKey = null)
+        {
+            activityScores[activity] = Mathf.Clamp(score, 0, 100);
+            if (!string.IsNullOrEmpty(evidenceKey))
+                activityEvidence[activity] = evidenceKey;
+        }
 
         private int? CategoryScore(int category)
         {
@@ -41,89 +48,166 @@ namespace Stopa
             return count > 0 ? (int?)Mathf.RoundToInt((float)total / count) : null;
         }
 
+        private static readonly string[][] ScoreTitles =
+        {
+            Array.Empty<string>(),
+            new[] { "m08.title", "lab.password.title", "m10.title" },
+            new[] { "m11.title", "s01.title", "s02.title" },
+            new[] { "m09.title", "lab.links.title" },
+            new[] { "m11.title", "m12.title" }
+        };
+
+        private void OpenReport(Page source)
+        {
+            reportReturn = source;
+            Show(Page.Report);
+        }
+
         private void DrawReport()
         {
-            CaseFrame(T("report.title"), T("report.subtitle"), () =>
+            CaseFrame(T("report.title"), T("report.fromTraining"), () =>
             {
                 exportStatus = null;
-                Show(Page.Cases);
+                Show(reportReturn);
             });
             int total = 0;
-            int count = 0;
+            int categories = 0;
+            var totalActivities = new HashSet<string>();
+            var playedActivities = new HashSet<string>();
             var scores = new int?[ScoreActivities.Length];
+            var recommendations = new List<int>();
             for (int i = 0; i < scores.Length; i++)
             {
+                for (int j = 0; j < ScoreActivities[i].Length; j++)
+                {
+                    string title = ScoreTitles[i][j];
+                    totalActivities.Add(title);
+                    if (activityScores.ContainsKey(ScoreActivities[i][j])) playedActivities.Add(title);
+                }
                 scores[i] = CategoryScore(i);
                 if (!scores[i].HasValue) continue;
                 total += scores[i].Value;
-                count++;
+                categories++;
+                if (scores[i].Value < 100) recommendations.Add(i);
             }
-
-            int scoreY = laptopMode ? 150 : 299;
-            int scoreW = laptopMode ? 490 : 872;
-            FramedSurface(pageRoot, "Index panel", 60, scoreY, scoreW, laptopMode ? 503 : 320, Glass, Seam);
-            int index = count > 0 ? Mathf.RoundToInt((float)total / count) : 0;
-            Label(pageRoot, "Index", count == 0 ? "—" : index + " / 100", 84, scoreY + 36, scoreW - 48,
-                laptopMode ? 171 : 178, laptopMode ? 86 : 113, ColorFrom(0xFFE1AB), true, TMPro.TextAlignmentOptions.Center);
-            string level = index < 50 ? "report.level.1" : index < 80 ? "report.level.2" : "report.level.3";
-            Label(pageRoot, "Index level", count == 0 ? T("report.pending") : T(level),
-                84, scoreY + 211, scoreW - 48, 50, laptopMode ? 35 : 44, Color.white, true,
-                TMPro.TextAlignmentOptions.Center);
-            if (count > 0)
-                Label(pageRoot, "Index coverage", string.Format(T("report.score"), count),
-                    84, scoreY + 265, scoreW - 48, 41, laptopMode ? 26 : 34, ColorFrom(0xE2D9EC),
-                    alignment: TMPro.TextAlignmentOptions.Center);
-            if (laptopMode)
-                Sticker(pageRoot, ComicIcon.Shield, "Index illustration", 211, scoreY + 311, 185);
-
-            int x = laptopMode ? 582 : 60;
-            int width = laptopMode ? 982 : 872;
-            int step = laptopMode ? 114 : 162;
-            int rowY = laptopMode ? 150 : 656;
-            var fills = new RectTransform[scores.Length];
-            var recommendations = new List<int>();
-            for (int i = 0; i < scores.Length; i++)
-                if (scores[i].HasValue && scores[i].Value < 100) recommendations.Add(i);
             recommendations.Sort((left, right) =>
             {
                 int order = scores[left].Value.CompareTo(scores[right].Value);
                 return order == 0 ? left.CompareTo(right) : order;
             });
-            for (int i = 0; i < scores.Length; i++)
+
+            int scoreY = laptopMode ? 150 : 299;
+            int scoreW = laptopMode ? 490 : 872;
+            int scoreHeight = laptopMode ? 512 : 357;
+            var panel = FramedSurface(pageRoot, "Index panel", 60, scoreY, scoreW, scoreHeight, Glass, Seam);
+            int index = categories > 0 ? Mathf.RoundToInt((float)total / categories) : 0;
+            string level = index < 50 ? "report.level.1" : index < 80 ? "report.level.2" : "report.level.3";
+            Label(panel, "Index", categories == 0 ? "—" : index + " / 100", 24, 21, scoreW - 48, 132,
+                laptopMode ? 81 : 108, Amber, true, TMPro.TextAlignmentOptions.Center);
+            Label(panel, "Index level", T(categories == 0 ? "report.pending" : level), 24, 151, scoreW - 48,
+                49, 37, Cream, true, TMPro.TextAlignmentOptions.Center);
+            Label(panel, "Index coverage", string.Format(T("report.tasks"), playedActivities.Count, totalActivities.Count),
+                24, 203, scoreW - 48, 45, 28, Mint, true, TMPro.TextAlignmentOptions.Center);
+            Label(panel, "Index calculation", T("report.calculation"), 24, 251, scoreW - 48,
+                laptopMode ? 72 : 47, laptopMode ? 29 : 28, Mist, alignment: TMPro.TextAlignmentOptions.Center);
+            int trainingDone = Array.FindAll(TrainingTasks, IsComplete).Length;
+            Label(panel, "Completion breakdown", string.Format(T("report.completion"), solvedCases.Count, CaseIds.Length,
+                trainingDone, TrainingTasks.Length), 24, laptopMode ? 321 : 301, scoreW - 48, 47, 28, Mint,
+                true, TMPro.TextAlignmentOptions.Center);
+            if (laptopMode) Sticker(panel, ComicIcon.Shield, "Index illustration", 176, 372, 122);
+
+            int x = laptopMode ? 578 : 60;
+            int width = laptopMode ? 985 : 872;
+            var list = Scroll(pageRoot, x, laptopMode ? 150 : 679, width, laptopMode ? 563 : 783);
+            for (int i = 0; i < ScoreActivities.Length; i++)
             {
-                int y = rowY + i * step;
+                int rowSpacing = laptopMode ? 57 : 77;
+                int extraEvidenceHeight = 0;
+                for (int j = 0; j < ScoreActivities[i].Length; j++)
+                {
+                    if (activityEvidence.ContainsKey(ScoreActivities[i][j]))
+                        extraEvidenceHeight += laptopMode ? 44 : 58;
+                }
+                int height = 152 + ScoreActivities[i].Length * rowSpacing + extraEvidenceHeight;
+                var row = Row(list, height + 12);
+                var card = FramedSurface(row, "Category", 0, 0, width - 18, height, Glass, Seam);
                 var tint = ColorFrom(ReportPalette[i]);
-                FramedSurface(pageRoot, "Category", x, y, width, step - 11, Glass, Seam);
-                Label(pageRoot, "Category title", T("report.cat" + i), x + 24, y + 9, width - 179,
-                    laptopMode ? 36 : 53, laptopMode ? 31 : 43, Color.white, true);
-                Label(pageRoot, "Category score", scores[i]?.ToString() ?? "—", x + width - 145, y + 9, 118,
-                    laptopMode ? 36 : 53, laptopMode ? 29 : 40, tint, true, TMPro.TextAlignmentOptions.MidlineRight);
+                Label(card, "Category title", T("report.cat" + i), 24, 12, width - 196, 53, 38, Cream, true);
+                Label(card, "Category score", scores[i]?.ToString() ?? "—", width - 143, 12, 104, 53,
+                    36, tint, true, TMPro.TextAlignmentOptions.MidlineRight);
                 int frequency = recommendations.IndexOf(i);
-                string detail = i == 0 ? "report.unmeasured"
-                    : scores[i] == null ? "report.pending"
-                    : frequency >= 0 && frequency < 3 ? "report.tip" + i
-                    : "report.assessed";
-                Label(pageRoot, "Category tip", T(detail), x + 27, y + (laptopMode ? 46 : 68),
-                    width - 54, laptopMode ? 30 : 52, laptopMode ? 25 : 32, ColorFrom(0xE2D9EC));
-                int barY = y + step - 34;
-                Panel(pageRoot, "Score track", x + 27, barY, width - 54, 7, Seam);
-                if (scores[i].GetValueOrDefault() > 0)
-                    fills[i] = Panel(pageRoot, "Score fill", x + 27, barY,
-                        (width - 54) * scores[i].Value / 100f, 7, tint).rectTransform;
+                string detail = i == 0 ? "report.unmeasured" : scores[i] == null ? "report.pending" :
+                    frequency >= 0 && frequency < 3 ? "report.tip" + i : "report.assessed";
+                Label(card, "Category tip", T(detail), 25, 70, width - 74, 65, laptopMode ? 25 : 31, Mist);
+                int cursorY = 137;
+                for (int j = 0; j < ScoreActivities[i].Length; j++)
+                {
+                    string actId = ScoreActivities[i][j];
+                    bool played = activityScores.TryGetValue(actId, out int score);
+                    Rule(card, "Activity divider", 23, cursorY, width - 65, 1, Seam);
+                    Label(card, "Scored activity", T(ScoreTitles[i][j]), 25, cursorY + 2, width - 225,
+                        rowSpacing - 3, 32, Cream, played);
+                    Label(card, "Activity score", played ? string.Format(T("report.played"), score) : T("report.unplayed"),
+                        width - 183, cursorY + 2, 142, rowSpacing - 3, 27, played ? tint : Mist,
+                        played, TMPro.TextAlignmentOptions.MidlineRight);
+                    cursorY += rowSpacing;
+                    if (activityEvidence.TryGetValue(actId, out string evKey) && (inEnglish ? en : sk).ContainsKey(evKey))
+                    {
+                        int evH = laptopMode ? 44 : 58;
+                        var evLabel = Label(card, "Activity evidence", T(evKey), 25, cursorY - 6, width - 66,
+                            evH, laptopMode ? 22 : 26, Mist);
+                        evLabel.enableAutoSizing = true;
+                        evLabel.fontSizeMin = 18;
+                        evLabel.fontSizeMax = laptopMode ? 22 : 26;
+                        cursorY += evH;
+                    }
+                }
             }
-            StartActivityAnimation(elapsed =>
-            {
-                for (int i = 0; i < fills.Length; i++)
-                    if (fills[i] != null)
-                        fills[i].localScale = new Vector3(Mathf.SmoothStep(0, 1, Mathf.Clamp01((elapsed - i * .12f) / .55f)), 1, 1);
-            });
-            var save = ButtonAt(pageRoot, "report.export", 60, laptopMode ? 748 : 1511,
-                laptopMode ? 675 : 872, laptopMode ? 104 : 127, ExportReport, true, fontSize: laptopMode ? 37 : 45);
-            save.interactable = count > 0;
-            Label(pageRoot, "Export message", exportStatus ?? (count == 0 ? T("report.noData") : ""),
-                laptopMode ? 766 : 64, laptopMode ? 747 : 1643, laptopMode ? 790 : 866,
-                laptopMode ? 99 : 96, laptopMode ? 27 : 32, ColorFrom(0xE4D9EE));
+            DrawNcsiComparison(list, width - 18);
+
+            int buttonY = laptopMode ? 731 : 1480;
+            int buttonWidth = laptopMode ? 735 : 872;
+            ButtonAt(pageRoot, "dossier.open", 60, buttonY, buttonWidth, laptopMode ? 91 : 115,
+                () => OpenDossier(Page.Report), true, fontSize: laptopMode ? 35 : 40);
+            var save = ButtonAt(pageRoot, "report.export", laptopMode ? 823 : 60,
+                laptopMode ? buttonY : buttonY + 126, buttonWidth, laptopMode ? 91 : 105, ExportReport,
+                fontSize: laptopMode ? 35 : 40);
+            save.interactable = categories > 0;
+            // Čo obsahuje anonymný export, sa vysvetlí až tu, pri tlačidle Uložiť (README notebooku, M18).
+            var exportNote = Label(pageRoot, "Export message", exportStatus ?? T("report.export.info"), 64,
+                laptopMode ? 828 : 1715, laptopMode ? 1496 : 866, laptopMode ? 60 : 80, 26, Mist,
+                alignment: TMPro.TextAlignmentOptions.TopLeft);
+            exportNote.enableAutoSizing = true;
+            exportNote.fontSizeMin = 20;
+            exportNote.fontSizeMax = 26;
         }
+
+        // Porovnanie s NCSI na konci reportu (M14, Docs/kyberindex.md): veta o Slovensku, poznámka a adresa stránky.
+        private void DrawNcsiComparison(RectTransform list, float width)
+        {
+            string note = T("report.ncsi.note");
+            var probe = Label(list, "Measure", note, 0, 0, width - 48, 10, 27, Mist);
+            float noteHeight = Mathf.Ceil(probe.GetPreferredValues(note, width - 48, 1000).y) + 4;
+            Destroy(probe.gameObject);
+            float height = 24 + 96 + noteHeight + 56;
+            var row = Row(list, height + 12);
+            var card = FramedSurface(row, "NCSI comparison", 0, 0, width, height, Glass, Seam);
+            Label(card, "NCSI sentence", T("report.ncsi"), 24, 18, width - 48, 96, 34, Cream, true,
+                TMPro.TextAlignmentOptions.TopLeft);
+            Label(card, "NCSI note", note, 24, 120, width - 48, noteHeight, 27, Mist, alignment: TMPro.TextAlignmentOptions.TopLeft);
+            string linkText = T("report.ncsi.link");
+            var probeLink = Label(card, "Measure link", linkText, 0, 0, 10, 10, 26, Mint, true);
+            float linkWidth = Mathf.Min(width - 48, Mathf.Ceil(probeLink.GetPreferredValues(linkText).x) + 16);
+            Destroy(probeLink.gameObject);
+            var link = Panel(card, "NCSI link", 16, 120 + noteHeight + 6, linkWidth, 44, Color.white);
+            FlatButton(link, () => Application.OpenURL(NcsiUrl), Color.clear, ColorFrom(0x26464B));
+            var caption = Label(link.rectTransform, "Caption", linkText, 8, 0, linkWidth - 8, 44, 26, Mint, true);
+            caption.fontStyle |= TMPro.FontStyles.Underline;
+            caption.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        }
+
+        // Odkaz otvorí stránku NCSI v prehliadači iba na klik žiaka; hra nič neodosiela.
+        private const string NcsiUrl = "https://ncsi.ega.ee/country/sk/";
 
         private void ExportReport()
         {
@@ -174,7 +258,7 @@ namespace Stopa
             int requestY = laptopMode ? 192 : 330;
             int responseX = laptopMode ? 829 : 60;
             int responseY = laptopMode ? requestY : 780;
-            Color lilac = ColorFrom(0xD5B7FF);
+            Color lilac = Accented(ColorFrom(0xD5B7FF));
             DrawPacket(60, requestY, width, Mark.Search, "server.request", lilac);
             Label(pageRoot, "Request endpoint", "GET /portal", 92, requestY + 120, width - 64, 59, 42, Cream, true);
             Label(pageRoot, "Request language", "Accept-Language: " + (demoEnglish ? "en" : "sk"),
@@ -217,7 +301,7 @@ namespace Stopa
             int intro = laptopMode ? 142 : 320;
 #if UNITY_WEBGL && !UNITY_EDITOR
             Label(pageRoot, "Scan instructions", T("scan.hint"), 63, intro, width, laptopMode ? 95 : 183,
-                laptopMode ? 34 : 49, Color.white, true);
+                laptopMode ? 34 : 49, Cream, true);
             int dataY = laptopMode ? 245 : 547;
             DrawSnapshot(browserBefore, null, false, 60, dataY, laptopMode ? 735 : 872);
             DrawSnapshot(browserAfter, browserBefore, true, laptopMode ? 823 : 60, laptopMode ? dataY : dataY + 389,
@@ -238,11 +322,11 @@ namespace Stopa
             int localY = laptopMode ? 785 : 1570;
 #else
             Label(pageRoot, "Live scan unavailable", T("scan.unavailable"), 63, intro, width, laptopMode ? 125 : 240,
-                laptopMode ? 41 : 56, Color.white, true);
+                laptopMode ? 41 : 56, Cream, true);
             int localY = laptopMode ? 310 : 618;
 #endif
             Label(pageRoot, "Privacy notice", T("scan.local"), 63, localY, width, 69,
-                laptopMode ? 28 : 33, ColorFrom(0xC9B9D2));
+                laptopMode ? 28 : 33, Accented(ColorFrom(0xC9B9D2)));
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -288,7 +372,7 @@ namespace Stopa
         {
             FramedSurface(pageRoot, "Measurement card", x, y, width, 362, Glass, Seam);
             Label(pageRoot, "Snapshot label", T(after ? "scan.after" : "scan.before"), x + 31, y + 19,
-                width - 62, 55, 37, ColorFrom(0xB6EEEA), true);
+                width - 62, 55, 37, Accented(ColorFrom(0xB6EEEA)), true);
             for (int i = 0; i < 3; i++)
             {
                 bool changed = baseline != null && values != null && (i == 0
@@ -304,8 +388,8 @@ namespace Stopa
                 }
                 string key = i == 0 ? "scan.size" : i == 1 ? "scan.zone" : "scan.touch";
                 int rowY = y + 80 + i * 86;
-                Label(pageRoot, "Measured field", T(key), x + 31, rowY, width / 2 - 30, 70, 32, Color.white);
-                Label(pageRoot, "Measured value", (changed ? "↗ " : "") + value, x + width / 2, rowY,
+                Label(pageRoot, "Measured field", T(key), x + 31, rowY, width / 2 - 30, 70, 32, Cream);
+                Label(pageRoot, "Measured value", (changed ? "→ " : "") + value, x + width / 2, rowY,
                     width / 2 - 30, 70, 32, ColorFrom(changed ? 0xFFE0A0u : 0xAEE8DDu), true,
                     TMPro.TextAlignmentOptions.MidlineRight);
             }
