@@ -1,6 +1,6 @@
 # Testovací protokol – v0.7.0, WebGL build na ukážku 21. 12. 2026
 
-**Dátum:** · **Tester:** Adam · **Build:** https://stopa-webgl.stonyoriole128.chatgpt.site/ (PR #6, vetva `codex/webgl-notebook`, commit 34b89b2) · **Zariadenia / prehliadače:**
+**Dátum:** 18. 12. 2026 · **Tester:** Adam · **Build:** https://stopa-webgl.stonyoriole128.chatgpt.site/ (PR #6, vetva `codex/webgl-notebook`, commit 34b89b2) · **Zariadenia / prehliadače:** Windows, WebGL v prehliadači ChatGPT; tester potvrdil Chrome, Edge a Firefox. Verzie neuvedené.
 
 Cieľ: overiť, že build sa dá bez problémov prejsť pred vyučujúcim 21. 12. o 21:00. Termín protokolu: **20. 12. 2026 do 20:00.**
 
@@ -36,28 +36,38 @@ Pravidlá:
 
 | ID | Výsledok (OK / CHYBA / N/A) | Poznámka (čas, body, verzia) |
 |---|---|---|
-| TC-DEMO-01 | | |
-| TC-DEMO-02 | | |
-| TC-DEMO-03 | | |
-| TC-DEMO-04 | | |
-| TC-NB-01 | | |
-| TC-NB-02 | | |
-| TC-NB-03 | | |
-| TC-NB-04 | | |
-| TC-NB-05 | | |
-| TC-DEMO-05 | | |
-| TC-DEMO-06 | | |
-| TC-DEMO-07 | | |
-| TC-DEMO-08 | | |
-| TC-DEMO-09 | | |
-| TC-DEMO-10 | | |
+| TC-DEMO-01 | CHYBA | Tester potvrdil Chrome s čistou cache. ZIP 10 s, server 40 s. Server prekročil cieľ približne 20 s. Možný vplyv internetového pripojenia zatiaľ nebol overený. Asistent predtým pozoroval načítanie približne 27 s alebo dlhšie. Úvod a prechod do izby fungovali. |
+| TC-DEMO-02 | OK | PIN 1904 odomkol telefón, dva nesprávne PIN boli odmietnuté. Odtlačky s lampou a obe strany pohľadnice fungovali. Tester ručne potvrdil pohľadnicu a PIN. |
+| TC-DEMO-03 | OK | Kód poslaný Dominikovi, oznámenia a správa od Kiky v Snapchate overené, 2.1 = 0. Tester ručne potvrdil gesto lišty aj prítomnosť upozornení v nej. Pri priechode bez odoslania kódu bola lišta prázdna. |
+| TC-DEMO-04 | OK | Správa test sa odoslala, 2.1 zostalo 0. |
+| TC-NB-01 | OK | Plocha a päť očakávaných e-mailov fungujú. Tester potvrdil oznámenie Foto klubu po skúške kliknutia, ako aj minimalizovanie a zatváranie okien. Plocha obsahuje aj Prípady a Tréning, čo sa líši od opisu protokolu. |
+| TC-NB-02 | OK | Falošná doména, chybné prihlásenie 0, kontrola zámku a zavretie 100, nahlásenie bez kontroly 67. Variant sa mení pri novej hre. |
+| TC-NB-03 | OK | Pravá doména otvorila galériu, kontrola a prihlásenie 100, bez kontroly 67. |
+| TC-NB-04 | CHYBA | M13 správne 4/4 = 100. Pri 3/4 správne hra uviedla 75, protokol a pásmo v m13.json očakávajú 50. Zopakované. |
+| TC-NB-05 | OK | Falošný mikrofón po kontrole odmietnutý 100, pravá kamera povolená bez kontroly 67. |
+| TC-DEMO-05 | OK | Zopakované po M08, M09, M13 a dvoch ďalších prípadoch. Index 42/100, úroveň Ľahký terč, dôkazy a poznámka NCSI viditeľné. Odporúčania boli v troch kategóriách. Kód obmedzuje odporúčania na tri kategórie; štyri súčasne oprávnené kategórie sa v tomto priechode netestovali. |
+| TC-DEMO-06 | OK | Tester poskytol STOPA-vysledok.json. Platný JSON obsahuje schému stopa-class-v1 a iba ID ukazovateľov 2.1, 3.3, 4.1, 4.2, 5.2 s číselným skóre. Bez mien, hesiel, správ a kategórie 1. Pôvodný pokus asistenta o zachytenie stiahnutia zlyhal; obsah bol overený z dodaného súboru. |
+| TC-DEMO-07 | OK | Escape pozastavil hru a obnovil chat, EN bolo overené na telefóne, ploche a reporte. Efekty sa dali vypnúť a tester sluchovo potvrdil zvuky. Nastavenia vrátené na SK a zapnuté efekty. |
+| TC-DEMO-08 | OK | Tester potvrdil fungovanie v Edge aj Firefoxe. Edge sa načítal do 20 s. Presný čas Edge, čas Firefoxu a verzie prehliadačov neboli uvedené. |
+| TC-DEMO-09 | N/A | Fyzický Android nebol dostupný. |
+| TC-DEMO-10 | OK | Jedna cesta od Začať po report približne 124 s vrátane kontrolných krokov. Bez pádu, pod cieľom 12 minút. Čas zahŕňa interakcie pri testovaní. |
 
 ## Nájdené chyby
 
-| # | GitHub Issue | Závažnosť (blokuje ukážku / vysoká / nízka) | Popis (kroky → skutočný výsledok) | Platforma | Stav | Riešenie |
+| # | GitHub Issue | Závažnosť | Popis | Platforma | Stav | Riešenie |
 |---|---|---|---|---|---|---|
-| 1 | | | | | otvorená | |
+| 1 | [#7](https://github.com/Witchery/stopa/issues/7) | blokuje ukážku | M13: pri 3/4 správnych e-mailoch report ukáže 75/100, podľa pásma m13.json má byť 50/100. | Windows / WebGL, SK | otvorená | Po oprave zopakovať TC-NB-04. |
+| 2 | nezaložené | nízka (predbežne) | TC-DEMO-01: Chrome s čistou cache, server 40 s oproti cieľu približne 20 s. ZIP 10 s. Edge do 20 s. Vplyv pripojenia neoverený. | Windows / WebGL | na opakovanie | Zmerať Chrome pri porovnateľnom pripojení. |
+
+### Dôkazy M13
+
+Súhrn potvrdil 3 zo 4 správnych e-mailov. V tej istej hre report ukázal 4.2 = 75/100. Žiacka knižka a Mestská knižnica boli otvorené, Podpora školského účtu nahlásená a VaporGames otvorený.
+
+![Súhrn 3 zo 4](https://github.com/user-attachments/assets/cdc68b9f-4d32-4c1e-b148-e636a054f446)
+
+![Report 4.2 so skóre 75](https://github.com/user-attachments/assets/ab179dcb-01e0-48a3-901a-e0f87f227042)
 
 ## Zhrnutie
 
-<!-- Je build pripravený na ukážku? Áno / áno s výhradami / nie. Ktoré časti radšej neukazovať? -->
+Zatiaľ nie. Ukážka sa dá prejsť, ale podľa kritérií protokolu zlé bodovanie M13 blokuje ukážku. Po oprave zopakovať TC-NB-04. Fyzický Android nebol overený. Čas Firefoxu nebol zaznamenaný. Pri TC-DEMO-05 sa limit troch odporúčaní overil aj v kóde, štyri súčasne oprávnené kategórie sa v priechode netestovali. Discord nebol odoslaný.
+
