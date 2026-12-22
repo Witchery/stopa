@@ -11,9 +11,9 @@
 | ZU5 | Registrácia na portáli a účty tímu | **do 5. 1.** | 1 |
 | ZU6 | Schvaľovať texty a PR | priebežne do 24 h | 3 |
 | ZU7 | Texty na kontrolu učiteľovi alebo psychológovi | st 6. 1. | 0,5 |
-| ZU8 | Metodický list pre učiteľa, 1 strana | po 11. 1. | 1,5 |
+| ZU8 | Metodický list pre učiteľku a záznamový hárok | po 11. 1. | 1,5 |
 | ZU9 | v0.8.0-rc1 a v0.8.0 | 10. a 12. 1. | 1 |
-| ZU10 | Hodina v triede | 13. – 15. 1. | 3 |
+| ZU10 | Hodina v triede: vedie ju učiteľka, ty zoberieš poznámky a exporty | 13. – 15. 1. | 1 |
 | ZU11 | Výber najviac 5 zmien | so 16. 1. | 1 |
 | ZU12 | GDD, TDD, ADD, README, stav požiadaviek, PDF | 18. – 22. 1. | 5 |
 | ZU13 | Odovzdanie na portál | **so 23. 1.** (posledná možnosť ne 24. 1. o 18:00) | 1,5 |
@@ -30,84 +30,9 @@ Dohodni s ňou týchto šesť vecí, prvé tri hneď:
 5. Skúška na jednom školskom počítači v utorok 12. 1.
 6. Že žiakom vopred nepovie, o čom hra je. Stačí: „Vyskúšate hru, ktorú robia študenti. Správajte sa ako na svojom telefóne.“
 
-## ZU2 – Základ pre tím, krok po kroku
+## ZU2 – Základ pre tím
 
-Všetko v PowerShelli v termináli VS Code, v priečinku repozitára. **Po každom kroku porovnaj výsledok. Ak nesedí, zastav a vlož výpis do konverzácie s Claude.** Nič nemaž a nič neskúšaj opraviť naslepo.
-
-**Krok 1. Kde som a či je čisto**
-
-```powershell
-git status
-gh auth status
-```
-
-Má byť: `nothing to commit`, alebo iba zmenené `Unity/Packages/manifest.json` a `packages-lock.json`. `gh` píše `Logged in`. Unity zatvor.
-
-**Krok 2. Pozri PR #6**
-
-```powershell
-git fetch origin
-gh pr view 6 --json state,mergeable,baseRefName,headRefName
-```
-
-Má byť: `OPEN`, `MERGEABLE`, base `main`, head `codex/webgl-notebook`.
-
-**Krok 3. Zlúč PR #6**
-
-```powershell
-gh pr merge 6 --merge
-```
-
-**Krok 4. Zlúč protokol od Adama**
-
-```powershell
-gh pr create --base main --head test/webgl-protocol-2026-12-18 --title "test: protokol WebGL 18. 12. 2026" --body "Výsledky testu ukážky od Adama."
-gh pr merge test/webgl-protocol-2026-12-18 --merge
-```
-
-**Krok 5. Prepni sa na main a označ verziu**
-
-```powershell
-git switch main
-git pull
-git log --oneline -3
-git tag -a v0.7.0 -m "v0.7.0: ukážka 21. 12. 2026"
-git push origin v0.7.0
-```
-
-Má byť: hore v zozname sú dve zlúčenia (Merge pull request). Tag pridaj, iba ak ich vidíš.
-
-**Krok 6. Nová vetva**
-
-```powershell
-git switch -c feature/v080-zivy-den
-```
-
-**Krok 7. Rozbaľ zadania**
-
-```powershell
-Expand-Archive -Path "D:\UsersData\Downloads\stopa-v080-zadania.zip" -DestinationPath . -Force
-git status --short
-```
-
-Má byť: iba riadky `??` pre `AGENTS.md`, `Docs/v080/` a `Unity/Tools/ReplyModel/` (a prípadne dva súbory z kroku 1).
-
-**Krok 8. Otvor `Docs/v080/prototyp/prototyp-v080.html`** dvojklikom a prejdi si deň. Ak niečo nechceš, napíš to teraz, kým to tím nezačal robiť.
-
-**Krok 9. Ulož a pošli**
-
-```powershell
-git add AGENTS.md Docs/v080 Unity/Tools/ReplyModel
-git status --short
-git commit -m "docs: zadania a prototyp v0.8.0, AGENTS.md, skript na model odpovedí"
-git push -u origin feature/v080-zivy-den
-```
-
-Pred commitom má `git status --short` pri nových súboroch písmeno `A` a súbory z `Packages` nesmú mať `M` v prvom stĺpci.
-
-**Krok 10. Kontrola:** na GitHube prepni vetvu na `feature/v080-zivy-den` a otvor `Docs/v080/zadanie-matus.md`. Ak ho vidíš, pošli správu na Discord (ZU3). Zavri Issue #7 s poznámkou, že 75 bodov je správne.
-
-**Čo nerobiť:** nemerguj `feature/platformy` ani `feature/notebook`, nepoužívaj `git add .`, nič nerob s `--force`, nemaž vetvy.
+Hotové 22. 12. 2026: ukážka a protokol WebGL sú v `main` (PR #9), tag `v0.7.0`, vetva `feature/v080-zivy-den` so zadaniami a prototypom. Kroky neopakuj.
 
 ## ZU3 – Správa na Discord
 
@@ -179,6 +104,27 @@ gh pr merge <číslo> --merge
 ```
 
 Každú nedeľu o 20:00: čo je zlúčené, čo mešká, čo vypadáva. AI log zapisuješ ty z popisov PR (posledné číslo je AI-037), aby si dvaja nedali rovnaké ID.
+
+## ZU8 a ZU10 – Hodina v triede
+
+Hodinu vedie učiteľka sama, nikto z tímu tam nie je. Do 11. 1. preto potrebuje:
+
+- odkaz na hru, záložný Windows ZIP a odkaz na dotazník
+- metodický list: priebeh hodiny, čo hra meria, čo je v exporte
+- záznamový hárok (nižšie)
+- telefón na človeka z tímu, ktorý počas hodiny odpovie na technický problém
+
+Žiakom neradí a mená nezapisuje, stačí „žiak 1“, „žiak 2“. Po hodine pošle hárok a exporty Zuzke, tá ich v ten istý deň dá Adamovi (AD8).
+
+| Čo sledovať | Ako zapísať |
+| --- | --- |
+| Kde sa zasekli viac ako minútu | obrazovka a čo skúšali |
+| Čo povedali nahlas | doslovne |
+| Kto dohral jadro do 22 minút | počet z počtu |
+| Kedy to prestalo pôsobiť skutočne | obrazovka |
+| Technické problémy | počítač, prehliadač |
+
+Ak je niekto z textov nesvoj, hru ukončí a porozpráva sa s ním. Linka pomoci: 116 111.
 
 ## Rozhodovacie body
 

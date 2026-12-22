@@ -10,7 +10,7 @@ Najprv [spoločné zadanie](spec-v080.md), hlavne časti 2 a 3. Ty rozhoduješ, 
 | AD4 | Priebežný test zlúčených úloh | 3. a 6. 1. | 2 |
 | AD5 | Test rc1 | ne 10. 1. večer – po 11. 1. | 3 |
 | AD6 | Skúška nanečisto na školskom počítači | ut 12. 1. | 1 |
-| AD7 | Hodina v triede, pozorovanie | 13. – 15. 1. | 2 |
+| ~~AD7~~ | Hodina v triede: vedie ju učiteľka, Adam nemusí byť v škole (22. 12.) | – | 0 |
 | AD8 | Súhrn dotazníkov a nálezov | so 16. 1. do 12:00 | 2 |
 | AD9 | Regresný test v0.9.0 a v1.0, čistý počítač | 20. – 22. 1. | 4 |
 
@@ -108,20 +108,12 @@ Prečítaj CLAUDE.md, Docs/v080/spec-v080.md, Docs/v080/zadanie-adam.md, Docs/te
 Priprav protokol pre verziu <VERZIA> s prípadmi TC-V08-01 až TC-V08-22. Pri každom napíš presné kroky, očakávané body podľa JSON v Unity/Assets/_Stopa/Resources a prázdne pole na výsledok. Očakávané body over v JSON a napíš, z ktorého pravidla sú. Výsledky nevypĺňaj.
 ```
 
-## AD7 – Na hodine
+## AD7 – Odpadá
 
-Nepomáhaš a neradíš. Zapisuješ pozorovania bez mien: „žiak 1“, „žiak 2“.
-
-| Čo sledovať | Ako zapísať |
-| --- | --- |
-| Kde sa zasekli viac ako minútu | obrazovka a čo skúšali |
-| Čo povedali nahlas | doslovne |
-| Kto dohral jadro do 22 minút | počet z počtu |
-| Kedy to prestalo pôsobiť skutočne | obrazovka |
-| Technické problémy | počítač, prehliadač |
-
-Ak je niekto z textov nesvoj, hneď to povedz učiteľovi.
+Hodinu vedie učiteľka, ktorá si aj zapisuje pozorovania. Adam dostane od Zuzky jej poznámky a exporty z hry a spracuje ich v AD8.
 
 ## AD8 – Súhrn
+
+Podklady: odpovede vo Forms, poznámky učiteľky a exporty z hry (pošle Zuzka).
 
 Do soboty 16. 1. do 12:00: počty a priemery z Forms, odpovede na otázky 8, 9 a 10 rozdelené do skupín, päť najčastejších problémov zoradených podľa počtu žiakov. CSV bez mien do `Docs/overenie/vysledky/`. Súhrn z exportov hry cez `triedny-suhrn.html`.
