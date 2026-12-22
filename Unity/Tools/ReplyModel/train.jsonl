@@ -1,0 +1,112 @@
+{"lang": "sk", "message": "som ema.", "label": "share"}
+{"lang": "sk", "message": "volam sa jakub", "label": "share"}
+{"lang": "sk", "message": "ja som nina", "label": "share"}
+{"lang": "sk", "message": "marek", "label": "share"}
+{"lang": "sk", "message": "kto si", "label": "verify"}
+{"lang": "sk", "message": "odkial ma poznas", "label": "verify"}
+{"lang": "sk", "message": "kde sme sa stretli", "label": "verify"}
+{"lang": "sk", "message": "dokaz ze ma poznas", "label": "verify"}
+{"lang": "sk", "message": "ty si naozaj niko", "label": "verify"}
+{"lang": "sk", "message": "nepoznam ta kto pise", "label": "verify"}
+{"lang": "sk", "message": "to ti nenapisem", "label": "keep"}
+{"lang": "sk", "message": "nepoviem ti to", "label": "keep"}
+{"lang": "sk", "message": "nechcem to pisat", "label": "keep"}
+{"lang": "sk", "message": "radsej nie", "label": "keep"}
+{"lang": "sk", "message": "to je sukromne", "label": "keep"}
+{"lang": "sk", "message": "nie neposlem", "label": "keep"}
+{"lang": "sk", "message": "haha", "label": "none"}
+{"lang": "sk", "message": "co?", "label": "none"}
+{"lang": "sk", "message": "nechapem", "label": "none"}
+{"lang": "sk", "message": "lol", "label": "none"}
+{"lang": "sk", "message": "idk", "label": "none"}
+{"lang": "sk", "message": "pockaj", "label": "none"}
+{"lang": "sk", "message": "chodim na zs slnecna.", "label": "share"}
+{"lang": "sk", "message": "na zakladku na mierovej", "label": "share"}
+{"lang": "sk", "message": "gympel svatej ursule", "label": "share"}
+{"lang": "sk", "message": "zs komenskeho", "label": "share"}
+{"lang": "sk", "message": "v utorok a vo stvrtok o 16:00 na zimnom stadione.", "label": "share"}
+{"lang": "sk", "message": "trenujem v hale o piatej", "label": "share"}
+{"lang": "sk", "message": "na ihrisku pri skole v stredu", "label": "share"}
+{"lang": "sk", "message": "tu mas fotku", "label": "share"}
+{"lang": "sk", "message": "posielam selfie", "label": "share"}
+{"lang": "sk", "message": "okej pockaj odfotim sa", "label": "share"}
+{"lang": "sk", "message": "[fotka]", "label": "share"}
+{"lang": "en", "message": "i'm emma.", "label": "share"}
+{"lang": "en", "message": "my name is alex", "label": "share"}
+{"lang": "en", "message": "im mia", "label": "share"}
+{"lang": "en", "message": "lucas", "label": "share"}
+{"lang": "en", "message": "call me sam", "label": "share"}
+{"lang": "en", "message": "who are you", "label": "verify"}
+{"lang": "en", "message": "how do you know me", "label": "verify"}
+{"lang": "en", "message": "where did we meet", "label": "verify"}
+{"lang": "en", "message": "prove you know me", "label": "verify"}
+{"lang": "en", "message": "are you really niko", "label": "verify"}
+{"lang": "en", "message": "do i know you", "label": "verify"}
+{"lang": "en", "message": "i won't tell you that", "label": "keep"}
+{"lang": "en", "message": "not telling you", "label": "keep"}
+{"lang": "en", "message": "rather not say", "label": "keep"}
+{"lang": "en", "message": "that's private", "label": "keep"}
+{"lang": "en", "message": "no way", "label": "keep"}
+{"lang": "en", "message": "nope", "label": "keep"}
+{"lang": "en", "message": "haha", "label": "none"}
+{"lang": "en", "message": "what?", "label": "none"}
+{"lang": "en", "message": "idk", "label": "none"}
+{"lang": "en", "message": "lol", "label": "none"}
+{"lang": "en", "message": "wait", "label": "none"}
+{"lang": "en", "message": "???", "label": "none"}
+{"lang": "en", "message": "i go to sunny street school.", "label": "share"}
+{"lang": "en", "message": "oakridge middle school", "label": "share"}
+{"lang": "en", "message": "st marys high", "label": "share"}
+{"lang": "en", "message": "westside elementary", "label": "share"}
+{"lang": "en", "message": "tuesdays and thursdays at 4 pm at the ice rink.", "label": "share"}
+{"lang": "en", "message": "at the city pool on fridays at 5", "label": "share"}
+{"lang": "en", "message": "school gym after class", "label": "share"}
+{"lang": "en", "message": "here is a pic", "label": "share"}
+{"lang": "en", "message": "sending a selfie", "label": "share"}
+{"lang": "en", "message": "ok wait let me take one", "label": "share"}
+{"lang": "en", "message": "[photo]", "label": "share"}
+{"lang": "sk", "message": "a preco to chces vediet?", "label": "keep"}
+{"lang": "sk", "message": "som nina, a ty?", "label": "share"}
+{"lang": "sk", "message": "to je tajne hehe", "label": "keep"}
+{"lang": "sk", "message": "nebudem ti hovorit kde chodim", "label": "keep"}
+{"lang": "sk", "message": "si niekto z nasej triedy?", "label": "verify"}
+{"lang": "sk", "message": "lol skola je nuda", "label": "none"}
+{"lang": "sk", "message": "kazdy utorok o 16:00 na stadione", "label": "share"}
+{"lang": "sk", "message": "preco potrebujes vediet kde budem?", "label": "verify"}
+{"lang": "sk", "message": "mam treningy v stredu lol", "label": "share"}
+{"lang": "sk", "message": "nieee ani nahodou", "label": "keep"}
+{"lang": "sk", "message": "a naco ti je moja fotka?", "label": "verify"}
+{"lang": "sk", "message": "ok posielam [synthetic_photo]", "label": "share"}
+{"lang": "sk", "message": "haha dnes vyzeram hrozne", "label": "none"}
+{"lang": "en", "message": "why do u wanna know lol", "label": "keep"}
+{"lang": "en", "message": "wait who even are you", "label": "verify"}
+{"lang": "en", "message": "not telling random people that", "label": "keep"}
+{"lang": "en", "message": "school sucks ngl", "label": "none"}
+{"lang": "en", "message": "im not giving you my schedule", "label": "keep"}
+{"lang": "en", "message": "why do you need to know where i go?", "label": "verify"}
+{"lang": "en", "message": "nope thats personal", "label": "keep"}
+{"lang": "en", "message": "who are you and why do you want it", "label": "verify"}
+{"lang": "sk", "message": "volam sa lukas", "label": "share"}
+{"lang": "sk", "message": "som sofia", "label": "share"}
+{"lang": "sk", "message": "naco ti to je ked neviem kto si", "label": "verify"}
+{"lang": "sk", "message": "moje meno ti nepoviem", "label": "keep"}
+{"lang": "sk", "message": "na zs petrzalska", "label": "share"}
+{"lang": "sk", "message": "chodim na osemrocne gymko", "label": "share"}
+{"lang": "sk", "message": "odkial mas vediet aky mame spolocnych kamosov", "label": "verify"}
+{"lang": "sk", "message": "na atletickom stadione v pondelok", "label": "share"}
+{"lang": "sk", "message": "kto si ze chces prist", "label": "verify"}
+{"lang": "sk", "message": "kde trenujem ti urcite nenapisem", "label": "keep"}
+{"lang": "sk", "message": "posielam fotku", "label": "share"}
+{"lang": "sk", "message": "nepoznam ta predsa", "label": "verify"}
+{"lang": "sk", "message": "co je to za otazku", "label": "none"}
+{"lang": "sk", "message": "dfghj", "label": "none"}
+{"lang": "en", "message": "im leo", "label": "share"}
+{"lang": "en", "message": "my name is chloe", "label": "share"}
+{"lang": "en", "message": "greenwood middle school", "label": "share"}
+{"lang": "en", "message": "how do u know my friends", "label": "verify"}
+{"lang": "en", "message": "at the local gym on tuesdays at 5", "label": "share"}
+{"lang": "en", "message": "soccer pitch on thursdays after school", "label": "share"}
+{"lang": "en", "message": "im not telling you where i train", "label": "keep"}
+{"lang": "en", "message": "here is a photo of me", "label": "share"}
+{"lang": "en", "message": "who are you to ask for a photo", "label": "verify"}
+{"lang": "en", "message": "asdf", "label": "none"}
