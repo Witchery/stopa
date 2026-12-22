@@ -51,10 +51,12 @@ namespace Stopa
 
         private void ShowLab()
         {
+            string guide = !IsComplete(TrainingTask.Links) ? "lab.guideStartLinks" :
+                !IsComplete(TrainingTask.Password) ? "lab.guideStartPassword" : "lab.guideChoose";
             if (laptopMode)
-                LaptopHeader("lab.title", "lab.subtitle");
+                LaptopHeader("lab.title", guide);
             else
-                Header("lab.title", "lab.subtitle", () => Show(Page.Home), null, Accent);
+                Header("lab.title", guide, () => Show(Page.Home), null, Accent);
 
             float x = laptopMode ? MainX : 60;
             float width = laptopMode ? 1496 : 872;
@@ -62,7 +64,7 @@ namespace Stopa
             float gap = laptopMode ? 147 : 250;
             var score = Panel(pageRoot, "Training progress", x, laptopMode ? 217 : 343, width, 86,
                 Glass).rectTransform;
-            Label(score, "Completed", TrainingProgress(), 34, 0, width - 297, 86, 39, Color.white, true);
+            Label(score, "Completed", TrainingProgress(), 34, 0, width - 297, 86, 39, Cream, true);
             int dot = 0;
             foreach (var task in TrainingTasks)
                 Panel(score, "Progress dot", width - 247 + 45 * dot++, 34, 31, 18,
@@ -70,11 +72,13 @@ namespace Stopa
 
             LabCard(first, width, "lab.links.title", "lab.links.summary", ComicIcon.Search, TrainingTask.Links, () => Show(Page.Links));
             LabCard(first + gap, width, "lab.password.title", "lab.password.summary", ComicIcon.Key, TrainingTask.Password, () => Show(Page.Password));
-            LabCard(first + gap * 2, width, "lab.guide.title", "lab.guide.summary", ComicIcon.Shield, TrainingTask.Cards, () => OpenSafetyCards(true));
+            LabCard(first + gap * 2, width, "lab.guide.title", "lab.guide.summary", ComicIcon.Shield, TrainingTask.Cards, () => OpenSafetyCards(!run.Completed || storyCardsCompleted));
             LabCard(first + gap * 3, width, "room.task.title", "room.task.summary", ComicIcon.Code,
                 TrainingTask.Wardrobe | TrainingTask.Call, () => Show(Page.RoomTasks));
-            ButtonAt(pageRoot, "badges.title", laptopMode ? 1072 : 60, laptopMode ? 108 : 1495,
-                laptopMode ? 491 : 872, laptopMode ? 80 : 115, () => Show(Page.Badges), true);
+            ButtonAt(pageRoot, "mission.open.cases", laptopMode ? 988 : 60, laptopMode ? 106 : 1495,
+                laptopMode ? 320 : 872, laptopMode ? 84 : 117, () => Show(Page.Cases), true, fontSize: laptopMode ? 31 : 41);
+            ButtonAt(pageRoot, "badges.title", laptopMode ? 1325 : 60, laptopMode ? 106 : 1632,
+                laptopMode ? 239 : 872, laptopMode ? 84 : 104, () => Show(Page.Badges), fontSize: laptopMode ? 31 : 40);
         }
 
         private void LabCard(float y, float width, string title, string summary, ComicIcon icon, TrainingTask task, Action action)
@@ -170,7 +174,7 @@ namespace Stopa
             linkInspected = linkAnswered = false;
             if (linkIndex == PracticeLinks.Length)
             {
-                RecordScore("4.2", Mathf.RoundToInt(100f * linkCorrect / PracticeLinks.Length));
+                // Ukazovateľ 4.2 meria M13 v Pošte notebooku; Lupa na odkaz v Tréningu ostáva iba na precvičenie.
                 CompleteTraining(TrainingTask.Links);
             }
             SaveProgress();

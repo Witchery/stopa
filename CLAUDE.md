@@ -11,6 +11,25 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 - Kanban: Trello (Backlog → To Do → In Progress → Testing → Done), prepojené s GitHubom cez Power-Up. GitHub slúži na kód, Issues (`uloha.md`, `bug.md`), PR a Milestones Prototyp / Finál. ID kariet `STOPA-NN` sú v commitoch a PR. Do Trella nemáš prístup, karty iba navrhuješ. Export boardu je mimo repozitára v `../stopa-podklady/trello.json`.
 - Termíny od profesora: dotazník do 31. 12. 2026, v decembri online ukážka pokroku, odovzdanie cez portál v 2. polovici januára až začiatkom februára.
 
+## Princípy hrania (záväzné, detail v `Docs/GDD.md`)
+
+1. Žiak koná v telefóne (napíše vlastnú odpoveď – žiadne navrhované odpovede, skopíruje/pošle kód, otvorí odkaz, zavolá cez Kontakty, zablokuje/nahlási, ignoruje), nevyberá kvízovú odpoveď Dôverovať/Nahlásiť + zdôvodnenie.
+2. Nie každá správa je útok (vrátane bežných správ ako mama alebo legitímnych variantov). Opatrnosť pri bežnej správe sa netrestá.
+3. Žiadne okamžité ✓/✗ hodnotenie ani efekty po voľbe. Dôsledok príde v príbehu (oneskorené notifikácie / správy).
+4. Vysvetlenie až v 3-časťovom debriefe na konci scenára: tvoj postup, čo to spôsobilo, čo by ťa ochránilo.
+5. Body sa počítajú zo záznamu akcií (`ActionScenarioRun`) podľa pravidiel v JSON a v reporte je uvedený dôkaz.
+6. Nič neprezrádza hru: na obrazovke telefónu nie sú misie, úlohy, body ani nápovedy. Útočník používa pozornosť, pozorovanie a sociálne inžinierstvo, nie hádanky (žiadny lístok s PIN-om ani otáčanie modelu). Telefón sa správa ako Android.
+
+## Pravidlá kódu
+
+- Používateľské texty iba v `Unity/Assets/_Stopa/Localization/sk.json` a `en.json` (žiadny natvrdo zakódovaný SK/EN text v C#).
+- Scenáre, oneskorené udalosti, pravidlá bodovania a debrief sú v dátach (`Resources/StopaScenarios/*.json` a `Resources/StopaCases/*.json`, schéma `stopa-actions-v1`), nie v C#.
+- Kategória 1 kyberindexu sa neexportuje do telemetrie (`stopa-class-v1`).
+- Simulované útoky nikdy neodosielajú skutočné údaje.
+- Nevytváraj duplicitné triedy, scény ani dátové súbory. Nepresúvaj existujúce priečinky.
+- Ak sa správanie líši medzi Androidom, Windows a WebGL, uveď to v PR.
+- Ak je dostupný Unity MCP, po každej zmene kódu skontroluj Unity Console a chyby oprav skôr, než povieš, že je tiket hotový. `Main.unity`, prefaby a `ProjectSettings/` meň iba vtedy, keď to tiket vyžaduje.
+
 ## Zdroje pravdy (v tomto poradí)
 
 1. `Docs/MoSCoW.md` – odovzdaná MoSCoW v3 final a matica priorít (originály `Docs/STOPA-MoSCoW-v3-final.xlsx` a `Docs/STOPA-matica-priorit-final.pdf`). ID požiadaviek nikdy nevymýšľaj ani nemeň. Zmeny po odovzdaní sú iba v sekcii *Zmeny po odovzdaní* a v `Docs/rozhodnutia.md`.
@@ -18,6 +37,8 @@ STOPA – edukačná hra o kybernetickej bezpečnosti pre 8. ročník ZŠ a gymn
 3. `Docs/rozhodnutia.md` – denník rozhodnutí a otvorené otázky.
 4. Kód v `Unity/Assets/_Stopa/` a git história – čo je reálne implementované. Stav je v `Docs/MoSCoW-stav.md`.
 5. Ostatné dokumenty v `Docs/`.
+
+Pre verziu v0.7.0 platí navyše: `Docs/v070/plan-v070.md` (špecifikácie A, A11, C a akceptačné kritériá), `Docs/v070/prototyp/` (záväzný vzor správania a časovania, návod v `README.md`) a `Grafika-zdroje/mockupy-v070/` (vzor vzhľadu). Prototyp je referencia, nie kód na kopírovanie.
 
 Pri rozpore medzi zdrojmi nič potichu neopravuj. Zapíš rozpor ako **Otvorená otázka pre PM** (čo, kde, návrh riešenia) a pokračuj.
 
@@ -38,7 +59,7 @@ Pri rozpore medzi zdrojmi nič potichu neopravuj. Zapíš rozpor ako **Otvorená
 Existujúce priečinky neprenášaj a nevytváraj nové mimo `Docs/` bez súhlasu PM. Pozor: `Docs/` s veľkým D.
 
 - `Unity/` – Unity projekt. `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Builds/` nikdy needituj ani necommituj.
-- `Unity/Assets/_Stopa/Scripts/` – kód (zodpovednosť Matúša), `Resources/StopaScenarios/` a `Resources/StopaCases/` – scenáre v JSON.
+- `Unity/Assets/_Stopa/Scripts/` – kód (zodpovednosť programátora; na vetvách `feature/…` schválených PM aj PM), `Resources/StopaScenarios/` a `Resources/StopaCases/` – scenáre v JSON.
 - `Unity/Assets/_Stopa/Art/Resources/StopaPrivate/` je mimo gitu (modely s licenciou na osobné použitie).
 - `Grafika-zdroje/` – pracovné grafické zdroje a `LICENSES.md`.
 - `Docs/` – GDD, ADD, TDD, MoSCoW-stav, AI log, `testovanie/`, `overenie/` (dotazník a pilot), `zapisnice/`, `odovzdanie/`.
@@ -47,8 +68,10 @@ Existujúce priečinky neprenášaj a nevytváraj nové mimo `Docs/` bez súhlas
 
 ## Git
 
-- Nikdy nerob `push`, `merge`, `reset --hard`, `clean`, force operácie ani zmeny v `main`.
-- Pracuj na vetve `docs/<tema>`. Commit správa: `STOPA-NN: …` alebo `docs: …`. PR mergeuje PM.
+- Commit rob po každom dokončenom tikete. Pridávaj iba konkrétne súbory, nikdy `git add .` ani `git add -A`. `Unity/Packages/manifest.json` a `packages-lock.json` (lokálny Unity MCP) nikdy necommituj.
+- `push` a `merge` iba po výslovnom súhlase PM v aktuálnej session. Pred požiadaním ukáž, čo sa pošle alebo zlúči (`git status`, `git log --oneline origin/<vetva>..HEAD`), a počkaj na „áno“. Do vetvy sa zlučuje `merge`, nikdy `rebase`.
+- Nikdy nerob force push, `reset --hard`, `clean`, `rebase`, mazanie vetiev ani priamy commit či push do `main`. Do `main` ide kód iba cez PR, ktorý zlučuje PM.
+- Dokumentácia na vetve `docs/<tema>`, kód na vetve `feature/<tema>`, ktorú schválila PM (napr. `feature/v070-zivy-telefon`). Commit správa: `STOPA-NN: …`, `feat: …`, `fix: …` alebo `docs: …`. PR mergeuje PM.
 - `README.md` meníš iba so súhlasom PM.
 
 

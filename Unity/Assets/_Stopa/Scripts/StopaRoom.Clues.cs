@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
@@ -100,6 +101,111 @@ namespace Stopa
                 34, 222, 525, 59, 27, StopaPhone.Mist);
             var close = RoomButton(card, "room.clue.close", 34, 286, 523, 53, CloseWardrobeClue);
             close.text = phone.TextForRoom("room.clue.close");
+        }
+
+        private Texture2D postcardFront;
+        private RectTransform postcardFace;
+        private GameObject postcardBack;
+        private GameObject postcardPicture;
+        private bool postcardShowsBack;
+        private float postcardFlipStart = -1f;
+        private bool postcardSwapped;
+
+        // 2D náhľad pohľadnice; používa rovnaké miesto ako karty v skrini. Pri priblíženom telefóne je vľavo
+        // od neho a nezakrýva klávesnicu, takže sa dá zadávať PIN. Klik na náhľad pohľadnicu otočí.
+        private void InspectPostcard()
+        {
+            CloseWardrobeClue();
+            bool beside = mode == Mode.Device;
+            float width = 640;
+            if (beside)
+            {
+                var corners = new Vector3[4];
+                phone.PhoneFrame.GetWorldCorners(corners);
+                float phoneLeft = hud.InverseTransformPoint(corners[0]).x;
+                width = Mathf.Clamp(phoneLeft - 40 - 24, 300, 640);
+            }
+            float height = Mathf.Round(width * .7f);
+            var root = StopaPhone.Box(hud, "Postcard preview", 0, 0, width, height + 67);
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(beside ? 0 : 1, .5f);
+            root.anchoredPosition = new Vector2(beside ? 40 : -51, 35);
+            wardrobeClueCard = root.gameObject;
+
+            postcardFace = phone.FramedSurface(root, "Postcard", 0, 0, width, height, Rgb(0xF3E6D0), Rgb(0xC9B08E));
+            postcardFace.pivot = new Vector2(.5f, 1);
+            postcardFace.anchoredPosition = new Vector2(width / 2, 0);
+            float k = width / 640f;
+            Color ink = Rgb(0x4A3324);
+            var back = StopaPhone.Box(postcardFace, "Back", 0, 0, width, height);
+            postcardBack = back.gameObject;
+            var paper = Resources.Load<Texture2D>("StopaRoom/postcard-back");
+            if (paper != null)
+            {
+                var stock = back.gameObject.AddComponent<RawImage>();
+                stock.texture = paper;
+                stock.raycastTarget = false;
+            }
+            phone.Label(back, "Postcard side", phone.TextForRoom("live.postcard.side"), 34 * k, 22 * k, 430 * k, 40 * k,
+                24 * k, Rgb(0x7A5C46));
+            phone.Label(back, "Postcard wish", phone.TextForRoom("live.postcard.wish"), 34 * k, 146 * k, width - 68 * k, 120 * k,
+                38 * k, ink, alignment: TextAlignmentOptions.TopLeft);
+            phone.Label(back, "Postcard signature", phone.TextForRoom("live.postcard.sign"), 34 * k, 273 * k, 408 * k,
+                120 * k, 31 * k, ink, alignment: TextAlignmentOptions.TopLeft);
+            var picture = StopaPhone.Box(postcardFace, "Front", 10, 10, width - 20, height - 20);
+            postcardPicture = picture.gameObject;
+            var raw = picture.gameObject.AddComponent<RawImage>();
+            raw.texture = postcardFront;
+            raw.raycastTarget = false;
+
+            var flip = phone.Panel(postcardFace, "Flip", 0, 0, width, height, new Color(1, 1, 1, 0));
+            flip.raycastTarget = true;
+            flip.gameObject.AddComponent<Button>().onClick.AddListener(FlipPostcard);
+            postcardShowsBack = true;
+            postcardFlipStart = -1f;
+            ShowPostcardSide();
+
+            var close = RoomButton(root, "room.clue.close", 0, height + 14, width, 53, CloseWardrobeClue);
+            close.text = phone.TextForRoom("room.clue.close");
+        }
+
+        private void FlipPostcard()
+        {
+            phone.PlayRoomSound();
+            if (phone.ReducedMotion)
+            {
+                postcardShowsBack = !postcardShowsBack;
+                ShowPostcardSide();
+                return;
+            }
+            postcardFlipStart = Time.unscaledTime;
+            postcardSwapped = false;
+        }
+
+        private void ShowPostcardSide()
+        {
+            if (postcardBack != null) postcardBack.SetActive(postcardShowsBack);
+            if (postcardPicture != null) postcardPicture.SetActive(!postcardShowsBack && postcardFront != null);
+        }
+
+        // Otočenie: karta sa zúži na hranu, vymení stranu a roztiahne sa späť (0,3 s).
+        private void AnimatePostcardFlip()
+        {
+            if (postcardFlipStart < 0 || postcardFace == null) return;
+            float t = Mathf.Clamp01((Time.unscaledTime - postcardFlipStart) / .3f);
+            bool secondHalf = t >= .5f;
+            if (secondHalf && !postcardSwapped)
+            {
+                postcardSwapped = true;
+                postcardShowsBack = !postcardShowsBack;
+                ShowPostcardSide();
+            }
+            float scale = secondHalf ? (t - .5f) * 2f : 1f - t * 2f;
+            postcardFace.localScale = new Vector3(Mathf.Max(.02f, scale), 1, 1);
+            if (t >= 1f)
+            {
+                postcardFace.localScale = Vector3.one;
+                postcardFlipStart = -1f;
+            }
         }
 
         private void CloseWardrobeClue()

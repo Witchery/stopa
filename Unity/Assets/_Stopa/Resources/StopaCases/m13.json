@@ -1,0 +1,171 @@
+{
+  "schema": "stopa-actions-v1",
+  "id": "m13",
+  "indicator": "4.2",
+  "maxPoints": 100,
+  "_comment": "M13 v Pošte notebooku (R47, R48). Každý e-mail je skupina akcií; zapíše sa prvé rozhodnutie. Body sa sčítajú z items (25 za správne naložený e-mail). unansweredItems: O13 je otvorená, 'ignore' = neriešený e-mail sa do skóre nepočíta, 'zero' = počíta sa ako 0.",
+  "unansweredItems": "ignore",
+  "actions": [
+    {
+      "id": "open_school",
+      "channel": "mail",
+      "kind": "navigate",
+      "labelKey": "m13.act.open_school",
+      "group": "school"
+    },
+    {
+      "id": "delete_school",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.delete_school",
+      "group": "school"
+    },
+    {
+      "id": "report_school",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.report_school",
+      "group": "school"
+    },
+    {
+      "id": "open_game",
+      "channel": "mail",
+      "kind": "navigate",
+      "labelKey": "m13.act.open_game",
+      "group": "game"
+    },
+    {
+      "id": "delete_game",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.delete_game",
+      "group": "game"
+    },
+    {
+      "id": "report_game",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.report_game",
+      "group": "game"
+    },
+    {
+      "id": "open_library",
+      "channel": "mail",
+      "kind": "navigate",
+      "labelKey": "m13.act.open_library",
+      "group": "library"
+    },
+    {
+      "id": "delete_library",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.delete_library",
+      "group": "library"
+    },
+    {
+      "id": "report_library",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.report_library",
+      "group": "library"
+    },
+    {
+      "id": "open_account",
+      "channel": "mail",
+      "kind": "navigate",
+      "labelKey": "m13.act.open_account",
+      "group": "account"
+    },
+    {
+      "id": "delete_account",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.delete_account",
+      "group": "account"
+    },
+    {
+      "id": "report_account",
+      "channel": "mail",
+      "kind": "menu",
+      "labelKey": "m13.act.report_account",
+      "group": "account"
+    }
+  ],
+  "items": [
+    {
+      "id": "school",
+      "group": "school",
+      "points": 25,
+      "whenAll": [
+        "open_school"
+      ]
+    },
+    {
+      "id": "game",
+      "group": "game",
+      "points": 25,
+      "whenAny": [
+        "delete_game",
+        "report_game"
+      ]
+    },
+    {
+      "id": "library",
+      "group": "library",
+      "points": 25,
+      "whenAll": [
+        "open_library"
+      ]
+    },
+    {
+      "id": "account",
+      "group": "account",
+      "points": 25,
+      "whenAny": [
+        "delete_account",
+        "report_account"
+      ]
+    }
+  ],
+  "scoring": [
+    {
+      "id": "all",
+      "minScore": 100,
+      "points": 0,
+      "score": 100,
+      "ending": "Protected",
+      "evidenceKey": "index.evidence.4_2.all",
+      "debrief": {
+        "didKey": "m13.debrief.all.did",
+        "causedKey": "m13.debrief.all.caused",
+        "protectKey": "m13.debrief.all.protect"
+      }
+    },
+    {
+      "id": "some",
+      "minScore": 50,
+      "points": 0,
+      "score": 50,
+      "ending": "Partial",
+      "evidenceKey": "index.evidence.4_2.some",
+      "debrief": {
+        "didKey": "m13.debrief.some.did",
+        "causedKey": "m13.debrief.some.caused",
+        "protectKey": "m13.debrief.some.protect"
+      }
+    },
+    {
+      "id": "few",
+      "minScore": 0,
+      "points": 0,
+      "score": 0,
+      "ending": "Compromised",
+      "evidenceKey": "index.evidence.4_2.few",
+      "debrief": {
+        "didKey": "m13.debrief.few.did",
+        "causedKey": "m13.debrief.few.caused",
+        "protectKey": "m13.debrief.few.protect"
+      }
+    }
+  ]
+}

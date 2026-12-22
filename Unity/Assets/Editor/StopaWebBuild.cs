@@ -15,29 +15,60 @@ namespace Stopa.Editor
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
                 throw new BuildFailedException("Install Unity WebGL Build Support for this editor.");
 
-            var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
-            if (scenes.Length == 0) throw new BuildFailedException("Enable the STOPA scene in Build Profiles.");
-
             var previous = PlayerSettings.WebGL.compressionFormat;
+            var previousFallback = PlayerSettings.WebGL.decompressionFallback;
             try
             {
-                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+                // Static hosts such as GitHub Pages cannot set Content-Encoding per build file.
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
                 string path = Environment.GetEnvironmentVariable("STOPA_WEB_OUTPUT");
                 if (string.IsNullOrWhiteSpace(path))
                     path = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "Builds", "WebGL"));
-                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-                {
-                    scenes = scenes,
-                    locationPathName = path,
-                    target = BuildTarget.WebGL
-                });
-                if (report.summary.result != BuildResult.Succeeded)
-                    throw new BuildFailedException("STOPA WebGL build failed. See the Editor log.");
+                BuildPlayer(BuildTarget.WebGL, path);
             }
             finally
             {
                 PlayerSettings.WebGL.compressionFormat = previous;
+                PlayerSettings.WebGL.decompressionFallback = previousFallback;
             }
+        }
+
+        [MenuItem("STOPA/Build Android APK")]
+        public static void BuildAndroid()
+        {
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new BuildFailedException("Install Android Build Support, SDK, NDK and OpenJDK for this editor.");
+
+            var previousBundle = EditorUserBuildSettings.buildAppBundle;
+            var previousExport = EditorUserBuildSettings.exportAsGoogleAndroidProject;
+            try
+            {
+                EditorUserBuildSettings.buildAppBundle = false;
+                EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+                var folder = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "..", "Builds", "Android"));
+                Directory.CreateDirectory(folder);
+                BuildPlayer(BuildTarget.Android, Path.Combine(folder, "STOPA.apk"));
+            }
+            finally
+            {
+                EditorUserBuildSettings.exportAsGoogleAndroidProject = previousExport;
+                EditorUserBuildSettings.buildAppBundle = previousBundle;
+            }
+        }
+
+        private static void BuildPlayer(BuildTarget target, string path)
+        {
+            var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+            if (scenes.Length == 0) throw new BuildFailedException("Enable the STOPA scene in Build Profiles.");
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = path,
+                target = target
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException($"STOPA {target} build failed. See the Editor log.");
         }
     }
 }

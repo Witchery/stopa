@@ -62,7 +62,11 @@ namespace Stopa
                     if (!PlayerPrefs.HasKey(MusicPrefKey)) PlayerPrefs.SetInt(MusicPrefKey, musicEnabled ? 1 : 0);
                     soundEnabled = !soundEnabled;
                     PlayerPrefs.SetInt("Stopa.Sound", soundEnabled ? 1 : 0);
-                    if (!soundEnabled) speaker.Stop();
+                    if (!soundEnabled)
+                    {
+                        speaker.Stop();
+                        ringer.Stop();
+                    }
                     break;
                 case Preference.Music:
                     musicEnabled = !musicEnabled;

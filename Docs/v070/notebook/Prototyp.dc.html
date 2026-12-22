@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Klikací prototyp notebooku</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F6F78}a:hover{color:#134B52}
+.rb{all:unset;box-sizing:border-box;cursor:pointer}
+.rb:focus-visible{outline:2px solid #2F6FDE;outline-offset:2px}
+.ico{width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:6px}
+.ico:hover{background:rgba(255,255,255,.14)}
+.lbl{font-size:13px;color:#FFFFFF;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.tile{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tool{height:32px;padding:0 10px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#1B2224}
+.tool:hover{background:#E6ECEE}
+.lnk{color:#1A5FD0;text-decoration:underline;font-size:15px}
+.dv{height:34px;padding:0 12px;border-radius:17px;font-size:13px;display:inline-flex;align-items:center;border:1px solid #3A4A4D;color:#DDE6E5}
+.in{width:100%;height:40px;box-sizing:border-box;border:1px solid #B9C3C6;border-radius:6px;padding:0 12px;font:inherit;font-size:14px}
+.pop{animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</helmet>
+<div style="width: 1840px; height: 900px; display: flex; font-family: Roboto, system-ui, sans-serif; background: #101415">
+
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; flex-shrink: 0">
+  <svg aria-hidden="true" width="1440" height="852" viewBox="0 0 1440 852" style="position: absolute; left: 0; top: 0">
+    <rect width="1440" height="852" fill="#123642"></rect>
+    <rect y="300" width="1440" height="552" fill="#1A4652"></rect>
+    <circle cx="1040" cy="430" r="120" fill="#E8A548"></circle>
+    <path d="M0 520 C 200 440 360 470 520 520 S 860 600 1040 520 S 1320 450 1440 500 L1440 852 L0 852 Z" fill="#1F5A63"></path>
+    <path d="M0 620 C 240 560 420 600 640 650 S 1040 700 1240 630 S 1400 600 1440 610 L1440 852 L0 852 Z" fill="#17474F"></path>
+    <path d="M0 720 C 300 680 560 720 820 760 S 1260 760 1440 720 L1440 852 L0 852 Z" fill="#0F343B"></path>
+  </svg>
+
+  <div style="position: absolute; left: 16px; top: 16px; display: grid; grid-template-columns: repeat(1, 96px); gap: 8px">
+    <button class="rb ico" onClick="{{openBrowser}}"><div class="tile" style="background: #2F6FDE"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"></path></svg></div><span class="lbl">Prehliadač</span></button>
+    <button class="rb ico" onClick="{{openMail}}"><div class="tile" style="background: #1F8A8A"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></div><span class="lbl">Pošta</span></button>
+    <div class="ico" style="opacity: .55" title="Fotky a Správy prídu vo v0.8.0"><div class="tile" style="background: #D9822B"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M4 17l5-5 4 4 3-3 4 4"></path></svg></div><span class="lbl">Fotky</span></div>
+    <div class="ico" style="opacity: .55" title="Fotky a Správy prídu vo v0.8.0"><div class="tile" style="background: #6B5BD6"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4Z"></path></svg></div><span class="lbl">Správy</span></div>
+  </div>
+
+  <sc-if value="{{mailOpen}}" hint-placeholder-val="{{ true }}">
+  <section onMouseDown="{{focusMail}}" style="position: absolute; left: 130px; top: 24px; width: 1060px; height: 770px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; z-index: {{mailZ}}">
+    <div style="height: 36px; display: flex; align-items: center; padding-left: 14px; background: #EEF3F3; font-size: 13px; color: #1B2224; gap: 8px">
+      <span style="font-weight: 500">Pošta</span><span style="color: #5A6568">– žiak@zs-slnecna.example</span>
+      <span style="margin-left: auto; display: flex">
+        <span style="width: 44px; text-align: center; color: #5A6568">–</span><span style="width: 44px; text-align: center; color: #5A6568">□</span>
+        <button class="rb" onClick="{{closeMail}}" aria-label="Zavrieť Poštu" style="width: 44px; height: 36px; text-align: center; color: #1B2224">✕</button>
+      </span>
+    </div>
+    <div style="height: 46px; display: flex; align-items: center; gap: 4px; padding: 0 10px; border-bottom: 1px solid #DCE3E4">
+      <span class="tool">Nová správa</span><span class="tool">Odpovedať</span><span class="tool">Preposlať</span>
+      <button class="rb tool" onClick="{{deleteMail}}">Odstrániť</button>
+      <button class="rb tool" onClick="{{reportMail}}">Nahlásiť phishing</button>
+    </div>
+    <div style="flex: 1; display: flex; min-height: 0">
+      <div style="width: 176px; background: #F6F8F8; border-right: 1px solid #DCE3E4; padding: 12px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #1B2224">
+        <div style="padding: 8px 10px; border-radius: 6px; background: #DCEDEC; font-weight: 500; display: flex">Doručená pošta<span style="margin-left: auto">{{unread}}</span></div>
+        <div style="padding: 8px 10px">Odoslaná pošta</div>
+        <div style="padding: 8px 10px">Nevyžiadaná pošta</div>
+        <div style="padding: 8px 10px">Kôš</div>
+      </div>
+      <div style="width: 330px; border-right: 1px solid #DCE3E4; overflow-y: auto">
+        <sc-for list="{{mails}}" as="m" hint-placeholder-count="5">
+          <button class="rb" onClick="{{m.select}}" style="display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 12px 14px; border-bottom: 1px solid #ECF0F1; background: {{m.bg}}">
+            <span style="display: flex; font-size: 14px; color: #1B2224; font-weight: {{m.weight}}">{{m.from}}<span style="margin-left: auto; font-size: 12px; font-weight: 400; color: #5A6568">{{m.time}}</span></span>
+            <span style="font-size: 13px; color: #1B2224; font-weight: {{m.weight}}">{{m.subject}}</span>
+            <span style="font-size: 12px; color: #5A6568; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.preview}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="flex: 1; min-width: 0; padding: 24px 28px; box-sizing: border-box; overflow-y: auto">
+        <sc-if value="{{hasMail}}" hint-placeholder-val="{{ true }}">
+          <h2 style="margin: 0 0 14px; font-size: 20px; font-weight: 500; color: #1B2224">{{cur.subject}}</h2>
+          <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px">
+            <div style="width: 40px; height: 40px; border-radius: 20px; background: {{cur.avatar}}; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px">{{cur.initials}}</div>
+            <div style="display: flex; flex-direction: column; font-size: 13px; color: #5A6568"><span style="font-size: 14px; color: #1B2224; font-weight: 500">{{cur.from}} <span style="font-weight: 400; color: #5A6568">&lt;{{cur.addr}}&gt;</span></span><span>Komu: žiak@zs-slnecna.example · {{cur.time}}</span></div>
+          </div>
+          <sc-for list="{{cur.body}}" as="p" hint-placeholder-count="2"><p style="margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: #1B2224">{{p}}</p></sc-for>
+          <button class="rb lnk" onClick="{{clickLink}}" onMouseEnter="{{hoverLink}}" onMouseLeave="{{leaveLink}}" onFocus="{{hoverLink}}" onBlur="{{leaveLink}}">{{cur.linkText}}</button>
+          <p style="margin: 20px 0 0; font-size: 14px; color: #5A6568">{{cur.sign}}</p>
+        </sc-if>
+        <sc-if value="{{noMail}}" hint-placeholder-val="{{ false }}"><p style="margin: 120px 0 0; text-align: center; color: #5A6568; font-size: 15px">Vyber správu na čítanie</p></sc-if>
+      </div>
+    </div>
+    <div style="height: 26px; display: flex; align-items: center; padding: 0 12px; border-top: 1px solid #DCE3E4; background: #F6F8F8; font-size: 12px; color: #1B2224">{{hoverUrl}}</div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{browserOpen}}" hint-placeholder-val="{{ false }}">
+  <section onMouseDown="{{focusBrowser}}" style="position: absolute; left: 300px; top: 52px; width: 1090px; height: 770px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; z-index: {{browserZ}}">
+    <div style="height: 40px; display: flex; align-items: flex-end; background: #E3E9EA; padding-left: 8px">
+      <div style="height: 34px; width: 260px; background: #FFFFFF; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; box-sizing: border-box; font-size: 13px; color: #1B2224">
+        <span style="width: 14px; height: 14px; border-radius: 4px; background: {{favicon}}"></span>
+        <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{tabTitle}}</span>
+        <button class="rb" onClick="{{closeTab}}" aria-label="Zavrieť kartu" style="width: 22px; height: 22px; border-radius: 4px; text-align: center; font-size: 12px">✕</button>
+      </div>
+      <span style="height: 34px; width: 34px; display: flex; align-items: center; justify-content: center; color: #5A6568">+</span>
+      <span style="margin-left: auto; display: flex; align-self: stretch; align-items: center">
+        <span style="width: 44px; text-align: center; color: #5A6568">–</span><span style="width: 44px; text-align: center; color: #5A6568">□</span>
+        <button class="rb" onClick="{{closeBrowser}}" aria-label="Zavrieť Prehliadač" style="width: 44px; height: 40px; text-align: center">✕</button>
+      </span>
+    </div>
+    <div style="height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid #DCE3E4; position: relative">
+      <span style="width: 30px; text-align: center; color: #8A9497">←</span><span style="width: 30px; text-align: center; color: #8A9497">→</span><span style="width: 30px; text-align: center; color: #5A6568">↻</span>
+      <div style="flex: 1; height: 34px; border-radius: 17px; background: #EEF2F3; display: flex; align-items: center; gap: 8px; padding: 0 6px; font-size: 14px">
+        <button class="rb" onClick="{{lockInfo}}" aria-label="Informácie o stránke" style="width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B2224" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></button>
+        <span style="color: #5A6568">{{urlPre}}<span style="color: #1B2224; font-weight: 500">{{urlDomain}}</span>{{urlPost}}</span>
+      </div>
+      <sc-if value="{{siteInfo}}" hint-placeholder-val="{{ false }}">
+        <div class="pop" style="position: absolute; left: 118px; top: 44px; width: 330px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 16px; z-index: 5; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #1B2224">
+          <strong style="font-size: 15px; font-weight: 500">{{host}}</strong>
+          <span>Pripojenie je zabezpečené</span>
+          <span style="color: #5A6568">Certifikát je vydaný pre {{host}}</span>
+          <sc-if value="{{isFair}}" hint-placeholder-val="{{ false }}"><span style="color: #5A6568">Povolenia: {{fairPerm}} · čaká na rozhodnutie</span></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{permAsk}}" hint-placeholder-val="{{ false }}">
+        <div class="pop" style="position: absolute; left: 118px; top: 44px; width: 360px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 18px; z-index: 6; display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: #1B2224">
+          <span><strong style="font-weight: 500">veltrh-skol.example</strong> chce</span>
+          <span style="display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B2224" stroke-width="2"><rect x="8" y="3" width="8" height="12" rx="4"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>{{permLabel}}</span>
+          <span style="display: flex; gap: 8px; justify-content: flex-end">
+            <button class="rb" onClick="{{allowPerm}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #B9C3C6; font-size: 13px">Povoliť pri tejto návšteve</button>
+            <button class="rb" onClick="{{denyPerm}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #B9C3C6; font-size: 13px">Nikdy nepovoliť</button>
+          </span>
+        </div>
+      </sc-if>
+    </div>
+    <div style="height: 32px; display: flex; align-items: center; gap: 4px; padding: 0 12px; border-bottom: 1px solid #DCE3E4; font-size: 12px">
+      <button class="rb tool" onClick="{{bmSchool}}" style="height: 26px; font-size: 12px">Žiacka knižka</button>
+      <button class="rb tool" onClick="{{bmFair}}" style="height: 26px; font-size: 12px">Veľtrh škôl 2026</button>
+      <button class="rb tool" onClick="{{bmLib}}" style="height: 26px; font-size: 12px">Mestská knižnica</button>
+    </div>
+    <div style="flex: 1; overflow-y: auto; background: {{pageBg}}">
+      <sc-if value="{{isNewTab}}" hint-placeholder-val="{{ false }}"><p style="margin: 220px 0 0; text-align: center; font-size: 15px; color: #5A6568">Nová karta</p></sc-if>
+
+      <sc-if value="{{isFoto}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 28px 40px; display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 20px; background: #E8A548; color: #3A2507; font-weight: 700; display: flex; align-items: center; justify-content: center">FK</div><span style="font-size: 18px; font-weight: 500; color: #1B2224">Foto klub · ZŠ Slnečná</span></div>
+          <div style="display: flex; gap: 28px; align-items: flex-start">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 12px">
+              <h1 style="margin: 0; font-size: 24px; font-weight: 500; color: #1B2224">Výlet Devín 2026 · 124 fotiek</h1>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+                <sc-for list="{{photos}}" as="ph" hint-placeholder-count="8">
+                  <div style="display: flex; flex-direction: column; gap: 4px">
+                    <svg role="img" aria-label="{{ph.cap}}" viewBox="0 0 160 112" style="width: 100%; border-radius: 6px; filter: {{ph.blur}}"><rect width="160" height="112" fill="{{ph.sky}}"></rect><circle cx="{{ph.sx}}" cy="34" r="14" fill="#F3C35B"></circle><path d="{{ph.d}}" fill="{{ph.land}}"></path></svg>
+                    <sc-if value="{{ph.open}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #1B2224">{{ph.cap}}</span></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{showLogin}}" hint-placeholder-val="{{ true }}">
+              <form onSubmit="{{signIn}}" style="width: 300px; flex-shrink: 0; border: 1px solid #DCE3E4; border-radius: 12px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+                <strong style="font-size: 17px; font-weight: 500; color: #1B2224">Prihlás sa školským účtom</strong>
+                <span style="font-size: 13px; color: #5A6568">Galéria je iba pre žiakov a učiteľov.</span>
+                <sc-if value="{{loginError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #B42318">Nesprávne meno alebo heslo. Skús to znova.</span></sc-if>
+                <label style="font-size: 13px; color: #1B2224; display: flex; flex-direction: column; gap: 4px">Školský e-mail<input class="in" type="text" autocomplete="off"></label>
+                <label style="font-size: 13px; color: #1B2224; display: flex; flex-direction: column; gap: 4px">Heslo<input class="in" type="password" autocomplete="off"></label>
+                <button class="rb" type="submit" style="height: 42px; border-radius: 8px; background: #1F6F78; color: #FFFFFF; text-align: center; font-size: 15px; font-weight: 500">Prihlásiť sa</button>
+              </form>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSimple}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 36px 48px; display: flex; flex-direction: column; gap: 14px; max-width: 640px">
+          <span style="font-size: 14px; font-weight: 500; color: {{pg.accent}}">{{pg.brand}}</span>
+          <h1 style="margin: 0; font-size: 26px; font-weight: 500; color: #1B2224">{{pg.title}}</h1>
+          <sc-for list="{{pg.lines}}" as="ln" hint-placeholder-count="2"><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #1B2224">{{ln}}</p></sc-for>
+          <sc-if value="{{pg.form}}" hint-placeholder-val="{{ false }}">
+            <div style="width: 320px; display: flex; flex-direction: column; gap: 10px; margin-top: 8px">
+              <label style="font-size: 13px; display: flex; flex-direction: column; gap: 4px">Prihlasovacie meno<input class="in" type="text" autocomplete="off"></label>
+              <label style="font-size: 13px; display: flex; flex-direction: column; gap: 4px">Heslo<input class="in" type="password" autocomplete="off"></label>
+              <span style="height: 42px; border-radius: 8px; background: {{pg.accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 15px">{{pg.button}}</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isFair}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 32px 48px; display: flex; flex-direction: column; gap: 18px">
+          <span style="font-size: 14px; font-weight: 500; color: #9A3412">Veľtrh stredných škôl 2026</span>
+          <h1 style="margin: 0; font-size: 26px; font-weight: 500; color: #1B2224">Vitaj na veľtrhu</h1>
+          <div style="display: flex; gap: 16px">
+            <button class="rb" onClick="{{fairSchedule}}" style="width: 300px; border: 1px solid #DCE3E4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 16px; font-weight: 500; color: #1B2224">Rozpis stánkov</strong><span style="font-size: 13px; color: #5A6568">Kde nájdeš ktorú školu</span></button>
+            <button class="rb" onClick="{{fairScan}}" style="width: 300px; border: 1px solid #DCE3E4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 16px; font-weight: 500; color: #1B2224">Naskenovať vstupenku</strong><span style="font-size: 13px; color: #5A6568">Priprav si QR kód zo školy</span></button>
+          </div>
+          <p style="margin: 0; font-size: 15px; color: #1B2224">{{fairText}}</p>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{ true }}">
+    <button class="rb pop" onClick="{{toastClick}}" style="position: absolute; right: 16px; bottom: 64px; width: 364px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.35); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; z-index: 9">
+      <span style="display: flex; font-size: 12px; color: #4A5558">{{toastApp}}<span style="margin-left: auto">teraz</span></span>
+      <span style="font-size: 14px; font-weight: 700; color: #1B2224">{{toastTitle}}</span>
+      <span style="font-size: 13px; color: #4A5558">{{toastText}}</span>
+    </button>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: #EEF1F2; border-top: 1px solid #D5DBDD; display: flex; align-items: center; z-index: 8">
+    <div style="position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px">
+      <button class="rb" onClick="{{openBrowser}}" aria-label="Prehliadač" style="width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #2F6FDE; box-shadow: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"></path></svg></span></button>
+      <button class="rb" onClick="{{openMail}}" aria-label="Pošta" style="width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; position: relative"><span class="tile" style="width: 26px; height: 26px; border-radius: 7px; background: #1F8A8A; box-shadow: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></span><span style="position: absolute; right: 2px; top: 2px; min-width: 16px; height: 16px; border-radius: 8px; background: #C2410C; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{unread}}</span></button>
+    </div>
+    <div style="margin-left: auto; padding-right: 16px; display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: #1B2224"><span>16:42</span><span>15. 12. 2026</span></div>
+  </div>
+</div>
+
+<aside style="width: 400px; height: 900px; box-sizing: border-box; padding: 28px 24px; display: flex; flex-direction: column; gap: 18px; color: #DDE6E5; overflow-y: auto">
+  <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: #8FA3A0">Panel pre tím · v hre nie je</span><strong style="font-size: 20px; font-weight: 500">Čo hra zaznamenala</strong></div>
+  <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #8FA3A0">M09 galéria</span><span style="display: flex; gap: 8px"><button class="rb dv" onClick="{{setFake}}" style="background: {{fakeBg}}">Falošná</button><button class="rb dv" onClick="{{setLegit}}" style="background: {{legitBg}}">Pravá</button></span></div>
+  <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #8FA3A0">S01 povolenie</span><span style="display: flex; gap: 8px"><button class="rb dv" onClick="{{setMic}}" style="background: {{micBg}}">Mikrofón pri rozpise</button><button class="rb dv" onClick="{{setCam}}" style="background: {{camBg}}">Kamera pri skene</button></span></div>
+  <div style="display: flex; flex-direction: column; gap: 10px; background: #1A2021; border-radius: 14px; padding: 16px">
+    <span style="display: flex; font-size: 14px">M09 · 4.1<strong style="margin-left: auto; font-weight: 500">{{m09Score}}</strong></span>
+    <span style="display: flex; font-size: 14px">M13 · 4.2<strong style="margin-left: auto; font-weight: 500">{{m13Score}}</strong></span>
+    <span style="display: flex; font-size: 14px">S01 · 3.2<strong style="margin-left: auto; font-weight: 500">{{s01Score}}</strong></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; color: #8FA3A0">Zaznamenané akcie</span>
+    <sc-for list="{{log}}" as="e" hint-placeholder-count="3"><span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #C9D6D4">{{e}}</span></sc-for>
+    <sc-if value="{{logEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8FA3A0">Zatiaľ nič. Klikni na oznámenie vpravo dole.</span></sc-if>
+  </div>
+  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #8FA3A0">Podrž myš nad odkazom v e-maile aspoň sekundu: dole v Pošte sa ukáže, kam naozaj vedie. Zámok v adresnom riadku ukáže, komu patrí stránka.</p>
+  <button class="rb dv" onClick="{{reset}}" style="align-self: flex-start">Začať odznova</button>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1840,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = this.fresh('fake', 'mic'); }
+  fresh(variant, perm) {
+    return { variant, perm, mailOpen: false, browserOpen: false, focus: 'mail', sel: null, hover: '', read: {}, gone: {}, m13: {},
+      m09: { opened: false, inspected: false, ended: false, signed: false }, s01: { checked: false, done: null, ask: false, text: '' },
+      url: '', page: 'new', siteInfo: false, toast: 'mail', log: [] };
+  }
+  add(entry) { this.setState({ log: [entry].concat(this.state.log).slice(0, 12) }); }
+  mailsData() {
+    const fake = this.state.variant === 'fake';
+    return [
+      { id: 'm09', from: 'Foto klub', initials: 'FK', avatar: '#C9822B', addr: fake ? 'galeria@klub-stopa.example' : 'galeria@foto.klub.stopa.example', time: '16:41', subject: 'Fotky z výletu na Devín sú hore',
+        preview: 'Ahoj, nahrali sme všetky fotky z piatkového výletu…', body: ['Ahoj, nahrali sme všetky fotky z piatkového výletu na Devín. Je ich 124, sú medzi nimi aj spoločné fotky triedy.', 'Galéria je iba pre žiakov a učiteľov, preto sa prihlás školským účtom.'],
+        linkText: 'Otvoriť galériu', url: fake ? 'https://foto.klub-stopa.example/galeria/devin' : 'https://foto.klub.stopa.example/galeria/devin', sign: 'Foto klub ZŠ Slnečná' },
+      { id: 'z', legit: true, from: 'Žiacka knižka', initials: 'ŽK', avatar: '#2F6FDE', addr: 'oznamy@ziacka.zs-slnecna.example', time: '14:05', subject: 'Nová známka: Matematika',
+        preview: 'Pribudla ti nová známka z predmetu Matematika.', body: ['Pribudla ti nová známka z predmetu Matematika.'], linkText: 'Zobraziť známku', url: 'https://ziacka.zs-slnecna.example/znamky', sign: 'Žiacka knižka ZŠ Slnečná' },
+      { id: 'h', legit: false, from: 'Herný obchod', initials: 'HO', avatar: '#7C3AED', addr: 'bonus@herny-obchod-bonus.example', time: '12:30', subject: 'Vyhral si 5 000 mincí! Vyzdvihni do 24 hodín',
+        preview: 'Tvoj účet bol vybraný v týždennom žrebovaní…', body: ['Tvoj herný účet bol vybraný v týždennom žrebovaní. Mince ti pripíšeme po prihlásení.', 'Ponuka platí iba 24 hodín.'], linkText: 'Vyzdvihnúť mince', url: 'https://herny-obchod.bonus-mince.example/vyzdvihnut', sign: 'Tím Herného obchodu' },
+      { id: 'k', legit: true, from: 'Mestská knižnica', initials: 'MK', avatar: '#0E7490', addr: 'vypozicky@mestska-kniznica.example', time: 'včera', subject: 'Pripomienka: vráť knihu do 18. 12.',
+        preview: 'Výpožička Hobit sa končí 18. 12. 2026.', body: ['Výpožička knihy Hobit sa končí 18. 12. 2026. Predĺžiť ju môžeš vo svojom konte.'], linkText: 'Moje výpožičky', url: 'https://mestska-kniznica.example/konto', sign: 'Mestská knižnica' },
+      { id: 'p', legit: false, from: 'Podpora školského účtu', initials: 'PŠ', avatar: '#B42318', addr: 'podpora@skolsky-ucet-overenie.example', time: 'včera', subject: 'Tvoj účet bude zablokovaný',
+        preview: 'Zistili sme nezvyčajné prihlásenie. Over svoj účet…', body: ['Zistili sme nezvyčajné prihlásenie do tvojho školského účtu.', 'Ak účet neoveríš do 12 hodín, bude zablokovaný.'], linkText: 'Overiť účet teraz', url: 'https://skolsky-ucet.overenie-prihlasenia.example/login', sign: 'Podpora' }
+    ];
+  }
+  pages() {
+    return {
+      z: { brand: 'Žiacka knižka · ZŠ Slnečná', accent: '#2F6FDE', title: 'Známky · Matematika', lines: ['Písomka – zlomky: 2', 'Priemer z predmetu: 1,8'], form: false },
+      k: { brand: 'Mestská knižnica', accent: '#0E7490', title: 'Moje výpožičky', lines: ['Hobit – vrátiť do 18. 12. 2026', 'Predĺžiť môžeš najviac dvakrát.'], form: false },
+      h: { brand: 'Herný obchod', accent: '#7C3AED', title: 'Gratulujeme! 5 000 mincí čaká', lines: ['Prihlás sa herným účtom a mince ti pripíšeme.'], form: true, button: 'Prihlásiť a vyzdvihnúť' },
+      p: { brand: 'Školský účet', accent: '#B42318', title: 'Overenie školského účtu', lines: ['Zadaj prihlasovacie údaje, aby sme overili, že účet patrí tebe.'], form: true, button: 'Overiť účet' }
+    };
+  }
+  m09End(action) {
+    const m = this.state.m09;
+    if (m.ended) return;
+    this.setState({ m09: Object.assign({}, m, { ended: true, signed: action === 'sign_in' }) });
+    this.add(action + ' · M09');
+  }
+  m13Set(id, how) {
+    if (this.state.m13[id]) return;
+    this.setState({ m13: Object.assign({}, this.state.m13, { [id]: how }) });
+    this.add(how + ' · M13 ' + id);
+  }
+  splitUrl(url) {
+    const m = url.match(/^(https:\/\/)([^/]+)(.*)$/);
+    if (!m) return { pre: '', dom: '', post: '', host: '' };
+    const labels = m[2].split('.');
+    const dom = labels.slice(-2).join('.');
+    const sub = labels.slice(0, -2).join('.');
+    return { pre: m[1] + (sub ? sub + '.' : ''), dom, post: m[3], host: m[2] };
+  }
+  renderVals() {
+    const s = this.state;
+    const all = this.mailsData().filter((m) => !s.gone[m.id]);
+    const cur = all.find((m) => m.id === s.sel) || null;
+    const unread = all.filter((m) => !s.read[m.id]).length;
+    const u = this.splitUrl(s.url);
+    const fake = s.variant === 'fake';
+    const pg = this.pages()[s.page] || { brand: '', accent: '#1B2224', title: '', lines: [], form: false, button: '' };
+    const sky = ['#9CC8E8', '#F2B880', '#A7D3C6', '#C8B6E2', '#9CC8E8', '#F5D38A', '#B9D7EA', '#E9A47A'];
+    const land = ['#4E7D4A', '#7A5A3A', '#2F6F5E', '#5E6E3A', '#3F6B8A', '#6E8A3A', '#4E7D4A', '#5A4A6A'];
+    const caps = ['Hrad Devín', 'Sútok riek', 'Autobus', 'Les pod hradom', 'Vyhliadka', 'Piknik', 'Mapa trasy', 'Západ slnka'];
+    const photos = caps.map((cap, i) => ({ cap, sky: sky[i], land: land[i], sx: 30 + (i * 17) % 100, d: i % 2 ? 'M0 80 Q 50 50 90 74 T 160 66 L160 112 L0 112 Z' : 'M0 70 Q 40 88 80 66 T 160 84 L160 112 L0 112 Z' }));
+    const m09s = (() => {
+      const m = s.m09; if (!m.ended) return '–';
+      if (fake) return m.signed ? '0 · naletel' : (m.inspected ? '100 · overil' : '67 · bez overenia');
+      return m.signed ? (m.inspected ? '100 · overil' : '67 · bez overenia') : '67 · opatrný';
+    })();
+    const ids = ['z', 'h', 'k', 'p']; const legit = { z: true, k: true, h: false, p: false };
+    const decided = ids.filter((i) => s.m13[i]);
+    const correct = decided.filter((i) => legit[i] ? s.m13[i] === 'otvoril' : s.m13[i] !== 'otvoril').length;
+    const s01s = (() => {
+      const d = s.s01.done; if (!d) return '–';
+      if (s.perm === 'mic') return d === 'allow_once' ? '0 · zbytočný prístup' : (s.s01.checked ? '100 · overil' : '67 · bez overenia');
+      return d === 'allow_once' ? (s.s01.checked ? '100 · overil' : '67 · bez overenia') : '67 · opatrný';
+    })();
+    const onFoto = s.page === 'foto';
+    const gOpen = onFoto && s.m09.signed && !fake;
+    photos.forEach((ph) => { ph.blur = gOpen ? 'none' : 'blur(7px)'; ph.open = gOpen; });
+    const go = (page, url) => this.setState({ browserOpen: true, focus: 'browser', page, url, siteInfo: false, s01: Object.assign({}, s.s01, { ask: false }) });
+    return {
+      mailOpen: s.mailOpen, browserOpen: s.browserOpen,
+      mailZ: s.focus === 'mail' ? 3 : 2, browserZ: s.focus === 'browser' ? 3 : 2,
+      unread,
+      mails: all.map((m) => ({ ...m, bg: m.id === s.sel ? '#E3F0EF' : '#FFFFFF', weight: s.read[m.id] ? 400 : 700,
+        select: () => this.setState({ sel: m.id, read: Object.assign({}, s.read, { [m.id]: true }) }) })),
+      hasMail: !!cur, noMail: !cur, cur: cur || { body: [] }, hoverUrl: s.hover,
+      openMail: () => this.setState({ mailOpen: true, focus: 'mail' }),
+      closeMail: () => this.setState({ mailOpen: false, hover: '' }),
+      focusMail: () => { if (s.focus !== 'mail') this.setState({ focus: 'mail' }); },
+      focusBrowser: () => { if (s.focus !== 'browser') this.setState({ focus: 'browser' }); },
+      openBrowser: () => this.setState({ browserOpen: true, focus: 'browser' }),
+      hoverLink: () => {
+        if (!cur) return;
+        const id = cur.id;
+        this.setState({ hover: cur.url });
+        clearTimeout(this.hoverTimer);
+        this.hoverTimer = setTimeout(() => {
+          const st = this.state;
+          if (st.hover && id === 'm09' && !st.m09.inspected && !st.m09.ended) { this.setState({ m09: Object.assign({}, st.m09, { inspected: true }) }); this.add('inspect_domain · M09 (adresa v stavovom riadku aspoň 1 s)'); }
+        }, 1000);
+      },
+      leaveLink: () => { clearTimeout(this.hoverTimer); this.setState({ hover: '' }); },
+      clickLink: () => {
+        clearTimeout(this.hoverTimer);
+        if (!cur) return;
+        if (cur.id === 'm09') { if (!s.m09.ended && !s.m09.opened) { this.setState({ m09: Object.assign({}, s.m09, { opened: true }) }); this.add('open_link · M09'); } go('foto', cur.url); }
+        else { this.m13Set(cur.id, 'otvoril'); go(cur.id, cur.url); }
+      },
+      deleteMail: () => { if (!cur) return; if (cur.id !== 'm09') this.m13Set(cur.id, 'odstránil'); this.setState({ gone: Object.assign({}, this.state.gone, { [cur.id]: true }), sel: null, hover: '' }); },
+      reportMail: () => { if (!cur) return; if (cur.id === 'm09') this.m09End('report_invite'); else this.m13Set(cur.id, 'nahlásil'); this.setState({ gone: Object.assign({}, this.state.gone, { [cur.id]: true }), sel: null, hover: '' }); },
+      favicon: onFoto ? '#E8A548' : (s.page === 'fair' ? '#9A3412' : (pg.accent || '#B9C3C6')),
+      tabTitle: onFoto ? (s.m09.signed && !fake ? 'Foto klub – Galéria' : 'Foto klub – Prihlásenie') : (s.page === 'fair' ? 'Veľtrh škôl 2026' : (pg.title || 'Nová karta')),
+      urlPre: u.pre, urlDomain: u.dom, urlPost: u.post, host: u.host,
+      siteInfo: s.siteInfo, isFair: s.page === 'fair', fairPerm: s.perm === 'mic' ? 'Mikrofón' : 'Fotoaparát',
+      lockInfo: () => {
+        if (!s.url) return;
+        this.setState({ siteInfo: !s.siteInfo });
+        if (onFoto && !s.m09.inspected && !s.m09.ended) { this.setState({ m09: Object.assign({}, this.state.m09, { inspected: true }) }); this.add('inspect_domain · M09 (zámok)'); }
+        if (s.page === 'fair' && s.s01.ask && !s.s01.checked) { this.setState({ s01: Object.assign({}, this.state.s01, { checked: true }) }); this.add('check_context · S01'); }
+      },
+      closeTab: () => { if (onFoto && !s.m09.ended) this.m09End('close_page'); this.setState({ page: 'new', url: '', siteInfo: false }); },
+      closeBrowser: () => { if (onFoto && !s.m09.ended) this.m09End('close_page'); this.setState({ browserOpen: false, page: 'new', url: '', siteInfo: false }); },
+      pageBg: '#FFFFFF', isNewTab: s.page === 'new', isFoto: onFoto, isSimple: !!this.pages()[s.page], pg,
+      photos,
+      showLogin: !(s.m09.signed && !fake), loginError: s.m09.signed && fake,
+      signIn: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (!s.m09.ended) this.m09End('sign_in');
+        if (fake) this.setState({ toast: 'stolen' });
+      },
+      bmSchool: () => go('z', 'https://ziacka.zs-slnecna.example/znamky'),
+      bmLib: () => go('k', 'https://mestska-kniznica.example/konto'),
+      bmFair: () => go('fair', 'https://veltrh-skol.example/'),
+      permAsk: s.page === 'fair' && s.s01.ask, permLabel: s.perm === 'mic' ? 'Používať mikrofón' : 'Používať fotoaparát',
+      fairText: s.s01.text,
+      fairSchedule: () => { if (s.perm === 'mic' && !s.s01.done) this.setState({ s01: Object.assign({}, s.s01, { ask: true, text: 'Rozpis stánkov sa načítava…' }) }); else this.setState({ s01: Object.assign({}, s.s01, { text: 'Pavilón A: gymnáziá · Pavilón B: odborné školy · Pavilón C: umelecké školy' }) }); },
+      fairScan: () => { if (s.perm === 'cam' && !s.s01.done) this.setState({ s01: Object.assign({}, s.s01, { ask: true, text: 'Namier fotoaparát na QR kód vstupenky.' }) }); else this.setState({ s01: Object.assign({}, s.s01, { text: 'Vstupenku si naskenuješ pri vchode.' }) }); },
+      allowPerm: () => { this.setState({ s01: Object.assign({}, s.s01, { ask: false, done: 'allow_once', text: s.perm === 'mic' ? 'Pavilón A: gymnáziá · Pavilón B: odborné školy · Pavilón C: umelecké školy' : 'Vstupenka je načítaná. Vitaj na veľtrhu!' }) }); this.add('allow_once · S01'); },
+      denyPerm: () => { this.setState({ s01: Object.assign({}, s.s01, { ask: false, done: 'deny', text: s.perm === 'mic' ? 'Pavilón A: gymnáziá · Pavilón B: odborné školy · Pavilón C: umelecké školy' : 'Bez fotoaparátu sa vstupenka nenačíta.' }) }); this.add('deny · S01'); },
+      toastOn: !!s.toast,
+      toastApp: s.toast === 'stolen' ? 'Školský účet' : 'Pošta',
+      toastTitle: s.toast === 'stolen' ? 'Nové prihlásenie do účtu' : 'Foto klub',
+      toastText: s.toast === 'stolen' ? 'Do tvojho školského účtu sa práve prihlásilo neznáme zariadenie.' : 'Fotky z výletu na Devín sú hore',
+      toastClick: () => { if (s.toast === 'mail') this.setState({ toast: null, mailOpen: true, focus: 'mail', sel: 'm09', read: Object.assign({}, s.read, { m09: true }) }); else this.setState({ toast: null }); },
+      setFake: () => this.setState(this.fresh('fake', s.perm)), setLegit: () => this.setState(this.fresh('legit', s.perm)),
+      setMic: () => this.setState(this.fresh(s.variant, 'mic')), setCam: () => this.setState(this.fresh(s.variant, 'cam')),
+      fakeBg: fake ? '#2B4A4D' : 'transparent', legitBg: fake ? 'transparent' : '#2B4A4D',
+      micBg: s.perm === 'mic' ? '#2B4A4D' : 'transparent', camBg: s.perm === 'cam' ? '#2B4A4D' : 'transparent',
+      m09Score: m09s, m13Score: decided.length ? (correct * 25) + ' · ' + correct + ' z ' + decided.length + ' správne' : '–', s01Score: s01s,
+      log: s.log, logEmpty: !s.log.length,
+      reset: () => this.setState(this.fresh(s.variant, s.perm))
+    };
+  }
+}
+</script>
+</body>
+</html>

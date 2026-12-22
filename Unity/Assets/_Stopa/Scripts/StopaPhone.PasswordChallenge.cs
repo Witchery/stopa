@@ -18,7 +18,7 @@ namespace Stopa
 
             var step = passwordChallenge.Step;
             bool weak = passwordChallenge.Level == PasswordLevel.Weak;
-            var stage = ActivityStage("Password challenge", (int)step, 3, weak ? ColorFrom(0x3B2E32) : Glass);
+            var stage = ActivityStage("Password challenge", (int)step, 3, weak ? Backdrop(ColorFrom(0x3B2E32)) : Glass);
             if (step == PasswordChallengeStep.Result)
             {
                 if (weak) DrawWeakPasswordResult(stage);
@@ -34,13 +34,13 @@ namespace Stopa
             var sticker = Sticker(stage, recall ? ComicIcon.Shield : ComicIcon.Key, "Password sticker", 612, 82, 217);
             StartActivityAnimation(elapsed => sticker.localScale = Vector3.one * Pop(elapsed));
             Label(stage, "Step title", T(recall ? "lab.password.recall" : "lab.password.create"),
-                44, 103, 560, 91, 61, Color.white, true);
+                44, 103, 560, 91, 61, Cream, true);
             Label(stage, "Step instructions", T(recall ? "lab.password.memory" : "lab.password.privacy"),
-                44, 198, 555, 105, 39, ColorFrom(0xE4D7F2));
+                44, 198, 555, 105, 39, Accented(ColorFrom(0xE4D7F2)));
 
             string placeholder = recall ? "lab.password.retype" : "lab.password.placeholder";
             passwordInput = BuildPasswordInput(stage, placeholder);
-            var feedback = Label(stage, "Recall feedback", "", 46, 466, 780, 78, 42, ColorFrom(0xFFBFCC), true);
+            var feedback = Label(stage, "Recall feedback", "", 46, 466, 780, 78, 42, Accented(ColorFrom(0xFFBFCC)), true);
             var submit = ButtonAt(pageRoot, "lab.password.confirm", laptopMode ? ToolsX : 60, laptopMode ? 228 : 1057,
                 laptopMode ? ToolsWidth : 872, laptopMode ? 116 : 149, () => SubmitPassword(feedback), true);
             submit.interactable = false;
@@ -126,16 +126,16 @@ namespace Stopa
             bool strong = passwordChallenge.Completed;
             var sticker = Sticker(stage, strong ? ComicIcon.Shield : ComicIcon.Key, "Password outcome", 304, 78, 264);
             ActivityCaption(stage, "Strength", T(strong ? "lab.password.level.strong" : "lab.password.level.fair"),
-                337, 70, ColorFrom(strong ? 0x9DEBD3u : 0xFFDA9Eu));
-            ActivityCaption(stage, "Advice", T(strong ? "lab.password.tip.strong" : "lab.password.tip.addWords"),
-                453, 102, Color.white);
+                337, 70, Accented(ColorFrom(strong ? 0x9DEBD3u : 0xFFDA9Eu)));
+            ActivityCaption(stage, "Advice", T(strong ? "lab.password.tip.strong" : "lab.password.tip.fair"),
+                453, 102, Cream);
             AnimatePasswordStrength(stage, sticker, passwordChallenge.Level);
         }
 
         private void DrawWeakPasswordResult(RectTransform stage)
         {
             Sticker(stage, ComicIcon.Trickster, "Trickster", 283, 63, 306);
-            ActivityCaption(stage, "Strength", T("lab.password.weak_title"), 355, 82, ColorFrom(0xFFADC5));
+            ActivityCaption(stage, "Strength", T("lab.password.weak_title"), 355, 82, Accented(ColorFrom(0xFFADC5)));
             string tip = passwordChallenge.Issue switch
             {
                 PasswordIssue.Short => "short",
@@ -144,7 +144,7 @@ namespace Stopa
                 PasswordIssue.Sequence => "sequence",
                 _ => "addWords"
             };
-            ActivityCaption(stage, "Advice", T("lab.password.tip." + tip), 435, 116, Color.white);
+            ActivityCaption(stage, "Advice", T("lab.password.tip." + tip), 435, 116, Cream);
         }
     }
 }

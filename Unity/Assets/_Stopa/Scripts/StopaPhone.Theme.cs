@@ -6,15 +6,30 @@ namespace Stopa
 {
     public sealed partial class StopaPhone
     {
-        internal static readonly Color Night = ColorFrom(0x0B181F);
-        internal static readonly Color Glass = ColorFrom(0x142932);
-        internal static readonly Color Seam = ColorFrom(0x29434A);
-        internal static readonly Color Cream = ColorFrom(0xF5F1E5);
-        internal static readonly Color Mist = ColorFrom(0xACC1C0);
-        internal static readonly Color Mint = ColorFrom(0x9FE5D4);
-        internal static readonly Color Amber = ColorFrom(0xF1CB8E);
+        // Tmavá paleta hry. Pri kreslení okien Prípady a Tréning na notebooku platí svetlá paleta (LightTheme),
+        // aby okná zodpovedali Pošte, Prehliadaču a Nastaveniam. Telefón a izba ostávajú tmavé.
+        internal static bool LightTheme;
+        private static readonly Color NightDark = ColorFrom(0x0B181F), NightLight = Color.white;
+        private static readonly Color GlassDark = ColorFrom(0x142932), GlassLight = ColorFrom(0xF3F6F6);
+        private static readonly Color SeamDark = ColorFrom(0x29434A), SeamLight = ColorFrom(0xDCE3E4);
+        private static readonly Color CreamDark = ColorFrom(0xF5F1E5), CreamLight = ColorFrom(0x1B2224);
+        private static readonly Color MistDark = ColorFrom(0xACC1C0), MistLight = ColorFrom(0x5A6568);
+        private static readonly Color MintDark = ColorFrom(0x9FE5D4), MintLight = ColorFrom(0x1F7A6C);
+        private static readonly Color AmberDark = ColorFrom(0xF1CB8E), AmberLight = ColorFrom(0xB45309);
+        internal static Color Night => LightTheme ? NightLight : NightDark;
+        internal static Color Glass => LightTheme ? GlassLight : GlassDark;
+        internal static Color Seam => LightTheme ? SeamLight : SeamDark;
+        internal static Color Cream => LightTheme ? CreamLight : CreamDark;
+        internal static Color Mist => LightTheme ? MistLight : MistDark;
+        internal static Color Mint => LightTheme ? MintLight : MintDark;
+        internal static Color Amber => LightTheme ? AmberLight : AmberDark;
 
-        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check }
+        // Pastelová farba textu alebo znaku: vo svetlej palete stmavená, aby bola čitateľná na bielej.
+        internal static Color Accented(Color pastel) => LightTheme ? Color.Lerp(pastel, Color.black, .55f) : pastel;
+        // Tmavé podfarbenie plochy (napr. zlá odpoveď): vo svetlej palete jemný svetlý odtieň tej istej farby.
+        internal static Color Backdrop(Color dark) => LightTheme ? Color.Lerp(dark, Color.white, .86f) : dark;
+
+        internal enum Mark { Play, Arrow, Back, Tune, Power, Replay, Window, Close, Minimize, Sound, Mute, Chat, Mail, Shield, Search, Rotate, Menu, Check, Badge, School, Pin, Portrait, PhotoPin, Contacts, Lock, Code, Phone }
 
         private Sprite surfaceSprite;
         private Texture2D surfaceTexture;
@@ -78,11 +93,22 @@ namespace Stopa
         internal static void ChromeButton(Button button, bool primary)
         {
             var colors = button.colors;
-            colors.normalColor = primary ? Amber : Glass;
-            colors.highlightedColor = primary ? ColorFrom(0xFFE0AE) : ColorFrom(0x26464B);
-            colors.selectedColor = primary ? ColorFrom(0xFFDBA1) : ColorFrom(0x24494F);
-            colors.pressedColor = primary ? ColorFrom(0xDDB173) : ColorFrom(0x0D1D23);
-            colors.disabledColor = ColorFrom(0x28373A);
+            if (LightTheme)
+            {
+                colors.normalColor = primary ? Amber : ColorFrom(0xE9EEEF);
+                colors.highlightedColor = primary ? ColorFrom(0x9A4708) : ColorFrom(0xDCE4E6);
+                colors.selectedColor = primary ? ColorFrom(0x9A4708) : ColorFrom(0xDCE4E6);
+                colors.pressedColor = primary ? ColorFrom(0x7C3906) : ColorFrom(0xCBD5D8);
+                colors.disabledColor = ColorFrom(0xF1F4F4);
+            }
+            else
+            {
+                colors.normalColor = primary ? Amber : Glass;
+                colors.highlightedColor = primary ? ColorFrom(0xFFE0AE) : ColorFrom(0x26464B);
+                colors.selectedColor = primary ? ColorFrom(0xFFDBA1) : ColorFrom(0x24494F);
+                colors.pressedColor = primary ? ColorFrom(0xDDB173) : ColorFrom(0x0D1D23);
+                colors.disabledColor = ColorFrom(0x28373A);
+            }
             colors.fadeDuration = .14f;
             button.colors = colors;
         }
@@ -98,24 +124,33 @@ namespace Stopa
 
         private static Mark AppMark(string key) => key switch
         {
-            "app.chat.name" => Mark.Chat,
+            "app.chat.name" or "app.chat.short" => Mark.Chat,
+            "report.title" => Mark.Shield,
             "app.sms.name" => Mark.Mail,
+            "app.contacts.name" => Mark.Phone,
             "cases.title" => Mark.Shield,
             "lab.nav" => Mark.Search,
+            "nb.app.mail" => Mark.Mail,
+            "nb.app.browser" => Mark.Window,
             _ => Mark.Tune
         };
 
         private static Color AppTint(string key) => key switch
         {
-            "app.chat.name" => ColorFrom(0x9CD3FF),
+            "app.chat.name" or "app.chat.short" => ColorFrom(0x9CD3FF),
+            "report.title" => Amber,
             "app.sms.name" => Mint,
+            "app.contacts.name" => ColorFrom(0x9FE5C1),
             "cases.title" => Amber,
             "lab.nav" => ColorFrom(0xD5C7F8),
+            "nb.app.mail" => ColorFrom(0x7FD6D0),
+            "nb.app.browser" => ColorFrom(0x9CBDFF),
             _ => Cream
         };
 
         private void AppGlyph(RectTransform parent, string key, float x, float y, float size)
         {
+            if (key == "report.title" && DrawPilotArt(parent, "ui_icon_report", x, y, size)) return;
             Color tint = AppTint(key);
             Color backing = Color.Lerp(Glass, tint, .13f);
             FramedSurface(parent, "App icon", x, y, size, size, backing, Color.Lerp(Glass, tint, .33f));
@@ -228,6 +263,42 @@ namespace Stopa
                     Arc(mesh,.5f,.5f,.33f,28,305); Stroke(.57f,.25f,.68f,.23f,.73f,.39f); break;
                 case StopaPhone.Mark.Menu:
                     Stroke(.19f,.28f,.81f,.28f); Stroke(.19f,.50f,.81f,.50f); Stroke(.19f,.72f,.81f,.72f); break;
+                case StopaPhone.Mark.Badge:
+                    Stroke(.13f,.19f,.13f,.72f,.87f,.72f,.87f,.19f,.13f,.19f);
+                    Stroke(.38f,.72f,.38f,.87f,.62f,.87f,.62f,.72f);
+                    Stroke(.29f,.49f,.71f,.49f); Stroke(.29f,.35f,.57f,.35f); break;
+                case StopaPhone.Mark.School:
+                    Stroke(.10f,.60f,.50f,.89f,.90f,.60f,.81f,.60f,.81f,.15f,.19f,.15f,.19f,.60f,.10f,.60f);
+                    Stroke(.38f,.15f,.38f,.43f,.62f,.43f,.62f,.15f); break;
+                case StopaPhone.Mark.Pin:
+                    Stroke(.50f,.12f,.25f,.46f,.25f,.62f,.35f,.79f,.50f,.86f,.65f,.79f,.75f,.62f,.75f,.46f,.50f,.12f);
+                    Arc(mesh,.50f,.62f,.080f,0,360); break;
+                case StopaPhone.Mark.Portrait:
+                case StopaPhone.Mark.PhotoPin:
+                    Stroke(.12f,.15f,.12f,.85f,.88f,.85f,.88f,.15f,.12f,.15f);
+                    if (Symbol == StopaPhone.Mark.Portrait)
+                    {
+                        Arc(mesh,.50f,.59f,.14f,0,360); Arc(mesh,.50f,.22f,.24f,13,167);
+                    }
+                    else
+                    {
+                        Stroke(.25f,.30f,.39f,.48f,.53f,.30f); Stroke(.64f,.33f,.54f,.51f,.54f,.65f,.64f,.73f,.75f,.65f,.75f,.51f,.64f,.33f);
+                    }
+                    break;
+                case StopaPhone.Mark.Contacts:
+                    Arc(mesh,.35f,.64f,.13f,0,360); Arc(mesh,.69f,.59f,.11f,0,360);
+                    Arc(mesh,.34f,.23f,.23f,0,180); Arc(mesh,.69f,.23f,.18f,0,102); break;
+                case StopaPhone.Mark.Lock:
+                    Stroke(.21f,.17f,.21f,.59f,.79f,.59f,.79f,.17f,.21f,.17f);
+                    Arc(mesh,.50f,.59f,.18f,0,180); Stroke(.50f,.29f,.50f,.45f); break;
+                case StopaPhone.Mark.Code:
+                    Stroke(.12f,.25f,.12f,.75f,.88f,.75f,.88f,.25f,.12f,.25f);
+                    for (int i = 0; i < 6; i++) Arc(mesh,.27f + i % 3 * .23f,.39f + i / 3 * .22f,.035f,0,360);
+                    break;
+                case StopaPhone.Mark.Phone:
+                    Stroke(.26f,.78f,.38f,.66f,.31f,.53f,.47f,.31f,.66f,.38f,.78f,.26f);
+                    Stroke(.26f,.78f,.18f,.67f,.22f,.42f,.42f,.22f,.67f,.18f,.78f,.26f);
+                    break;
             }
         }
 
